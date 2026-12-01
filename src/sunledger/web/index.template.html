@@ -1025,7 +1025,9 @@ function renderDashboard(body) {
       {label: "Health score", icon: "pulse", accent: !s.short, value: `${Math.round(s.score)} <span class="muted" style="font-size:.6em">/ 100</span>`, note: `Grade ${esc(s.grade)} ${faults.length ? sevPill(faults[0].severity) : '<span class="pill good">Healthy</span>'}`},
       {label: "Quoted vs measured (first 60 days)", icon: "battery", accent: s.short, value: ho == null ? "–" : `${ho.toFixed(1)} <span class="muted" style="font-size:.6em">/ ${s.usable} kWh</span>`,
         note: s.handover == null ? "Not enough data in the first 60 days" : `${pct(s.handover)} of quoted · threshold 95% ${s.short ? '<span class="pill critical">Short</span>' : '<span class="pill good">Pass</span>'}`},
-      {label: "Battery capacity (state of health)", icon: "shield", value: pct(s.soh), note: `Warranty curve at this age: ${pct(s.wsoh)} · ${s.short ? pts(s.margin) : hi(pts(s.margin))}`},
+      s.short // a handover shortfall is judged against the quote, not the warranty curve
+        ? {label: "Short of the quote", icon: "chart", value: kwh(s.usable - ho), note: "Handover threshold: 95% of quoted"}
+        : {label: "Battery capacity (state of health)", icon: "shield", value: pct(s.soh), note: `Warranty curve at this age: ${pct(s.wsoh)} · ${hi(pts(s.margin))}`},
       {label: "Round-trip efficiency (30 days)", icon: "gauge", value: pct(s.rte), note: "Typical for this model: about 90%"}])}</div>
     <div class="grid g2">
       <div class="card"><h3>${s.short ? "Battery capacity vs the quote" : "Battery capacity vs warranty"}</h3><p class="sub">Monthly median, % of ${s.short ? "the quoted" : "rated"} usable capacity · ${s.method === "oem_reported" ? "reported by the battery" : "estimated (assumed ±3 pts, unvalidated)"}</p><div id="ch-soh"></div></div>
@@ -1214,6 +1216,7 @@ function renderSiteDetail() {
 /* ---------- INSURER ---------- */
 let presented = null;
 function renderInsurer() {
+  state.certId = (heroCert || SAMPLE_CERT).certificate_id; // opening the view starts on the current owner's certificate
   const brands = DATA.benchmarks.brands.filter(b => !b.suppressed); // pseudonymised by the backend when synthetic
   const certs = DATA.certificates;
   $("#ins-body").innerHTML = `
@@ -1232,6 +1235,7 @@ function renderInsurer() {
     <div class="card" id="cert-result"></div>
     ${heroCert ? more(`Show underwriter summary for ${esc(heroCert.certificate_id)} (${esc(hero.owner)})`, `<p class="small muted">AI-written summary paragraph over data-derived facts</p><div class="card paper">${DATA.packs[hero.id].insurer.html}</div>`, "block") : ""}
     ${more("Show what the certificate tells you", `<div class="card"><dl class="kv">
+          <dt>Handover capacity</dt><dd>Quoted usable kWh vs the median measured in the first 60 days (95% threshold)</dd>
           <dt>State of health</dt><dd>Measured usable capacity as % of rated, with the warranty curve for its age</dd>
           <dt>Fade rate</dt><dd>Annualised trend over the last 12 months</dd>
           <dt>Open faults</dt><dd>Rule-based findings with published thresholds</dd>
@@ -1281,8 +1285,9 @@ function verifyCert(id, tampered) {
     ${ok ? `<div class="card flat mt note-card"><span class="tile sm grey">${ico("info")}</span><p class="small" style="padding-top:6px"><b>Valid means authentic:</b> the contents are unaltered and the owner's consent is active. It is not an endorsement of the battery's quality; read the contents below.</p></div>
       <p class="small muted mt">Shown as the named recipient (${esc(rec.issued_to)}). Anyone else sees the status only.</p>
       <dl class="kv mt">
-        ${row("Battery", `${esc(p.brand)} ${esc(p.battery_model)} (${esc(p.nameplate_usable_kwh)} kWh)`)}
-        ${row("State of health", `<b>${pct(+p.state_of_health)}</b> vs ${pct(+p.warranty_curve_soh)} curve (${pts(+p.soh_margin)})`)}
+        ${row("Battery", `${esc(p.brand)} ${esc(p.battery_model)} · quoted ${esc(p.quoted_usable_kwh)} kWh usable`)}
+        ${p.handover_soh == null ? "" : row("Handover capacity", `<b>${esc(p.handover_capacity_kwh)} of ${esc(p.quoted_usable_kwh)} kWh</b> quoted (${pct(+p.handover_soh)}), first 60 days · ${p.short_at_handover ? "below" : "meets"} the 95% threshold`)}
+        ${row("State of health", p.short_at_handover ? `<b>${pct(+p.state_of_health)}</b> of quoted usable capacity` : `<b>${pct(+p.state_of_health)}</b> vs ${pct(+p.warranty_curve_soh)} curve (${pts(+p.soh_margin)})`)}
         ${row("Health", `${p.health_score}/100, grade <b>${esc(p.health_grade)}</b>`)}
         ${row("Open faults", p.open_faults.length ? p.open_faults.map(c => esc(catalog[c].title)).join("; ") : "None")}
         ${row("Data as of", `${fmtDate(p.data_as_of)} · ${p.days_of_data} days`)}</dl>

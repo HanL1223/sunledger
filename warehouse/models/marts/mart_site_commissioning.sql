@@ -1,5 +1,5 @@
--- Handover performance record: first 30 days after handover, for sites connected within 14 days of install.
--- Battery capacity uses the same first-60-day median as the CAPACITY_SHORT_AT_HANDOVER check.
+-- Handover performance record for sites connected within 14 days of install: solar and uptime over the
+-- first 30 days; battery capacity is the first-60-day median used by the CAPACITY_SHORT_AT_HANDOVER check.
 with first30 as (
     select d.*
     from {{ ref('fct_site_daily') }} as d

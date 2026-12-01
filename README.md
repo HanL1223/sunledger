@@ -205,7 +205,7 @@ Download [`demo/index.html`](demo/index.html) (GitHub shows its source, not the 
 
 | | |
 |---|---|
-| **1. Connect and consent.** After picking the platform their system reports to (any owner-OAuth platform continues the demo; gated platforms explain the CDR fallback), the owner grants each purpose separately. ![Connect and consent](docs/images/01-owner-connect.png) | **2. Health dashboard.** Two demo owners: Sam S. (battery short of the quoted usable kWh at handover, routed to the installer) and Priya N. (capacity fading below the warranty curve). Each sees an explainable 0 to 100 score, quoted vs measured capacity in the first 60 days, and where the quote sits in the rebate tiers. ![Health dashboard](docs/images/02-owner-dashboard.png) |
+| **1. Connect and consent.** After picking the platform their system reports to (any owner-OAuth platform continues the demo; gated platforms explain the CDR fallback), the owner grants each purpose separately. ![Connect and consent](docs/images/01-owner-connect.png) | **2. Health dashboard.** Two demo owners: Mei L. (battery short of the quoted usable kWh at handover, routed to the installer) and Priya N. (capacity fading below the warranty curve). Each sees an explainable 0 to 100 score, quoted vs measured capacity in the first 60 days, and where the quote sits in the rebate tiers. ![Health dashboard](docs/images/02-owner-dashboard.png) |
 | **3. Installer triage.** Every shared site ranked by what needs a truck first, with a handover performance record per job (performance evidence, not a compliance check). ![Installer fleet triage](docs/images/03-installer-fleet.png) | **4. Certificate verification (phase 2).** An insurer or lender checks the ID against the SHA-256 of the contents; Valid means authentic, not a quality endorsement. A tamper test and an owner revocation are one click each. ![Certificate verification](docs/images/04-insurer-verify.png) |
 | **5. How it works.** Consented sources, the pipeline and the buyers, with the live access mix of this build. ![How it works](docs/images/05-how-it-works.png) | |
 
@@ -289,6 +289,9 @@ If the call fails, the pack falls back to the template and records which narrato
 | `GET /v1/installers/{id}/fleet`, `/sites/{site}/commissioning` | Triage-ranked fleet, commissioning proof | `installer_share` |
 | `POST /v1/certificates`, `GET\|POST /v1/certificates/{id}/verify` | Issue to a named recipient; verify, optionally against a presented payload | `certificate` + recipient |
 | `GET /v1/benchmarks/installers`, `/brands` | De-identified benchmarks, k >= 5 | `benchmark` |
+
+Changed 25 Nov 2026: `GET /v1/installers/{id}/sites/{site}/commissioning` returns `soh_handover` (median battery capacity in the first 60 days as a share of quoted usable kWh, the value the `CAPACITY_SHORT_AT_HANDOVER` check uses) in place of `soh_first30`.
+Certificates use schema `battery-health-certificate/v2`: `nameplate_usable_kwh` is renamed `quoted_usable_kwh`, and `handover_capacity_kwh`, `handover_soh` and `short_at_handover` are added.
 
 </details>
 

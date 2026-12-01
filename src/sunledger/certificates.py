@@ -13,7 +13,7 @@ import duckdb
 from sunledger.config import settings
 from sunledger.warehouse.db import rows
 
-SCHEMA = "sunledger.battery-health-certificate/v1"
+SCHEMA = "sunledger.battery-health-certificate/v2"  # v2: quoted vs measured at handover
 VALIDITY_DAYS = 90
 
 
@@ -52,7 +52,8 @@ def build_payload(con: duckdb.DuckDBPyConnection, site_id: str, issued_to: str, 
                    count(*) over (partition by brand) as cohort_size
             from cohort
         )
-        select d.*, h.*, r.pct as brand_percentile, r.cohort_size,
+        select d.*, h.*, h.soh_handover * d.battery_usable_kwh as handover_capacity_kwh,
+               r.pct as brand_percentile, r.cohort_size,
                m.days_compared, m.export_diff_pct
         from marts.dim_site d
         join marts.mart_site_health h using (site_id)
@@ -77,9 +78,12 @@ def build_payload(con: duckdb.DuckDBPyConnection, site_id: str, issued_to: str, 
         "state": site["state"],
         "brand": site["brand"],
         "battery_model": site["battery_model"],
-        "nameplate_usable_kwh": _dec(site["battery_usable_kwh"], 1),
+        "quoted_usable_kwh": _dec(site["battery_usable_kwh"], 1),
         "install_date": site["install_date"].isoformat(),
         "data_as_of": settings().as_of.isoformat(),
+        "handover_capacity_kwh": _dec(site["handover_capacity_kwh"], 1),  # first-60-day median vs quoted
+        "handover_soh": _dec(site["soh_handover"]),
+        "short_at_handover": site["short_at_handover"],
         "state_of_health": _dec(site["soh_now"]),
         "warranty_curve_soh": _dec(site["warranty_soh_now"]),
         "soh_margin": _dec(site["soh_margin"]),

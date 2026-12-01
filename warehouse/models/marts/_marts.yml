@@ -1,0 +1,12 @@
+version: 2
+
+models:
+  - name: mart_site_commissioning
+    description: >
+      Handover performance record per install: solar output and monitoring uptime in the first 30 days,
+      battery capacity in the first 60 days. Sites connected within 14 days of install only.
+    columns:
+      - name: soh_handover
+        description: >
+          Median battery capacity in the first 60 days as a share of the quoted usable kWh; the value the
+          CAPACITY_SHORT_AT_HANDOVER check uses (below 0.95 is short). Replaces soh_first30 (25 Nov 2026).
