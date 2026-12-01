@@ -20,8 +20,8 @@ HERO_INSTALLER = "INS-IRB"
 PLACEHOLDER = "/*__SUNLEDGER_DATA__*/null"
 
 
-def export_demo(cfg: Settings) -> Path:
-    with connect(read_only=True) as con:
+def export_demo(cfg: Settings, read_only: bool = True) -> Path:
+    with connect(read_only=read_only) as con:
         data = build_dataset(con, cfg)
     payload = json.dumps(data, separators=(",", ":"), default=_json_default).replace("</", "<\\/")
     page = cfg.demo_template.read_text(encoding="utf-8")
@@ -44,12 +44,13 @@ def _r(value: float | None, places: int = 3) -> float | None:
 
 def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, Any]:
     teller = narrator(cfg)
-    owner_pack = build_pack(con, HERO_SITE, "warranty_claim", teller)
-    insurer_pack = build_pack(con, HERO_SITE, "certificate_summary", teller)
+    hero_site, hero_installer = _hero(con)
+    owner_pack = build_pack(con, hero_site, "warranty_claim", teller)
+    insurer_pack = build_pack(con, hero_site, "certificate_summary", teller)
     return {
         "meta": {"as_of": cfg.as_of, "built_at": cfg.as_of,  # pinned so exports are reproducible
-                 "seed": cfg.seed, "narrator": owner_pack.narrator, "hero_site": HERO_SITE,
-                 "hero_installer": HERO_INSTALLER, "synthetic": True,
+                 "seed": cfg.seed, "narrator": owner_pack.narrator, "hero_site": hero_site,
+                 "hero_installer": hero_installer, "synthetic": not cfg.live,
                  "platforms": [{"name": SOURCE_NAMES[k], "access": a.value}
                                for k, a in SOURCE_ACCESS.items() if k != "cdr"],
                  "access_mix": {r["access"]: r["n"] for r in rows(con, """
@@ -89,6 +90,15 @@ def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, An
             "insurer": {"id": insurer_pack.pack_id, "narrator": insurer_pack.narrator, "html": to_html(insurer_pack)},
         },
     }
+
+
+def _hero(con: duckdb.DuckDBPyConnection) -> tuple[str, str]:
+    """The scripted demo site, or the first site of a live build (real site IDs differ)."""
+    found = rows(con, "select site_id, installer_id from marts.dim_site order by site_id <> ?, site_id limit 1",
+                 [HERO_SITE])
+    if not found or found[0]["site_id"] == HERO_SITE:
+        return HERO_SITE, HERO_INSTALLER
+    return found[0]["site_id"], found[0]["installer_id"]
 
 
 def _sites(con: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:

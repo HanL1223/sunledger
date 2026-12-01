@@ -1,4 +1,4 @@
-"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate."""
+"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate, connect, pull-live."""
 
 from __future__ import annotations
 
@@ -82,6 +82,26 @@ def _certificate(args: argparse.Namespace) -> None:
     print(json.dumps(result, indent=2, default=str))
 
 
+def _live_env() -> None:
+    os.environ["SUNLEDGER_LIVE"] = "1"  # data/live, real platform names, as-of yesterday (see config)
+
+
+def _connect(args: argparse.Namespace) -> None:
+    _live_env()
+    from sunledger.config import settings
+    from sunledger.live.pipeline import connect
+
+    connect(settings(), args.source)
+
+
+def _pull_live(args: argparse.Namespace) -> None:
+    _live_env()
+    from sunledger.config import settings
+    from sunledger.live.pipeline import pull_live
+
+    pull_live(settings(), args.source, args.site, args.days, Path(args.profile), args.cdr, not args.no_export)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="sunledger", description=__doc__)
     sub = parser.add_subparsers(required=True)
@@ -110,6 +130,19 @@ def main() -> None:
     p.add_argument("target", help="site ID (issue) or certificate ID (verify)")
     p.add_argument("--to", help="recipient named in the owner's consent (issue)")
     p.set_defaults(func=_certificate)
+
+    p = sub.add_parser("connect", help="owner OAuth consent for a live API (see docs/REAL_DATA.md)")
+    p.add_argument("source", choices=["solaredge", "enphase", "tesla", "sma"])
+    p.set_defaults(func=_connect)
+
+    p = sub.add_parser("pull-live", help="pull one real site from a live API, run dbt, export data/live/demo.html")
+    p.add_argument("--source", required=True, choices=["solaredge", "enphase", "tesla", "sma"])
+    p.add_argument("--site", required=True, help="the platform's site / system / energy site / plant ID")
+    p.add_argument("--days", type=int, default=90, help="history to backfill, ending yesterday")
+    p.add_argument("--profile", default="site.toml", help="owner-confirmed system details (see site.example.toml)")
+    p.add_argument("--cdr", metavar="SERVICE_POINT_ID", help="also pull smart-meter usage via your CDR provider")
+    p.add_argument("--no-export", action="store_true", help="skip writing data/live/demo.html")
+    p.set_defaults(func=_pull_live)
 
     args = parser.parse_args()
     args.func(args)

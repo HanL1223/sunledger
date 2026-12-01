@@ -1,0 +1,35 @@
+# Copy to site.toml (git-ignored). What the owner and installer confirm at onboarding:
+# the APIs do not return all of it (quoted usable kWh, warranty terms, installer).
+
+[site]
+site_id = "H0001"                 # SunLedger's own ID for this home
+owner_display_name = "My home"
+suburb = "Preston"
+postcode = "3072"
+state = "VIC"
+latitude = -37.74
+longitude = 145.01
+timezone = "Australia/Melbourne"
+install_date = "2025-09-01"
+pv_kwp = 6.6
+inverter_kw = 5.0
+array_tilt_deg = 20
+array_azimuth_deg = 180           # Open-Meteo convention: 0 = south, 180 = north (most AU roofs)
+
+[battery]
+brand = "Your battery brand"
+model = "Your battery model"
+units = 1
+usable_kwh = 13.5                 # total usable kWh across all units, as quoted
+warranty_years = 10
+warranty_eol_soh = 0.70           # capacity the warranty guarantees at end of term
+rte_spec = 0.90
+
+[installer]
+installer_id = "INS-OWN"
+name = "Your installer"
+state = "VIC"
+
+[consent]
+purposes = ["monitoring"]         # add "installer_share", "benchmark", "certificate" as the owner agrees
+certificate_recipient = ""        # named recipient, only if "certificate" is granted

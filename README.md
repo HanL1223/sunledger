@@ -265,11 +265,22 @@ If the call fails, the pack falls back to the template and records which narrato
 
 **Windows notes:** stop `serve` before `build` (DuckDB holds a file lock). Fixture paths stay under about 105 characters below the repo root, so a normal path such as `C:\Users\<you>\dev\sunledger` is fine.
 
+### Real data
+
+`pull-live` runs the demo on one real home. It makes real API calls through the same adapters, raw tables and dbt models, and writes the output to the git-ignored `data/live/` folder. The free weather source needs no account. Every inverter or battery platform needs a developer app and the owner's consent.
+
+```powershell
+uv run --env-file .env sunledger connect enphase
+uv run --env-file .env sunledger pull-live --source enphase --site <system_id>
+```
+
+For each API's status, sign-up steps, cost, limits and data terms, see [docs/REAL_DATA.md](docs/REAL_DATA.md).
+
 ## Architecture and tech decisions
 
 - **ELT, not ETL.** Adapters only extract: they plan requests within each API's window limits (SolarEdge `storageData` is one week per call, for example), fetch them and land the **verbatim JSON** in `raw.api_payloads`. All parsing happens in dbt staging, one model per API shape, so raw payloads stay replayable and auditable when a record is used as evidence.
 - **dbt-core + dbt-duckdb, Snowflake-portable.** Staging, intermediate and marts port to Snowflake by switching the profile (DuckDB JSON landing maps to `VARIANT` plus dbt). dbt runs programmatically through `dbtRunner`, so there are no shell scripts. Fault thresholds and the k-anonymity floor are dbt `vars`; fault wording is a seed.
-- **Adapters behind one contract.** Each source implements `plan` and is served by a transport. Fixtures are generated from the adapters' own request plans, so swapping `FixtureTransport` for `HttpTransport` (bearer token, 429 back-off) is the only change for real calls.
+- **Adapters behind one contract.** Each source implements `plan` and is served by a transport. Fixtures are generated from the adapters' own request plans, so real calls swap `FixtureTransport` for `HttpTransport` (OAuth, pacing, back-off on 429 and 5xx). Live adapters reshape only the real responses that differ (SolarEdge v2, Enphase 15-minute telemetry).
 - **Consent ledger.** Per-purpose grants and revocations are append-only events. Consent-gated marts are views over the ledger, so a revocation takes effect on the next query with no rebuild.
 - **AI layer with offline fallback.** "LLM narrates, data decides": every number, table and threshold in an evidence pack is rendered from the marts. The narrator (Claude or the template) writes only the summary paragraph, its prompt forbids new facts, and any API failure falls back to the template.
 - **Integrity-checked certificates.** The ID is the first 96 bits of the SHA-256 of the canonical payload (sorted keys, no whitespace, decimals as strings), so any language can reproduce it and the demo page recomputes it in the browser. Signing (KMS) is planned.
@@ -334,7 +345,7 @@ Add dbt freshness checks in CI, incremental `fct_site_daily`, BOM or satellite i
 | Area | Status |
 |---|---|
 | API request paths, parameters, window chunking | Modelled on public docs: SolarEdge Monitoring, Enphase v4, Tesla Fleet energy endpoints, CDS Energy `EnergyUsageRead` |
-| Payload shapes | Real field names where documented. Simplified: sub-daily telemetry is pre-aggregated to two samples a day; Enphase epochs use a fixed +10:00 offset; SMA set names are approximated; SolarEdge v2 is assumed field-compatible with v1 |
+| Payload shapes | Real field names where documented. Simplified: sub-daily telemetry is pre-aggregated to two samples a day; Enphase epochs use a fixed +10:00 offset; SMA set names are approximated; SolarEdge v2 is not field-compatible with v1, so live mode reshapes it ([REAL_DATA](docs/REAL_DATA.md)) |
 | Tesla `live_status` history | The endpoint has no history; SunLedger is assumed to poll it, and fixtures bundle monthly captures |
 | Developer-API and partner-gated OEMs | Simulated through a generic bridge feed, as if access were in place |
 | Battery brands, models and capacities | **Fictional** (for example "Halvora HB Series 2, 9.2 kWh"), drawn independently of the data platform; real manufacturer names appear only as API integrations |
@@ -381,6 +392,7 @@ Pilot success metrics (12 weeks, one Victorian installer; same as the brief):
 
 ```
 docs/PRODUCT_BRIEF.md          background, problem, personas, requirements, consent model, data sources, metrics
+docs/REAL_DATA.md              live APIs: status, access steps, costs, limits, terms, commands
 docs/images/                   demo screenshots used in this README
 demo/index.html                generated single-file demo (inline CSS/JS/SVG, data embedded)
 src/sunledger/
@@ -390,6 +402,7 @@ src/sunledger/
   adapters/                    one adapter per source, common contract, transports
   synth/                       seeded synthetic world standing in for the real APIs
   warehouse/                   DuckDB connection, raw landing, dbt runner
+  live/                        live mode: OAuth, real-API adapters and mapping, Open-Meteo, pull-live
   evidence/                    narrators (template or Anthropic) and evidence-pack builder
   certificates.py              issue and verify, canonical JSON, SHA-256 IDs
   api.py                       FastAPI service
