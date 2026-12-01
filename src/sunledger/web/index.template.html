@@ -100,6 +100,11 @@ code,.mono{font-family:var(--mono);font-size:12.5px}
 .sub-item[aria-disabled=true]{cursor:not-allowed;opacity:.6}
 .sub-item .lbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub-item .ico{width:14px;height:14px}
+.sub-item.two{min-height:42px;padding:4px 8px 4px 0}
+.sub-item .lbl small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;overflow:hidden;text-overflow:ellipsis}
+.nav-item .phase{flex:none;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--fill);color:var(--muted);font-weight:400}
+.nav-item[aria-current=page] .phase{background:rgb(26 31 14 / .1);color:var(--lime-ink)}
+.collapsed .nav-item .phase{display:none}
 .user-card{display:flex;align-items:center;gap:10px;padding:10px;margin:0 2px 2px;border-radius:var(--r);background:var(--ink-card);color:var(--on-ink);box-shadow:inset 0 0 0 1px rgb(255 255 255 / .06)}
 .avatar{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--lime-ink);background:linear-gradient(140deg,var(--lime-hi),#9CC2A0)}
 .user-card .who{flex:1;min-width:0;line-height:1.3}
@@ -173,7 +178,7 @@ footer.site p+p{margin-top:4px}
 .hero.compact h1{margin:0;font-size:14px;letter-spacing:-.01em;line-height:1.3;color:var(--text-2)}
 .hero.compact h1 span{display:inline}
 .hero.compact h1 .l1,.hero.compact h1 .l2,.hero.compact h1 em{background:none;color:inherit}
-.hero.compact .hero-sub{display:none}
+.hero.compact .hero-sub,.hero.compact .hero-tools{display:none}
 .page-head{margin:6px 0 18px}
 .page-head h2{font-size:clamp(26px,1.4vw + 16px,36px);letter-spacing:-.04em;line-height:1.08}
 .page-head h2 em{color:var(--muted)}
@@ -321,6 +326,8 @@ details.more.block .card{box-shadow:none;background:var(--surface-2);backdrop-fi
 .c-line{fill:none;stroke-linejoin:round;stroke-linecap:round}
 .c-primary{stroke:var(--lime-line);stroke-width:2.4} .c-context{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 5}
 .c-gap{fill:var(--red);opacity:.16}
+.c-alert{stroke:var(--red);stroke-width:1.5;stroke-dasharray:2 4}
+.hd.alert{fill:var(--red)} .sw.alert{border-color:var(--red);border-top-style:dashed;border-top-width:2px}
 .c-xh{stroke:var(--line-2)}
 .hd{stroke:var(--surface-solid);stroke-width:2} .hd.primary{fill:var(--lime-line)} .hd.context{fill:var(--muted)}
 .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:10px}
@@ -355,7 +362,9 @@ table.data .sub{margin:2px 0 0;font-size:12px}
 .rowbtn{padding:0;border:0;background:none;text-align:left;font-weight:500;color:var(--text);cursor:pointer;text-decoration:none}
 .rowbtn:hover{text-decoration:underline;text-underline-offset:3px}
 .limit-btn{margin-top:12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.chips{display:flex;gap:6px;margin:12px 0 4px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);padding-right:24px}
+.chips::-webkit-scrollbar{display:none}
+.chip .ico{width:14px;height:14px}
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid transparent;border-radius:999px;background:var(--fill);font-size:12.5px;color:var(--text-2);cursor:pointer;white-space:nowrap}
 .chip:hover{border-color:var(--line-2)}
 .chip[aria-pressed=true]{background:var(--text);color:var(--canvas)}
@@ -371,6 +380,18 @@ table.data .sub{margin:2px 0 0;font-size:12px}
 .score b{font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1}
 .swipe{display:none}
 .hash{font-family:var(--mono);font-size:12px;word-break:break-all;color:var(--muted)}
+
+/* rebate tiers */
+.tiers{position:relative;margin:16px 0 8px}
+.tier-bar{display:flex;height:20px;border-radius:999px;overflow:hidden;background:var(--fill)}
+.tier-bar i{display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:500;color:var(--lime-ink)}
+.tier-bar i:nth-child(1){flex:14;background:var(--lime)} .tier-bar i:nth-child(2){flex:14;background:color-mix(in srgb,var(--lime) 50%,var(--fill))} .tier-bar i:nth-child(3){flex:22;background:color-mix(in srgb,var(--lime) 18%,var(--fill));color:var(--muted)}
+.tier-mark{position:absolute;top:-5px;height:30px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--text);box-shadow:0 0 0 2px var(--surface-solid)}
+.tier-mark.measured{background:var(--lime-line)} .tier-mark.measured.short{background:var(--red)}
+.tier-scale{position:relative;height:16px;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.tier-scale span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.tier-scale span:first-child{transform:none} .tier-scale span:last-child{transform:translateX(-100%)}
+.sw.mk{width:3px;height:12px;border:0;border-radius:2px;background:var(--text)} .sw.mk.measured{background:var(--lime-line)} .sw.mk.measured.short{background:var(--red)}
 
 /* certificate composer and verdict */
 .composer{padding:16px 16px 12px;border-radius:var(--r-lg);background:var(--surface-solid);border:1px solid var(--line);box-shadow:var(--shadow)}
@@ -466,6 +487,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
   .stepbar .btn.primary{flex:1}
   .stepbar .long{display:none}
   .verdict .word{font-size:24px}
+  .composer-row{flex-wrap:wrap} .chip-select{flex:1 1 100%}
 }
 
 /* layout by viewport: sidebar becomes a drawer */
@@ -555,7 +577,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
       <nav aria-label="Views"><ul class="nav" id="side-nav">
         <li><button class="nav-item" type="button" data-view="owner"><svg class="ico"><use href="#i-battery"/></svg><span class="lbl">Owner journey</span></button><ul class="sub-nav" id="side-steps"></ul></li>
         <li><button class="nav-item" type="button" data-view="installer"><svg class="ico"><use href="#i-fleet"/></svg><span class="lbl">Fleet triage</span></button></li>
-        <li><button class="nav-item" type="button" data-view="insurer"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Certificates</span></button></li>
+        <li><button class="nav-item" type="button" data-view="insurer"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Certificates</span><span class="phase">Phase 2</span></button></li>
         <li><button class="nav-item" type="button" data-view="how"><svg class="ico"><use href="#i-flow"/></svg><span class="lbl">How it works</span></button></li>
         <li><button class="nav-item" type="button" data-view="why"><svg class="ico"><use href="#i-spark"/></svg><span class="lbl">Why SunLedger</span></button></li>
       </ul></nav>
@@ -592,6 +614,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <p class="kicker">Owner journey · free</p>
           <h1 tabindex="-1"><span class="l1">Is my battery doing</span> <span class="l2">what I <em>paid for?</em></span></h1>
           <p class="hero-sub" id="owner-intro"></p>
+          <div class="hero-tools" id="owner-pick"></div>
         </header>
         <nav class="steps-nav" aria-label="Owner journey progress" id="owner-steps"></nav>
         <div id="owner-body"></div>
@@ -614,7 +637,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
       <section class="view" id="view-insurer" aria-label="Insurer and lender certificate verification" hidden>
         <header class="hero">
           <span class="tile"><svg class="ico"><use href="#i-shield"/></svg></span>
-          <p class="kicker">Insurer &amp; green lender · A$20–50 per certificate (pricing hypothesis)</p>
+          <p class="kicker">Phase 2 · Insurer &amp; green lender · A$20–50 per certificate (pricing hypothesis)</p>
           <h1 tabindex="-1"><span class="l1">Verify a battery</span> <span class="l2">health <em>certificate</em></span></h1>
           <p class="inshort"><span class="tag">In short:</span>owners share a certificate ID with a named insurer or lender. Anyone holding the ID can check it <mark class="hi">has not been altered</mark>.</p>
         </header>
@@ -638,7 +661,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <span class="tile"><svg class="ico"><use href="#i-spark"/></svg></span>
           <p class="kicker">Why SunLedger</p>
           <h1 tabindex="-1"><span class="l1">The independent record</span> <span class="l2">Australia's battery boom is <em>missing</em></span></h1>
-          <p class="inshort"><span class="tag">In short:</span>half a million batteries in about 16 months, consumer reports more than doubling, and no neutral party holding the evidence.</p>
+          <p class="inshort"><span class="tag">In short:</span>more than 569,000 batteries in fifteen months, consumer reports more than doubling, and no neutral party holding the evidence.</p>
         </header>
         <div id="why-body"></div>
       </section>
@@ -835,6 +858,32 @@ function sohChart(el, siteId, height) {
     gap: {pair: [1, 0], label: "Below warranty curve"},
     fmt: v => (v * 100).toFixed(1) + "%", yMin: Math.min(0.85, Math.floor(lo * 50) / 50), yMax: Math.max(1.0, hi), ticksEvery: 3}));
 }
+function capacityChart(el, site, height) {
+  const rows = DATA.soh[site.id];
+  if (!site.short || !rows || rows.length < 2) return sohChart(el, site.id, height);
+  const lo = Math.min(...rows.map(r => r[1]));
+  drawChart(el, () => lineChart(el, {title: "Battery capacity vs the quoted usable capacity, monthly", labels: rows.map(r => monthLabel(r[0])), height, series: [
+    {name: `Quoted (${site.usable} kWh usable)`, short: "Quoted", values: rows.map(() => 1), tone: "context"},
+    {name: "Handover threshold (95% of quoted)", short: "95%", values: rows.map(() => HANDOVER_MIN), tone: "alert"},
+    {name: "Measured capacity", short: "Measured", values: rows.map(r => r[1]), tone: "primary", width: 2.8}],
+    gap: {pair: [2, 1], label: "Below handover threshold"},
+    fmt: v => `${(v * 100).toFixed(1)}% · ${(v * site.usable).toFixed(1)} kWh`, tickFmt: v => (v * 100).toFixed(0) + "%",
+    yMin: Math.min(0.8, Math.floor(lo * 50) / 50), yMax: 1.0, ticksEvery: 2}));
+}
+/* Rebate tiers since 1 May 2026: [top of band in usable kWh, share paid]. */
+const TIERS = [[14, 1], [28, 0.6], [50, 0.15]];
+function rebateCard(s) {
+  let prev = 0;
+  const bands = TIERS.map(([top, share]) => { const k = Math.max(0, Math.min(s.usable, top) - prev), lo = prev; prev = top; return {lo, top, share, k}; }).filter(b => b.k > 0);
+  const at = v => Math.min(100, v / 50 * 100) + "%", ho = handoverKwh(s);
+  return `<div class="card"><div class="card-head"><div><h3>Your quote and the rebate tiers</h3><p class="sub">Since 1 May 2026 the rebate is paid per usable kWh: the first 14 kWh at 100%, 14–28 kWh at 60% and 28–50 kWh at 15%, stepping down each January and July to 2030.</p></div><span class="tile sm grey">${ico("chart")}</span></div>
+    <div class="tiers" role="img" aria-label="Quoted ${s.usable} kWh${ho == null ? "" : `, measured at handover ${ho.toFixed(1)} kWh`}, on a 0 to 50 kWh rebate scale">
+      <div class="tier-bar"><i>100%</i><i>60%</i><i>15%</i></div>
+      <span class="tier-mark" style="left:${at(s.usable)}"></span>${ho == null ? "" : `<span class="tier-mark measured ${s.short ? "short" : ""}" style="left:${at(ho)}"></span>`}
+      <div class="tier-scale"><span style="left:0">0</span><span style="left:28%">14 kWh</span><span style="left:56%">28 kWh</span><span style="left:100%">50 kWh</span></div></div>
+    <div class="legend"><span><i class="sw mk"></i>Quoted ${s.usable} kWh</span>${ho == null ? "" : `<span><i class="sw mk measured ${s.short ? "short" : ""}"></i>Measured at handover ${kwh(ho)}</span>`}</div>
+    <p class="small">${firstName()}'s quote of ${s.usable} kWh usable sits ${bands.map(b => `${+b.k.toFixed(1)} kWh in the ${b.share * 100}% band`).join(" and ")}: the figure the price and rebate were based on.${s.installed < "2026-05-01" ? ` Installed ${fmtDate(s.installed)}, before the tiers applied, so this shows today's rules for reference.` : ""}</p></div>`;
+}
 function components(site) {
   const spec = [["generation", "Solar output", 30], ["capacity", "Battery capacity", 30], ["efficiency", "Efficiency", 15], ["availability", "Data uptime", 15], ["fault", "Open faults", 10]];
   return `<div class="hbars">${spec.map(([k, label, max]) => { const v = site.points[k];
@@ -842,38 +891,47 @@ function components(site) {
 }
 
 /* ---------- state ---------- */
-const hero = byId[DATA.meta.hero_site];
-const heroCert = DATA.certificates.find(c => c.site_id === hero.id);
-const state = {
-  view: "owner", step: 0, connected: false, platform: null, persona: "owner",
-  consent: {monitoring: true, installer_share: true, benchmark: false, cdr_meter: true, certificate: false}, // benchmark & certificate opt-in
-  installer: DATA.meta.hero_installer, filter: "all", selected: null, certId: heroCert.certificate_id,
-  everGranted: false, // certificate consent granted at least once (neutral "not shared yet" before that)
-};
+const OWNERS = DATA.meta.owners.map(id => byId[id]);
+const DEFAULT_CONSENT = {monitoring: true, installer_share: true, benchmark: false, cdr_meter: true, certificate: false}; // benchmark & certificate opt-in
+const SAMPLE_CERT = DATA.certificates.find(c => !DATA.meta.owners.includes(c.site_id) && !c.revoked && c.valid_until >= DATA.meta.as_of);
+const HANDOVER_MIN = 0.95; // same threshold as the dbt var min_handover_soh
+const state = {view: "owner", persona: "owner", installer: DATA.meta.hero_installer, filter: "all", selected: null};
+let hero, heroCert;
+function setOwner(id) { // each demo owner starts the journey afresh
+  hero = byId[id]; heroCert = DATA.certificates.find(c => c.site_id === id);
+  Object.assign(state, {step: 0, connected: false, platform: null, consent: {...DEFAULT_CONSENT},
+    everGranted: false, certId: (heroCert || SAMPLE_CERT).certificate_id}); // everGranted: neutral "not shared yet" until first grant
+}
+setOwner(OWNERS[0].id);
+const kwh = v => v == null ? "–" : v.toFixed(1) + " kWh";
+const handoverKwh = s => s.handover == null ? null : s.usable * s.handover;
+const story = s => s.short ? "handover shortfall" : "warranty fade";
 
 /* ---------- OWNER ---------- */
 const STEPS = ["Choose your system", "Consent", "Health dashboard", "Alert", "Evidence pack"];
 const STEP_ICONS = ["plug", "lock", "pulse", "alert", "file"];
-const PURPOSES = [
+const purposes = () => [
   ["monitoring", "Monitoring (required)", "Health score, alerts and evidence packs for you. Read-only: SunLedger can never change your battery's settings.", true],
   ["installer_share", "Share with my installer", `${installerName[hero.installer]} sees your system's health in their fleet view so they can fix issues before you call.`],
   ["benchmark", "Contribute to anonymous benchmarks", "Your site is counted, de-identified, in brand and installer comparisons of 5 or more homes. Separate from monitoring; off by default."],
   ["cdr_meter", "Add smart-meter data (Consumer Data Right)", "Lets SunLedger cross-check what your inverter reports against your retailer's meter."],
-  ["certificate", "Share a health certificate with my insurer", `Issues a verifiable certificate to ${hero.recipient || "a named insurer"} only. You can revoke it at any time.`],
+  ["certificate", "Share a health certificate with my insurer or lender", `Issues a verifiable certificate to ${hero.recipient || "a named insurer or lender"} only. You can revoke it at any time.`],
 ];
 const firstName = () => hero.owner.split(" ")[0];
 const switchRow = ([k, t, d, req], idp) => `<div class="toggle-row"><div class="switch"><label><input type="checkbox" role="switch" data-consent="${k}" ${state.consent[k] ? "checked" : ""} ${req ? "disabled" : ""} aria-label="${esc(t)}" aria-describedby="${idp}-${k}"><i></i></label><span aria-hidden="true" data-state="${k}">${state.consent[k] ? "On" : "Off"}</span></div><div class="t"><b>${esc(t)}</b><span id="${idp}-${k}">${esc(d)}</span></div></div>`;
 function setConsent(k, on) {
   state.consent[k] = on;
   if (k === "certificate" && on) state.everGranted = true;
-  toast(`${on ? "Granted" : "Revoked"}: ${PURPOSES.find(p => p[0] === k)[1]}`);
+  toast(`${on ? "Granted" : "Revoked"}: ${purposes().find(p => p[0] === k)[1]}`);
 }
 const pageHead = (title, sub = "") => `<div class="page-head"><h2>${ital(title)}</h2>${sub}</div>`;
 function goStep(i) { hideToast(); state.step = i; renderOwner(true); renderSide(); }
 function renderOwner(moveFocus) {
   if (state.step > 1 && !state.connected) state.step = 0;
   $("#owner-hero").classList.toggle("compact", state.step !== 0);
-  $("#owner-intro").textContent = `Meet ${firstName()}: a ${hero.brand} battery (fictional brand) in ${hero.suburb} ${hero.state}, installed ${new Date(hero.installed).toLocaleDateString("en-AU", {month: "long", year: "numeric"})} under the Cheaper Home Batteries Program.`;
+  $("#owner-intro").textContent = `Meet ${firstName()}: a ${hero.brand} battery (fictional brand), ${hero.usable} kWh usable on the quote, in ${hero.suburb} ${hero.state}, installed ${new Date(hero.installed).toLocaleDateString("en-AU", {month: "long", year: "numeric"})} by ${installerName[hero.installer]}${hero.rebate ? " under the Cheaper Home Batteries Program" : ""}.`;
+  $("#owner-pick").innerHTML = OWNERS.length > 1 ? `<div class="seg" role="group" aria-label="Demo owner">${OWNERS.map(o => `<button type="button" data-owner="${o.id}" aria-pressed="${o.id === hero.id}">${esc(o.owner)} · ${story(o)}</button>`).join("")}</div>` : "";
+  $$("#owner-pick [data-owner]").forEach(b => b.onclick = () => { if (b.dataset.owner === hero.id) return; setOwner(b.dataset.owner); renderOwner(); renderSide(); $(`#owner-pick [data-owner="${b.dataset.owner}"]`).focus(); });
   $("#owner-steps").innerHTML = `<p class="step-count">Step ${state.step + 1} of ${STEPS.length}: ${STEPS[state.step]}</p><ol class="steps">${STEPS.map((s, i) =>
     `<li class="${i < state.step ? "done" : ""}" ${i === state.step ? 'aria-current="step"' : ""}><span class="n" aria-hidden="true">${i < state.step ? ico("check") : i + 1}</span><span class="lbl">${s}${i < state.step ? '<span class="sr-only"> (done)</span>' : ""}</span></li>`).join("")}</ol>`;
   const body = $("#owner-body");
@@ -937,7 +995,7 @@ function renderConsent(body) {
         </div>
         <div>
           <h3>Purposes</h3><p class="small muted" style="margin-bottom:8px">Installer sharing and smart-meter data are pre-selected for the demo; change them freely.</p>
-          ${PURPOSES.map(p => switchRow(p, "cd")).join("")}
+          ${purposes().map(p => switchRow(p, "cd")).join("")}
         </div>
       </div>
     </div>`;
@@ -952,57 +1010,76 @@ function renderConsent(body) {
   }};
 }
 function renderDashboard(body) {
-  const s = hero, faults = faultsBySite[s.id] || [], meter = meterBySite[s.id];
+  const s = hero, faults = faultsBySite[s.id] || [], meter = meterBySite[s.id], ho = handoverKwh(s);
   const consentNotes = [];
   if (!state.consent.benchmark) consentNotes.push("Your site is excluded from anonymous benchmarks.");
   if (!state.consent.installer_share) consentNotes.push(`${installerName[s.installer]} cannot see your system.`);
   if (!state.consent.cdr_meter) consentNotes.push("Smart-meter cross-check is off.");
   const meterOn = meter && state.consent.cdr_meter;
+  const lead = s.short
+    ? `${esc(firstName())}'s battery held ${kwh(ho)} in its first 60 days: ${hi(pct(s.handover) + " of the " + s.usable + " kWh on the quote")}, below the 95% handover threshold. That points to the install, so it goes to ${esc(installerName[s.installer])}, not the manufacturer.`
+    : `${esc(firstName())}'s system scores ${Math.round(s.score)} out of 100. ${faults.length ? `${faults.length === 1 ? "One issue needs" : `${faults.length} issues need`} attention, led by battery capacity.` : "Nothing needs attention."}`;
   body.innerHTML = `${pageHead("System health", `<p class="sub">${esc(s.brand)} ${esc(s.model)} (fictional) · ${esc(s.platform)} · ${s.pv} kWp solar · ${esc(s.suburb)} ${esc(s.state)} · data to ${fmtDate(DATA.meta.as_of)}</p>`)}
-    ${inShort(`${esc(firstName())}'s system scores ${Math.round(s.score)} out of 100. ${faults.length ? `${faults.length === 1 ? "One issue needs" : `${faults.length} issues need`} attention, led by battery capacity.` : "Nothing needs attention."}`)}
+    ${inShort(lead)}
     <div class="mt-l">${keys([
-      {label: "Health score", icon: "pulse", accent: true, value: `${Math.round(s.score)} <span class="muted" style="font-size:.6em">/ 100</span>`, note: `Grade ${esc(s.grade)} ${faults.length ? sevPill(faults[0].severity) : '<span class="pill good">Healthy</span>'}`},
-      {label: "Battery capacity (state of health)", icon: "battery", value: pct(s.soh), note: `Warranty curve at this age: ${pct(s.wsoh)} · ${hi(pts(s.margin))}`},
+      {label: "Health score", icon: "pulse", accent: !s.short, value: `${Math.round(s.score)} <span class="muted" style="font-size:.6em">/ 100</span>`, note: `Grade ${esc(s.grade)} ${faults.length ? sevPill(faults[0].severity) : '<span class="pill good">Healthy</span>'}`},
+      {label: "Quoted vs measured (first 60 days)", icon: "battery", accent: s.short, value: ho == null ? "–" : `${ho.toFixed(1)} <span class="muted" style="font-size:.6em">/ ${s.usable} kWh</span>`,
+        note: s.handover == null ? "Not enough data in the first 60 days" : `${pct(s.handover)} of quoted · threshold 95% ${s.short ? '<span class="pill critical">Short</span>' : '<span class="pill good">Pass</span>'}`},
+      {label: "Battery capacity (state of health)", icon: "shield", value: pct(s.soh), note: `Warranty curve at this age: ${pct(s.wsoh)} · ${s.short ? pts(s.margin) : hi(pts(s.margin))}`},
       {label: "Round-trip efficiency (30 days)", icon: "gauge", value: pct(s.rte), note: "Typical for this model: about 90%"}])}</div>
     <div class="grid g2">
-      <div class="card"><h3>Battery capacity vs warranty</h3><p class="sub">Monthly median, % of rated usable capacity · ${s.method === "oem_reported" ? "reported by the battery" : "estimated (assumed ±3 pts, unvalidated)"}</p><div id="ch-soh"></div></div>
+      <div class="card"><h3>${s.short ? "Battery capacity vs the quote" : "Battery capacity vs warranty"}</h3><p class="sub">Monthly median, % of ${s.short ? "the quoted" : "rated"} usable capacity · ${s.method === "oem_reported" ? "reported by the battery" : "estimated (assumed ±3 pts, unvalidated)"}</p><div id="ch-soh"></div></div>
       <div class="card"><h3>Needs attention</h3>
         ${faults.map(f => `<div class="alert">${ICON[f.severity]}<div><div class="t">${esc(catalog[f.fault_code].title)}${sevPill(f.severity)}</div><p class="small">${esc(catalog[f.fault_code].owner_explanation)}</p></div></div>`).join("") || `<div class="alert">${ICON.good}<div><div class="t">All clear</div></div></div>`}
         ${consentNotes.length ? `<p class="small muted mt">${esc(consentNotes.join(" "))}</p>` : ""}
       </div>
     </div>
+    <div class="mt">${rebateCard(s)}</div>
     ${more("Show score breakdown", `<div class="card"><h3>How the score adds up</h3><p class="sub">The score is the sum of five explainable components. Each is scored against a published threshold, so your installer and manufacturer can check the maths.</p>${components(s)}</div>`, "block")}
     ${more("Show solar and smart-meter checks", `<div class="grid g2">
         <div class="card kpi"><div class="kpi-label">Solar output vs expected (60 days)</div><div class="kpi-value num">${pct(s.perf, 0)}</div><div class="kpi-note">Weather-adjusted for postcode ${esc(s.postcode)}</div></div>
         <div class="card kpi"><div class="kpi-label">Smart-meter cross-check</div><div class="kpi-value num">${meterOn ? pct(Math.abs(meter.export_diff_pct)) : "Off"}</div><div class="kpi-note">${meterOn ? `Inverter vs meter export over ${meter.days_compared} days` : "Enable CDR meter data to corroborate"}</div></div></div>
       <div class="card"><h3>Solar generation: actual vs expected</h3><p class="sub">kWh per day, weekly average. Expected = array size × postcode irradiance × 0.80 performance ratio</p><div id="ch-gen"></div></div>`, "block")}`;
-  sohChart($("#ch-soh"), s.id); generationChart($("#ch-gen"), s.id);
+  capacityChart($("#ch-soh"), s); generationChart($("#ch-gen"), s.id);
   return {next: "Next: Review the alert", onNext: () => goStep(3)};
 }
 function renderAlert(body) {
-  const s = hero, f = (faultsBySite[s.id] || []).find(x => x.fault_code === "CAPACITY_BELOW_WARRANTY") || (faultsBySite[s.id] || [])[0];
-  const lostKwh = s.usable * (s.wsoh - s.soh), meter = meterBySite[s.id], rte = (faultsBySite[s.id] || []).find(x => x.fault_code === "RTE_DEGRADED");
-  body.innerHTML = `${pageHead(catalog[f.fault_code].title, `<p class="sub actions" style="gap:8px">${sevPill(f.severity)} Detected since ${fmtDate(f.detected_since)} · warranty-relevant</p>`)}
-    ${inShort(esc(catalog[f.fault_code].owner_explanation))}
-    <div class="mt-l">${keys([
-      {label: "Capacity now", icon: "battery", value: pct(s.soh), note: `${(s.usable * s.soh).toFixed(1)} of ${s.usable} kWh usable`},
+  const s = hero, list = faultsBySite[s.id] || [], meter = meterBySite[s.id], inst = installerName[s.installer];
+  const f = list.find(x => x.fault_code === (s.short ? "CAPACITY_SHORT_AT_HANDOVER" : "CAPACITY_BELOW_WARRANTY")) || list[0];
+  const c = catalog[f.fault_code], rte = list.find(x => x.fault_code === "RTE_DEGRADED"), ho = handoverKwh(s);
+  const check = (icon, html) => `<div class="check">${icon}<p class="small">${html}</p></div>`;
+  const method = s.method === "oem_reported"
+    ? `<b>Reported by the battery itself.</b> Full-pack energy from its OEM cloud API, read daily since ${fmtDate(s.connected)}.`
+    : `<b>Estimated, consistently.</b> This battery does not report capacity, so it is estimated from charge and discharge data (assumed ±3 pts, unvalidated).`;
+  const corroborated = meter ? check(ICON.good, `<b>Independently corroborated.</b> Export matches the retailer's smart meter (CDR) within ${pct(Math.abs(meter.export_diff_pct))} over ${meter.days_compared} days.`) : "";
+  const kpis = s.short ? [
+      {label: "Quoted usable capacity", icon: "file", value: kwh(s.usable), note: "The figure the price and rebate were based on"},
+      {label: "Measured, first 60 days", icon: "battery", value: kwh(ho), note: `Median: ${pct(s.handover)} of quoted`},
+      {label: "Short of the quote", icon: "chart", accent: true, value: hi(kwh(s.usable - ho)), note: "Handover threshold: 95% of quoted"}]
+    : [{label: "Capacity now", icon: "battery", value: pct(s.soh), note: `${(s.usable * s.soh).toFixed(1)} of ${s.usable} kWh usable`},
       {label: "Warranty curve allows", icon: "shield", value: pct(s.wsoh), note: "Linear to 70% at 10 years"},
-      {label: "Capacity lost vs warranty", icon: "chart", accent: true, value: hi(lostKwh.toFixed(2) + " kWh"), note: "Less stored solar every evening"}])}</div>
+      {label: "Capacity lost vs warranty", icon: "chart", accent: true, value: hi((s.usable * (s.wsoh - s.soh)).toFixed(2) + " kWh"), note: "Less stored solar every evening"}];
+  const why = s.short
+    ? check(ICON.good, `<b>Short from day one, not wear.</b> Measured over the first 60 days after installation on ${fmtDate(s.installed)}, so it shows how the system was handed over.`)
+      + check(ICON.good, method) + corroborated
+      + check(ICON.info, `<b>Routed to ${esc(inst)}, not the manufacturer.</b> A shortfall at handover points to the install. Installer action: ${esc(c.installer_action)}`)
+    : check(ICON.good, method)
+      + check(ICON.good, `<b>A trend, not a blip.</b> ${DATA.soh[s.id].length} monthly medians; fading at ${Math.abs(s.fade * 100).toFixed(1)}% a year against 3% allowed.`) + corroborated
+      + (rte ? check(ICON.warning, `<b>Second symptom.</b> Round-trip efficiency has fallen to ${pct(s.rte)} (typical ~90%) since ${fmtDate(rte.detected_since)}.`) : "");
+  const rights = s.short
+    ? "Under the Australian Consumer Law, installation must be carried out with due care and skill, and goods must match their description and be of acceptable quality. Your installer is your first point of contact."
+    : "Under the Australian Consumer Law a battery must be of acceptable quality, including durable, on top of the manufacturer's warranty. Your installer is your first point of contact.";
+  body.innerHTML = `${pageHead(c.title, `<p class="sub actions" style="gap:8px">${sevPill(f.severity)} Detected since ${fmtDate(f.detected_since)} · ${s.short ? `routed to ${esc(inst)}, not the manufacturer` : "warranty-relevant"}</p>`)}
+    ${inShort(esc(c.owner_explanation))}
+    <div class="mt-l">${keys(kpis)}</div>
     <div class="grid g2">
-      <div class="card"><h3>Measured capacity against the warranty curve</h3><p class="sub">Monthly median, % of rated usable capacity</p><div id="ch-alert"></div></div>
-      <div class="card"><h3>Why this will stand up</h3>
-        <div class="check">${ICON.good}<p class="small">${s.method === "oem_reported"
-          ? `<b>Reported by the battery itself.</b> Full-pack energy from its OEM cloud API, read daily since ${fmtDate(s.connected)}.`
-          : `<b>Estimated, consistently.</b> This battery does not report capacity, so it is estimated from charge and discharge data (assumed ±3 pts, unvalidated).`}</p></div>
-        <div class="check">${ICON.good}<p class="small"><b>A trend, not a blip.</b> ${DATA.soh[s.id].length} monthly medians; fading at ${Math.abs(s.fade * 100).toFixed(1)}% a year against 3% allowed.</p></div>
-        ${meter ? `<div class="check">${ICON.good}<p class="small"><b>Independently corroborated.</b> Export matches the retailer's smart meter (CDR) within ${pct(Math.abs(meter.export_diff_pct))} over ${meter.days_compared} days.</p></div>` : ""}
-        ${rte ? `<div class="check">${ICON.warning}<p class="small"><b>Second symptom.</b> Round-trip efficiency has fallen to ${pct(s.rte)} (typical ~90%) since ${fmtDate(rte.detected_since)}.</p></div>` : ""}
-      </div>
+      <div class="card"><h3>${s.short ? "Measured capacity against the quote" : "Measured capacity against the warranty curve"}</h3><p class="sub">Monthly median, % of ${s.short ? "the quoted" : "rated"} usable capacity</p><div id="ch-alert"></div></div>
+      <div class="card"><h3>${s.short ? `Why this goes to ${esc(inst)}` : "Why this will stand up"}</h3>${why}</div>
     </div>
-    <div class="card mt callout"><span class="tile sm">${ico("info")}</span><div><p class="small"><b>Your rights.</b> Under the Australian Consumer Law a battery must be of acceptable quality, including durable, on top of the manufacturer's warranty. Your installer is your first point of contact.</p>
-      <p class="small muted mt">Facts and figures come from the data; the AI layer only writes the summary paragraph (${esc(DATA.packs.owner.narrator)} in this build).</p></div></div>`;
-  sohChart($("#ch-alert"), s.id, 240);
-  return {next: "Next: Evidence pack", onNext: () => goStep(4)};
+    <div class="card mt callout"><span class="tile sm">${ico("info")}</span><div><p class="small"><b>Your rights.</b> ${rights}</p>
+      <p class="small muted mt">Facts and figures come from the data; the AI layer only writes the summary paragraph (${esc(DATA.packs[s.id].owner.narrator)} in this build).</p></div></div>`;
+  capacityChart($("#ch-alert"), s, 240);
+  return {next: s.short ? `Next: Evidence pack for ${inst}` : "Next: Evidence pack", onNext: () => goStep(4)};
 }
 function printPack() {
   const view = $("#view-owner"), note = "Open the HTML file locally to print", ds = $$(".sl-pack details", view), was = ds.map(d => d.open);
@@ -1011,14 +1088,16 @@ function printPack() {
   catch { toast(note); } finally { view.classList.remove("print-target"); ds.forEach((d, i) => d.open = was[i]); }
 }
 function renderPack(body) {
-  const canShare = state.consent.installer_share;
-  body.innerHTML = `${pageHead("Your evidence pack", inShort(`your warranty and Australian Consumer Law evidence pack ${hi("is ready")}: facts, thresholds and the monthly capacity record, in one printable document.`))}
+  const canShare = state.consent.installer_share, pack = DATA.packs[hero.id].owner, inst = installerName[hero.installer];
+  body.innerHTML = `${pageHead(hero.short ? "Your handover evidence pack" : "Your evidence pack", inShort(hero.short
+      ? `your handover evidence pack ${hi("is addressed to " + esc(inst))}: quoted vs measured capacity, the first-60-day record and a draft message, in one printable document.`
+      : `your warranty and Australian Consumer Law evidence pack ${hi("is ready")}: facts, thresholds and the monthly capacity record, in one printable document.`))}
     <div class="actions no-print">
-      <button class="btn" id="pack-send" type="button" ${canShare ? "" : 'aria-disabled="true" aria-describedby="send-why"'}>${ico("export")}Send to ${esc(installerName[hero.installer])}</button>
-      ${canShare ? "" : `<span class="small muted" id="send-why">Installer sharing is off</span>`}
-      <button class="btn" id="pack-cert" type="button">${ico("shield")}${state.consent.certificate ? "See the insurer's certificate" : `Grant certificate sharing with ${esc(hero.recipient)}`}</button>
+      <button class="btn" id="pack-send" type="button" ${canShare ? "" : 'aria-disabled="true" aria-describedby="send-why"'}>${ico("export")}Send to ${esc(inst)}</button>
+      ${canShare ? `<button class="btn" id="pack-triage" type="button">${ico("fleet")}See it in ${esc(inst)}'s triage</button>` : `<span class="small muted" id="send-why">Installer sharing is off</span>`}
+      <button class="btn" id="pack-cert" type="button">${ico("shield")}${state.consent.certificate ? `See ${esc(hero.recipient)}'s certificate check` : `Grant certificate sharing with ${esc(hero.recipient)}`}</button>
     </div>
-    <div class="card paper mt-l">${DATA.packs.owner.html}</div>
+    <div class="card paper mt-l">${pack.html}</div>
     <p class="small muted mt no-print">Print works when this file is opened locally; sandboxed previews block it and show a note instead.</p>`;
   const art = $(".sl-pack", body), secs = $$("section", art);
   if (secs.length > 1) { // keep the summary in view, fold the rest
@@ -1032,7 +1111,9 @@ function renderPack(body) {
     gist.className = "print-hide"; gist.textContent = parts[1]; d.className = "more";
     d.innerHTML = "<summary>Show full summary</summary>"; sum.replaceWith(gist); d.appendChild(sum); gist.after(d);
   }
-  $("#pack-send").onclick = () => !canShare ? toast("Installer sharing is off: turn it on in step 2 to send the pack") : toast(`Demo only: pack ${DATA.packs.owner.id} is ready to share with ${installerName[hero.installer]}; nothing was sent`);
+  $("#pack-send").onclick = () => !canShare ? toast("Installer sharing is off: turn it on in step 2 to send the pack") : toast(`Demo only: pack ${pack.id} is ready to share with ${inst}; nothing was sent`);
+  const triage = $("#pack-triage");
+  if (triage) triage.onclick = () => { Object.assign(state, {installer: hero.installer, filter: "all", selected: hero.id}); expanded.add("tbl-queue"); show("installer", true); };
   $("#pack-cert").onclick = () => {
     if (!state.consent.certificate) { state.consent.certificate = state.everGranted = true; toast(`Granted: certificate for ${hero.recipient} only`); renderOwner(); $("#pack-cert").focus(); return; }
     show("insurer", true); verifyCert(heroCert.certificate_id);
@@ -1045,7 +1126,7 @@ function installerSites(id = state.installer) {
   return DATA.fleet.filter(f => f.installer_id === id && (f.site_id !== hero.id || (state.consent.installer_share && state.consent.monitoring)))
     .map(f => ({...byId[f.site_id], ...f})).sort((a, b) => a.priority.localeCompare(b.priority) || b.priority_score - a.priority_score);
 }
-const FILTERS = [["all", "All"], ["P1", "P1 · act now"], ["P2", "P2 · this week"], ["offline", "Offline"], ["battery", "Battery"], ["generation", "Solar"], ["compliance", "Compliance"]];
+const FILTERS = [["all", "All"], ["P1", "P1 · act now"], ["P2", "P2 · this week"], ["offline", "Offline"], ["battery", "Battery"], ["generation", "Solar"], ["compliance", "Design guideline"]];
 function matches(site, filter) {
   if (filter === "all") return true;
   if (filter === "P1" || filter === "P2") return site.priority === filter;
@@ -1111,20 +1192,23 @@ function renderSiteDetail() {
   const el = $("#inst-detail"); const s = byId[state.selected];
   if (!s) { el.innerHTML = `<div class="card muted">Select a site.</div>`; return; }
   const faults = faultsBySite[s.id] || [], comm = commBySite[s.id];
+  const shortfall = s.handover == null ? "not yet measurable" : `${kwh(handoverKwh(s))} of ${s.usable} kWh quoted (${pct(s.handover)}; threshold 95%)`;
   const checks = comm ? [
-    [comm.array_sizing_compliant, `Array sizing: DC:AC ${comm.dc_ac_ratio.toFixed(2)} ${comm.array_sizing_compliant ? "within" : "exceeds"} the 1.33 CEC guideline`],
+    [comm.array_sizing_compliant, `Array sizing: DC:AC ${comm.dc_ac_ratio.toFixed(2)} ${comm.array_sizing_compliant ? "within" : "exceeds"} the 1.33 CEC design guideline`],
     [comm.perf_ratio_first30 >= 0.85, `Solar output ${pct(comm.perf_ratio_first30, 0)} of weather-expected in first 30 days`],
-    [comm.soh_first30 == null ? null : comm.soh_first30 >= 0.95, `Battery capacity at handover ${comm.soh_first30 == null ? "not yet estimable" : pct(comm.soh_first30) + " of rated"}`],
+    [s.handover == null ? null : s.handover >= HANDOVER_MIN, `Battery capacity in the first 60 days: ${shortfall}`],
     [comm.uptime_first30 >= 0.9, `Monitoring uptime ${pct(comm.uptime_first30, 0)} (${comm.days_reporting} of 30 days)`]] : [];
+  const detail = f => f.fault_code === "CAPACITY_SHORT_AT_HANDOVER" ? `<p class="small"><b>Measured:</b> ${shortfall}, first 60 days · routed to installer, not manufacturer</p>` : "";
   const scored = checks.filter(c => c[0] != null);
   el.innerHTML = `<div class="card"><div class="card-head"><div style="min-width:0"><h2 tabindex="-1" style="font-size:19px">${esc(s.owner)} · ${esc(s.suburb)}</h2><p class="sub" style="margin-top:4px">${esc(s.brand)} ${esc(s.model)} ×${s.units} · ${s.pv} kWp / ${s.inv} kW · installed ${fmtDate(s.installed)}</p></div><div class="score"><b class="num">${s.score}</b><span class="small muted">grade ${s.grade}</span></div></div>
-      <div class="mt">${faults.map(f => `<div class="alert">${ICON[f.severity]}<div><div class="t">${esc(catalog[f.fault_code].title)}${sevPill(f.severity)}</div><p class="small"><b>Action:</b> ${esc(catalog[f.fault_code].installer_action)}</p></div></div>`).join("") || `<div class="alert">${ICON.good}<div><div class="t">No open faults</div></div></div>`}</div>
-      ${more(comm ? `Show commissioning proof (${scored.filter(c => c[0]).length} of ${scored.length} checks pass)` : "Show commissioning proof (not captured)", `<p class="small muted">First 30 days after handover: evidence the install met spec (for CER inspections and disputes)</p>
+      <div class="mt">${faults.map(f => `<div class="alert">${ICON[f.severity]}<div><div class="t">${esc(catalog[f.fault_code].title)}${sevPill(f.severity)}</div>${detail(f)}<p class="small"><b>Action:</b> ${esc(catalog[f.fault_code].installer_action)}</p></div></div>`).join("") || `<div class="alert">${ICON.good}<div><div class="t">No open faults</div></div></div>`}</div>
+      ${more(comm ? `Show handover performance record (${scored.filter(c => c[0]).length} of ${scored.length} checks pass)` : "Show handover performance record (not captured)", `<p class="small muted">How the install performed after handover: first 30 days, and the first 60 days for battery capacity (the handover check).</p>
+        <p class="small"><b>${NOT_COMPLIANCE.split(":")[0]}:</b>${NOT_COMPLIANCE.split(":")[1]}</p>
         ${comm ? `<div>${checks.map(([ok, t]) => `<div class="check">${ok == null ? '<span class="pill info">Pending</span>' : passFail(ok)}<p class="small" style="padding-top:2px">${t}</p></div>`).join("")}</div><button class="btn" type="button" id="attach-job">${ico("file")}Attach to job file</button>`
-        : `<p class="small">Site connected more than 14 days after installation, so no commissioning window was captured. Invite owners at handover to get this proof automatically.</p>`}`)}
-      ${more("Show charts", `<h3>Solar generation: actual vs expected</h3><div id="det-gen" class="mt"></div><h3 class="mt-l">Battery capacity vs warranty</h3><div id="det-soh" class="mt"></div>`)}</div>`;
-  const attach = $("#attach-job"); if (attach) attach.onclick = () => toast(`Demo only: commissioning proof for ${s.id} would be attached to the job file`);
-  generationChart($("#det-gen"), s.id); sohChart($("#det-soh"), s.id, 220);
+        : `<p class="small">Site connected more than 14 days after installation, so no handover window was captured. Invite owners at handover to get this proof automatically.</p>`}`)}
+      ${more("Show charts", `<h3>Solar generation: actual vs expected</h3><div id="det-gen" class="mt"></div><h3 class="mt-l">${s.short ? "Battery capacity vs the quote" : "Battery capacity vs warranty"}</h3><div id="det-soh" class="mt"></div>`)}</div>`;
+  const attach = $("#attach-job"); if (attach) attach.onclick = () => toast(`Demo only: the handover performance record for ${s.id} would be attached to the job file`);
+  generationChart($("#det-gen"), s.id); capacityChart($("#det-soh"), s, 220);
 }
 
 /* ---------- INSURER ---------- */
@@ -1133,18 +1217,20 @@ function renderInsurer() {
   const brands = DATA.benchmarks.brands.filter(b => !b.suppressed); // pseudonymised by the backend when synthetic
   const certs = DATA.certificates;
   $("#ins-body").innerHTML = `
+    <div class="card note-card flat" style="margin-bottom:14px"><span class="tile sm grey">${ico("info")}</span><p class="small muted" style="padding-top:6px"><b style="color:var(--text)">Phase 2.</b> Installers come first. No insurer or lender prices home batteries on condition data yet; this view shows how a partner would check a certificate an owner chooses to share.</p></div>
     <form id="cert-form" class="composer" autocomplete="off">
       <label class="sr-only" for="cert-id">Certificate ID</label>
       <input id="cert-id" class="composer-input" placeholder="Paste a certificate ID, e.g. SLC-XXXX-XXXX-XXXX" value="${esc(state.certId)}" spellcheck="false">
       <div class="composer-row">
         <span class="chip-select">${ico("shield")}<select id="cert-pick" aria-label="Or pick one of the ${certs.length} certificates owners have shared in this demo"><option value="">Or pick one of the ${certs.length} shared certificates</option>${certs.map(c => `<option value="${c.certificate_id}">${c.certificate_id} · ${esc(c.payload.brand)} · grade ${c.payload.health_grade}</option>`).join("")}</select>${ico("chev")}</span>
+        <button class="chip" type="button" id="cert-sample">${ico("check")}Try a verified certificate</button>
         <button class="send" type="submit" aria-label="Verify">${ico("up")}</button>
       </div>
     </form>
     <p class="sr-only" id="cert-live" aria-live="polite"></p>
     <p class="label-row">${ico("spark")}Verification result</p>
     <div class="card" id="cert-result"></div>
-    ${more(`Show underwriter summary for ${esc(heroCert.certificate_id)}`, `<p class="small muted">AI-written summary paragraph over data-derived facts</p><div class="card paper">${DATA.packs.insurer.html}</div>`, "block")}
+    ${heroCert ? more(`Show underwriter summary for ${esc(heroCert.certificate_id)} (${esc(hero.owner)})`, `<p class="small muted">AI-written summary paragraph over data-derived facts</p><div class="card paper">${DATA.packs[hero.id].insurer.html}</div>`, "block") : ""}
     ${more("Show what the certificate tells you", `<div class="card"><dl class="kv">
           <dt>State of health</dt><dd>Measured usable capacity as % of rated, with the warranty curve for its age</dd>
           <dt>Fade rate</dt><dd>Annualised trend over the last 12 months</dd>
@@ -1160,6 +1246,7 @@ function renderInsurer() {
         <p class="small muted mt">Bars are scaled to the 3%/yr warranty allowance. Brand names are masked because the data is synthetic; with real data the portfolio view names brands and models.</p></div></div>`, "block")}`;
   $("#cert-form").onsubmit = e => { e.preventDefault(); verifyCert($("#cert-id").value.trim()); };
   $("#cert-pick").onchange = e => { if (e.target.value) verifyCert(e.target.value); };
+  $("#cert-sample").onclick = () => verifyCert(SAMPLE_CERT.certificate_id);
   verifyCert(state.certId);
 }
 function verifyCert(id, tampered) {
@@ -1178,8 +1265,9 @@ function verifyCert(id, tampered) {
   const ok = idOk && regOk && !expired && !revoked, p = presented;
   if (rec.site_id === hero.id && !consentOk && !state.everGranted && !tampered && !rec.revoked) {
     out.innerHTML = `${verdict("info", "lock", "Not shared yet")}<p class="mt">The owner has not granted certificate sharing, so no contents are shown. Owners choose who sees their certificate.</p>
-      <div class="actions mt"><button class="btn" type="button" id="regrant">Owner grants certificate sharing (demo)</button></div>`;
+      <div class="actions mt"><button class="btn" type="button" id="regrant">Owner grants certificate sharing (demo)</button><button class="btn ghost" type="button" id="try-sample">${ico("check")}Try a certificate another owner has shared</button></div>`;
     live.textContent = "Not shared yet. The owner has not granted certificate sharing.";
+    $("#try-sample").onclick = () => verifyCert(SAMPLE_CERT.certificate_id);
     $("#regrant").onclick = () => { state.consent.certificate = state.consent.monitoring = state.everGranted = true; toast(`Owner granted sharing: certificate issued to ${rec.issued_to}`); verifyCert(rec.certificate_id); $("#cert-result .actions .btn").focus(); };
     return;
   }
@@ -1190,7 +1278,8 @@ function verifyCert(id, tampered) {
   const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   out.innerHTML = `${verdict(ok ? "" : "bad", ok ? "check" : "x", word, ok ? `certificate · ${esc(rec.certificate_id)}` : tampered ? "contents do not match the certificate ID" : revoked ? "the owner's certificate consent is not active" : "certificate")}
     <div class="grid g2 mt" style="gap:0 28px"><div>${checks.slice(0, 2).map(([pass, t]) => `<div class="check">${passFail(pass)}<p class="small" style="padding-top:2px">${t}</p></div>`).join("")}</div><div>${checks.slice(2).map(([pass, t]) => `<div class="check">${passFail(pass)}<p class="small" style="padding-top:2px">${t}</p></div>`).join("")}</div></div>
-    ${ok ? `<p class="small muted mt">Shown as the named recipient (${esc(rec.issued_to)}). Anyone else sees the status only.</p>
+    ${ok ? `<div class="card flat mt note-card"><span class="tile sm grey">${ico("info")}</span><p class="small" style="padding-top:6px"><b>Valid means authentic:</b> the contents are unaltered and the owner's consent is active. It is not an endorsement of the battery's quality; read the contents below.</p></div>
+      <p class="small muted mt">Shown as the named recipient (${esc(rec.issued_to)}). Anyone else sees the status only.</p>
       <dl class="kv mt">
         ${row("Battery", `${esc(p.brand)} ${esc(p.battery_model)} (${esc(p.nameplate_usable_kwh)} kWh)`)}
         ${row("State of health", `<b>${pct(+p.state_of_health)}</b> vs ${pct(+p.warranty_curve_soh)} curve (${pts(+p.soh_margin)})`)}
@@ -1225,12 +1314,12 @@ function renderHow() {
   const counts = DATA.meta.access_mix;
   const cdr = DATA.sites.filter(s => s.consent.cdr_meter).length;
   const sim = (counts.developer_portal || 0) + (counts.partner_gated || 0);
-  const srcs = [["SolarEdge Monitoring API · Enphase API v4 · SMA Monitoring API", "Owner OAuth"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope"],
+  const srcs = [["SolarEdge Monitoring API v2 (V1 retired Nov 2026) · Enphase API v4 · SMA Monitoring API", "Owner OAuth"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data 1 request per site per 5 min"],
     ["Sungrow iSolarCloud · Alpha ESS Open API", "Official developer APIs, not owner OAuth (simulated)", 1], ["Sigenergy · Fronius", "Partner or contract access (simulated)", 1], ["Energy CDR (smart meter)", "Via CDR representative"]];
   const layers = [["Consent ledger", "per-purpose grant / revoke events"], ["Source adapters", "plan · fetch · land verbatim JSON"],
     ["dbt models", "staging parses each API's shape → intermediate builds the canonical daily model, SoH, RTE → marts hold health, faults, fleet, benchmarks"],
     ["Evidence & certificates", "AI narrative over data facts · SHA-256 IDs"]];
-  const outs = [["Owners (free)", "Alerts, health score, claim packs"], ["Installers", "Fleet triage, commissioning proof"], ["Insurers & lenders", "Verifiable health certificates"], ["Benchmarks", "k ≥ 5, benchmark consent only"]];
+  const outs = [["Owners (free)", "Alerts, health score, claim packs"], ["Installers (pay first)", "Fleet triage, handover performance record"], ["Insurers & lenders (phase 2)", "Verifiable health certificates"], ["Benchmarks", "k ≥ 5, benchmark consent only"]];
   const box = ([t, s, dashed]) => `<li class="${dashed ? "sim" : ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true"><span>${ico("right")}</span></div>`;
   const loop = [["More connected sites", "free alerts and claim packs pull owners in"], ["Better benchmarks", "brand × age × installer cohorts, k ≥ 5"],
@@ -1248,7 +1337,7 @@ function renderHow() {
       <div class="card core"><span class="tile sm">${ico("flow")}</span><h3>SunLedger (read-only)</h3><p class="small muted mt">Consent ledger, source adapters and dbt models, then evidence and certificates.</p>
         ${more("Show pipeline", `<ol class="boxes">${layers.map(box).join("")}</ol>`)}</div>
       ${arrow}
-      <div class="card"><span class="tile sm grey">${ico("spark")}</span><h3>Derived outputs → buyers</h3><p class="small muted mt">Owners, installers, insurers and lenders, and k ≥ 5 benchmarks.</p>
+      <div class="card"><span class="tile sm grey">${ico("spark")}</span><h3>Derived outputs → buyers</h3><p class="small muted mt">Owners and installers first; insurers and lenders in phase 2; k ≥ 5 benchmarks.</p>
         ${more("Show outputs", `<ul class="boxes">${outs.map(box).join("")}</ul>`)}</div>
     </div>
     ${more("Show what SunLedger sells and never sells (consent is not resale)", `<div class="card"><p class="small">API terms restrict onward sharing. For example, the Tesla Fleet API Agreement §5.6.7 bars making user data available to any third party other than to users in the application, without a valid legal basis. SunLedger shares only at the owner's direction.</p>
@@ -1269,15 +1358,16 @@ function renderWhy() {
   const buyer = (icon, k, h, items) => `<div class="card buyer"><span class="tile sm">${ico(icon)}</span><p class="kicker">${k}</p><h3>${h}</h3><ul>${items.map(i => `<li>${ico("check")}<span>${i}</span></li>`).join("")}</ul></div>`;
   $("#why-body").innerHTML = `
     ${keys([
-      {label: "Batteries under the Cheaper Home Batteries Program", icon: "battery", value: "500k+", note: "since July 2025"},
+      {label: "Home batteries installed, 1 Jul 2025 to 30 Sep 2026", icon: "battery", value: "569,000+", note: "16.44 GWh · Clean Energy Regulator"},
       {label: "Consumer reports about household batteries &amp; new-energy services", icon: "chart", accent: true, value: hi("+107%"), note: "ACCC, 12 months to July 2026"},
-      {label: "Battery inspections by the regulator", icon: "shield", value: "~1,000", note: "Reported by the Clean Energy Regulator, Feb 2026"}])}
+      {label: "CER inspections of rebated battery installs", icon: "shield", value: "4,322", note: "59.7% substandard, 0.86% unsafe; the defects were labels, wiring and RCDs, not the batteries"}])}
     <p class="label-row">${ico("spark")}Who pays, and for what</p>
     <div class="grid g3">
-      ${buyer("home", "Owners · free", "Proof, not a phone app", ["Independent of retailer and manufacturer; read-only, never touches settings", "Capacity vs warranty curve, explained in plain English", "One-click warranty and Australian Consumer Law evidence pack", "Works across brands; corroborated by your smart meter"])}
-      ${buyer("truck", "Installers · A$1–3 / site / month (hypothesis)", "Fewer callbacks, provable quality", ["One triage queue across every OEM portal", "Find faults before the customer calls; send the right tech", "Commissioning proof for CER inspections and disputes", "Peer benchmark as a sales asset for rebate jobs"])}
-      ${buyer("bank", "Insurers &amp; green lenders · A$20–50 / certificate (hypothesis)", "Price an asset you can't see today", ["Verifiable, owner-consented condition record", "State of health vs warranty, fade trend, open faults", "Brand and age cohorts from consented peers", "Integrity-checked IDs (hash), signing planned; audit trail of consent"])}
+      ${buyer("truck", "Installers pay first · A$1–3 / site / month (hypothesis)", "Fewer callbacks, provable handovers", ["A handover record for every job: quoted vs measured usable capacity in the first 60 days", "One triage queue across every OEM portal", "Find faults before the customer calls; send the right tech", "Peer benchmark as a sales asset for rebate jobs"])}
+      ${buyer("bank", "Phase 2 · Insurers &amp; green lenders · A$20–50 / certificate (hypothesis)", "Condition data, once a partner prices on it", ["Verifiable, owner-consented condition record", "State of health vs warranty, fade trend, open faults", "Brand and age cohorts from consented peers", "Integrity-checked IDs (hash), signing planned; audit trail of consent"])}
+      ${buyer("home", "Owners · free (the channel)", "Proof, not a phone app", ["Handover check: does the battery hold the usable kWh on the quote?", "Capacity vs warranty curve, explained in plain English", "One-click evidence pack, addressed to the right party", "Independent and read-only; corroborated by your smart meter"])}
     </div>
+    <div class="card flat note-card mt"><span class="tile sm grey">${ico("shield")}</span><p class="small" style="padding-top:6px"><b>${NOT_COMPLIANCE.split(":")[0]}:</b>${NOT_COMPLIANCE.split(":")[1]} No insurer or lender prices home batteries on condition data yet, so certificates are phase 2.</p></div>
     <div class="card note-card mt"><span class="tile sm grey">${ico("info")}</span><div><h3>What is real, what is simulated</h3><ul class="facts">
       <li><b>Real:</b> payload shapes follow public API docs (SolarEdge, Enphase API v4, Tesla Fleet, CDS Energy).</li>
       <li><b>Synthetic:</b> homes, faults, weather, installers and insurers.</li>
@@ -1301,11 +1391,12 @@ function renderWhy() {
 }
 
 /* ---------- shell: sidebar, search, configuration, export ---------- */
+const NOT_COMPLIANCE = "Performance evidence, not a compliance check: telemetry can't see labels, wiring or RCDs.";
 const VIEWS = {owner: "Owner journey", installer: "Fleet triage", insurer: "Insurer & lender", how: "How it works", why: "Why SunLedger"};
 const PERSONAS = {
   owner: () => ({name: hero.owner, role: `Homeowner · ${hero.suburb}`, plan: "Free"}),
-  installer: () => ({name: "Jordan K. (demo)", role: `Ops · ${installerName[state.installer]}`, plan: "Pilot"}),
-  insurer: () => ({name: "Alex M. (demo)", role: `Underwriting · ${hero.recipient}`, plan: "Pilot"}),
+  installer: () => ({name: "Jordan K.", role: `Ops (demo) · ${installerName[state.installer]}`, plan: "Pilot"}),
+  insurer: () => ({name: "Alex M.", role: `Underwriting (demo) · ${hero.recipient}`, plan: "Phase 2"}),
 };
 const PROJ_TONES = ["#7C9A5B", "#C18A3E", "#5F87A8", "#A86A8F", "#6E9E95", "#B26B5A", "#8C83C2", "#9AA14C"];
 function renderSide() {
@@ -1321,14 +1412,15 @@ function renderSide() {
   $("#side-installers").innerHTML = `<p class="side-label">Installer fleets</p><ul class="nav">${DATA.installers.map((i, k) => {
     const active = i.installer_id === state.installer, open = active && state.view === "installer";
     return `<li><button class="nav-item ${active ? "on" : ""}" type="button" data-installer="${i.installer_id}" ${active ? 'aria-describedby="side-active"' : ""}><span class="proj-dot" style="background:${PROJ_TONES[k % PROJ_TONES.length]}" aria-hidden="true">${esc(i.installer_name[0])}</span><span class="lbl">${esc(i.installer_name)}</span><span class="count">${i.installer_state}</span></button>
-      ${open && top.length ? `<ul class="sub-nav"><li class="sub-label">P1 · act now</li>${top.map(s => `<li><button class="sub-item" type="button" data-pick="${s.id}" ${s.id === state.selected ? 'aria-current="step"' : ""}><span class="lbl">${esc(s.owner)} · ${esc(s.top_fault_title || s.suburb)}</span></button></li>`).join("")}</ul>` : ""}</li>`; }).join("")}</ul><span id="side-active" hidden>Selected installer</span>`;
+      ${open && top.length ? `<ul class="sub-nav"><li class="sub-label">P1 · act now</li>${top.map(s => `<li><button class="sub-item two" type="button" data-pick="${s.id}" ${s.id === state.selected ? 'aria-current="step"' : ""}><span class="lbl">${esc(s.owner)} · ${esc(s.suburb)}<small>${esc(s.top_fault_title || "")}</small></span></button></li>`).join("")}</ul>` : ""}</li>`; }).join("")}</ul><span id="side-active" hidden>Selected installer</span>`;
   $$("#side-installers [data-installer]").forEach(b => b.onclick = () => { state.installer = b.dataset.installer; state.selected = null; state.filter = "all"; expanded.delete("tbl-queue"); closeDrawer(); show("installer"); });
   $$("#side-installers [data-pick]").forEach(b => b.onclick = () => { state.selected = b.dataset.pick; state.filter = "all"; expanded.add("tbl-queue"); closeDrawer(); renderInstaller(); renderSide(); });
   const u = PERSONAS[state.persona]();
   $("#user-card").innerHTML = `<span class="avatar" aria-hidden="true">${esc(u.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span><div class="who"><b>${esc(u.name)}</b><span>${esc(u.role)}</span></div><span class="plan">${u.plan}</span>`;
   const sel = $("#persona");
-  sel.innerHTML = Object.entries(VIEWS).map(([k, l]) => `<option value="${k}">${k === "installer" ? `${esc(installerName[state.installer])} · triage` : k === "owner" ? `Owner · ${esc(hero.owner)}` : esc(l)}</option>`).join("");
-  sel.value = state.view;
+  sel.innerHTML = OWNERS.map(o => `<option value="owner:${o.id}">Owner · ${esc(o.owner)} (${story(o)})</option>`).join("")
+    + Object.entries(VIEWS).filter(([k]) => k !== "owner").map(([k, l]) => `<option value="${k}">${k === "installer" ? `${esc(installerName[state.installer])} · triage` : k === "insurer" ? "Insurer & lender (phase 2)" : esc(l)}</option>`).join("");
+  sel.value = state.view === "owner" ? `owner:${hero.id}` : state.view;
 }
 function openDrawer() { $("#side").classList.add("open"); $("#scrim").hidden = false; $("#menu-btn").setAttribute("aria-expanded", "true"); $("#side .nav-item").focus(); }
 function closeDrawer() { if (!$("#side").classList.contains("open")) return; $("#side").classList.remove("open"); $("#scrim").hidden = true; $("#menu-btn").setAttribute("aria-expanded", "false"); }
@@ -1338,12 +1430,12 @@ $("#side-collapse").onclick = () => { const c = $("#app").classList.toggle("coll
 $("#search-btn").onclick = () => { $("#app").classList.remove("collapsed"); $("#side-collapse").setAttribute("aria-expanded", "true"); $("#search").focus(); };
 $("#brand").onclick = e => { e.preventDefault(); closeDrawer(); show("owner", true); };
 $$("#side-nav .nav-item").forEach(b => b.onclick = () => { closeDrawer(); show(b.dataset.view, true); });
-$("#persona").onchange = e => show(e.target.value, true);
+$("#persona").onchange = e => { const [view, id] = e.target.value.split(":"); if (id && id !== hero.id) setOwner(id); show(view, true); };
 
 /* Search jumps to a shared site, an installer fleet or a certificate. */
 const SEARCH = [
-  ...[...new Set([hero.id, ...DATA.fleet.map(f => f.site_id)])].map(id => byId[id]).map(s => ({label: `${s.owner} · ${s.suburb} ${s.state}`, sub: `${s.id === hero.id ? "Demo owner" : "Site"} · ${s.id} · ${installerName[s.installer]}`,
-    text: `${s.owner} ${s.suburb} ${s.id} ${s.postcode}`.toLowerCase(), go: s.id === hero.id ? () => show("owner", true) : () => { state.installer = s.installer; state.filter = "all"; state.selected = s.id; expanded.add("tbl-queue"); show("installer", true); }})),
+  ...[...new Set([...DATA.meta.owners, ...DATA.fleet.map(f => f.site_id)])].map(id => byId[id]).map(s => ({label: `${s.owner} · ${s.suburb} ${s.state}`, sub: `${DATA.meta.owners.includes(s.id) ? "Demo owner" : "Site"} · ${s.id} · ${installerName[s.installer]}`,
+    text: `${s.owner} ${s.suburb} ${s.id} ${s.postcode}`.toLowerCase(), go: DATA.meta.owners.includes(s.id) ? () => { if (s.id !== hero.id) setOwner(s.id); show("owner", true); } : () => { state.installer = s.installer; state.filter = "all"; state.selected = s.id; expanded.add("tbl-queue"); show("installer", true); }})),
   ...DATA.installers.map(i => ({label: i.installer_name, sub: `Installer fleet · ${i.installer_state}`, text: i.installer_name.toLowerCase(), go: () => { state.installer = i.installer_id; state.selected = null; state.filter = "all"; show("installer", true); }})),
   ...DATA.certificates.map(c => ({label: c.certificate_id, sub: `Certificate · ${c.payload.brand} · grade ${c.payload.health_grade}`, text: c.certificate_id.toLowerCase(), go: () => { show("insurer", true); verifyCert(c.certificate_id); }})),
 ];
@@ -1372,7 +1464,7 @@ $("#search").onkeydown = e => {
 function renderConfig() {
   const dark = document.documentElement.dataset.theme === "dark";
   $("#config-pop").innerHTML = `<div class="pop-sec"><p class="pop-label">Appearance</p><div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="${!dark}">Light</button><button type="button" data-theme-set="dark" aria-pressed="${dark}">Dark</button></div></div>
-    <div class="pop-sec"><p class="pop-label">${esc(firstName())}'s consent</p>${state.connected ? PURPOSES.map(p => switchRow(p, "cfg")).join("")
+    <div class="pop-sec"><p class="pop-label">${esc(firstName())}'s consent</p>${state.connected ? purposes().map(p => switchRow(p, "cfg")).join("")
       : `<p class="small muted">Connect a system in the owner journey to manage consent.</p><button class="btn primary mt" type="button" id="cfg-connect">Go to consent<span class="arrow" aria-hidden="true">${ico("right")}</span></button>`}</div>`;
   $$("[data-theme-set]", $("#config-pop")).forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.themeSet; renderConfig(); $(`[data-theme-set=${b.dataset.themeSet}]`).focus(); });
   $$("input[data-consent]", $("#config-pop")).forEach(i => i.onchange = () => {
@@ -1404,15 +1496,14 @@ const rendered = new Set();
 function show(view, moveFocus) {
   hideToast(); state.view = view; if (PERSONAS[view]) state.persona = view;
   $$(".view").forEach(v => v.hidden = v.id !== "view-" + view);
-  if (view === "owner" || view === "installer" || !rendered.has(view)) { RENDER[view](); rendered.add(view); }
-  else if (view === "insurer") verifyCert(state.certId); // consent may have changed since
+  if (view !== "how" && view !== "why" || !rendered.has(view)) { RENDER[view](); rendered.add(view); } // persona views follow live state
   renderSide();
   window.scrollTo({top: 0});
   if (moveFocus) $(`#view-${view} h1`).focus({preventScroll: true});
 }
 $("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>Synthetic demo data<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
 $("#toast-x").onclick = hideToast;
-$("#footer-text").innerHTML = `<p>SunLedger investor &amp; customer demo. All homes, owners, installers and insurers are fictional and all data is synthetic (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice.</p>`;
+$("#footer-text").innerHTML = `<p>SunLedger investor &amp; customer demo. All homes, owners, installers and insurers are fictional and all data is synthetic (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
 show("owner");
 </script>
 </body>

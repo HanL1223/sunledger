@@ -88,7 +88,8 @@ def build_pack(con: duckdb.DuckDBPyConnection, site_id: str, kind: Kind, narrato
         sections += [_rights_section(facts), _request_section(facts), _letter_section(facts)]
     sections.append(_method_section(facts))
 
-    title = {"warranty_claim": "Battery warranty & consumer guarantee evidence pack",
+    title = {"warranty_claim": "Battery handover capacity evidence pack" if facts["health"]["short_at_handover"]
+             else "Battery warranty & consumer guarantee evidence pack",
              "certificate_summary": "Battery health certificate summary"}[kind]
     body = json.dumps({"facts": facts, "sections": [asdict(s) for s in sections]}, default=str, sort_keys=True)
     pack_id = "SLP-" + hashlib.sha256(body.encode()).hexdigest()[:12].upper()
@@ -119,7 +120,7 @@ METHOD = {"oem_reported": "reported by the battery", "estimated": "estimated, as
 
 
 def _measured(fault: dict[str, Any], f: dict[str, Any]) -> tuple[str, str]:
-    v, h = fault["metric_value"], f["health"]
+    v, h, quoted = fault["metric_value"], f["health"], f["site"]["battery_usable_kwh"]
     method = METHOD.get(h["capacity_method"], "method unknown")
     return {
         "OFFLINE": (f"{v:.0f} days without data", "3+ days"),
@@ -130,8 +131,8 @@ def _measured(fault: dict[str, Any], f: dict[str, Any]) -> tuple[str, str]:
         "ARRAY_OVERSIZED": (f"DC:AC ratio {v:.2f}", "above 1.33"),
         "CAPACITY_BELOW_WARRANTY": (f"{_pct(h['soh_now'])} ({method}) vs {_pct(h['warranty_soh_now'])} "
                                     "warranty curve", "3+ points below curve"),
-        "CAPACITY_SHORT_AT_HANDOVER": (f"{_pct(v)} of quoted usable capacity in the first 60 days ({method})",
-                                       "below 95%"),
+        "CAPACITY_SHORT_AT_HANDOVER": (f"{_pct(v)} of quoted usable capacity ({v * quoted:.1f} of {quoted:.1f} kWh) "
+                                       f"in the first 60 days ({method})", "below 95%"),
         "CAPACITY_FADE_ACCELERATED": (f"losing {abs(v) * 100:.1f}% of capacity per year", "faster than 4.5%/yr"),
         "RTE_DEGRADED": (f"round-trip efficiency {_pct(v)}", "below 82% (spec ~90%)"),
     }[fault["fault_code"]]
@@ -208,9 +209,11 @@ def _letter_section(f: dict[str, Any]) -> Section:
     return Section("Draft message to installer", paragraphs=[
         f"Dear {s['installer_name']},",
         f"My {s['brand']} {s['battery_model']}, installed by you on {s['install_date']} at my home in {s['suburb']}, "
-        f"is showing {issues}. Independent monitoring data shows its usable capacity at {_pct(h['soh_now'])} "
-        + ("of the usable capacity on my quote, and it has been short since installation." if h["short_at_handover"]
-           else f"of rated, below the {_pct(h['warranty_soh_now'])} the manufacturer's warranty curve allows at this age."),
+        f"is showing {issues}. Independent monitoring data shows its usable capacity at "
+        + (f"{_pct(h['soh_handover'])} of the usable capacity on my quote in its first 60 days, and it has been short "
+           "since installation." if h["short_at_handover"]
+           else f"{_pct(h['soh_now'])} of rated, below the {_pct(h['warranty_soh_now'])} the manufacturer's warranty "
+           "curve allows at this age."),
         "Please find the evidence pack attached. I would appreciate it if you could arrange an inspection and "
         + ("check the system against the capacity you quoted" if h["short_at_handover"]
            else "lodge a warranty claim with the manufacturer on my behalf")
@@ -238,7 +241,7 @@ def to_html(pack: EvidencePack) -> str:
     parts = [f'<article class="sl-pack"><header><p class="sl-kicker">SunLedger · {e(pack.pack_id)}</p>',
              f"<h1>{e(pack.title)}</h1>",
              f'<p class="sl-meta">Site {e(pack.site_id)} · data as of {e(pack.facts["as_of"])} · '
-             f"generated {e(pack.generated_at[:10])} · narrative: {e(pack.narrator)}</p></header>"]
+             f"exported {e(pack.generated_at[:10])} · narrative: {e(pack.narrator)}</p></header>"]
     for section in pack.sections:
         parts.append(f"<section><h2>{e(section.heading)}</h2>")
         parts += [f"<p>{e(p)}</p>" for p in section.paragraphs]

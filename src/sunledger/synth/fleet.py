@@ -70,6 +70,7 @@ def build_fleet(seed: int, count: int, as_of: date, history_start: date) -> list
         sites.append(_random_site(rng, n, as_of, history_start))
     _ensure_cohorts(sites)
     _add_handover_shortfalls(sites, random.Random(seed + 1), history_start)
+    _handover_persona(sites)
     return sites
 
 
@@ -175,6 +176,13 @@ def _add_handover_shortfalls(sites: list[Site], rng: random.Random, history_star
     for site in sites[1:]:
         if site.install_date >= history_start and rng.random() < 0.05:
             site.faults["handover_shortfall"] = {"ratio": rng.uniform(0.82, 0.92)}
+
+
+def _handover_persona(sites: list[Site]) -> None:
+    """Second demo owner: the hero installer's short-at-handover site shares a certificate with a lender."""
+    site = next((s for s in sites if "handover_shortfall" in s.faults and s.installer_id == "INS-IRB"), None)
+    if site:  # consent flags draw no random numbers, so other sites are unchanged
+        site.consents["certificate"], site.certificate_recipient = True, INSURERS[1]
 
 
 def soh(site: Site, day: date) -> float:

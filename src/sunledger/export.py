@@ -44,11 +44,13 @@ def _r(value: float | None, places: int = 3) -> float | None:
 
 def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, Any]:
     teller = narrator(cfg)
-    owner_pack = build_pack(con, HERO_SITE, "warranty_claim", teller)
-    insurer_pack = build_pack(con, HERO_SITE, "certificate_summary", teller)
+    owners = [*_handover_owner(con), HERO_SITE]  # demo owners: handover shortfall first, then warranty fade
+    packs = {sid: {"owner": build_pack(con, sid, "warranty_claim", teller),
+                   "insurer": build_pack(con, sid, "certificate_summary", teller)} for sid in owners}
     return {
         "meta": {"as_of": cfg.as_of, "built_at": cfg.as_of,  # pinned so exports are reproducible
-                 "seed": cfg.seed, "narrator": owner_pack.narrator, "hero_site": HERO_SITE,
+                 "seed": cfg.seed, "narrator": packs[HERO_SITE]["owner"].narrator, "hero_site": HERO_SITE,
+                 "owners": owners,
                  "hero_installer": HERO_INSTALLER, "synthetic": True,
                  "platforms": [{"name": SOURCE_NAMES[k], "access": a.value}
                                for k, a in SOURCE_ACCESS.items() if k != "cdr"],
@@ -84,11 +86,19 @@ def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, An
                 from app.certificates order by site_id
             """)
         ],
-        "packs": {
-            "owner": {"id": owner_pack.pack_id, "narrator": owner_pack.narrator, "html": to_html(owner_pack)},
-            "insurer": {"id": insurer_pack.pack_id, "narrator": insurer_pack.narrator, "html": to_html(insurer_pack)},
-        },
+        "packs": {sid: {k: {"id": p.pack_id, "narrator": p.narrator, "html": to_html(p)} for k, p in pair.items()}
+                  for sid, pair in packs.items()},
     }
+
+
+def _handover_owner(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """The hero installer's first short-at-handover site whose owner shares a certificate (none: empty)."""
+    return [r["site_id"] for r in rows(con, """
+        select a.site_id from marts.mart_site_alerts a
+        join marts.dim_site d using (site_id) join intermediate.int_current_consent c using (site_id)
+        where a.fault_code = 'CAPACITY_SHORT_AT_HANDOVER' and d.installer_id = ? and c.certificate
+        order by a.site_id limit 1
+    """, [HERO_INSTALLER])]
 
 
 def _sites(con: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
@@ -112,6 +122,7 @@ def _sites(con: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
                                                             "availability", "fault")},
             "perf": _r(s["perf_ratio_60d"]), "soh": _r(s["soh_now"]), "wsoh": _r(s["warranty_soh_now"]),
             "margin": _r(s["soh_margin"]), "fade": _r(s["soh_slope_per_year"]), "rte": _r(s["rte_now"]),
+            "handover": _r(s["soh_handover"], 4), "short": s["short_at_handover"],  # first-60-day check
             "uptime": _r(s["uptime_30d"]), "offline": s["offline_days"], "critical": s["critical_count"],
             "warning": s["warning_count"], "shortfall": _r(s["shortfall_kwh_365"], 0),
             "method": s["capacity_method"],
