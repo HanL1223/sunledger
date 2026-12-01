@@ -201,7 +201,7 @@ Checked 25 Nov 2026 (public sources). "Simulated" means the demo serves syntheti
 
 ## Demo walkthrough
 
-Download [`demo/index.html`](demo/index.html) (GitHub shows its source, not the page) and open it locally in any browser. It is a single self-contained file (inline CSS, JS and SVG, data embedded) and works offline. Print works when the file is opened locally; sandboxed previews block it and show a note instead. Exports are reproducible: the build date is pinned to the data as-of date, and only the evidence-pack generation date varies.
+Download [`demo/index.html`](demo/index.html) (GitHub shows its source, not the page) and open it locally in any browser. It is a single self-contained file (inline CSS, JS and SVG, data embedded) and works offline; online it loads two Google Fonts (Inter Tight, Instrument Serif), offline it falls back to system fonts. Print works when the file is opened locally; sandboxed previews block it and show a note instead. Exports are reproducible: the build date is pinned to the data as-of date, and only the evidence-pack generation date varies.
 
 | | |
 |---|---|
@@ -401,8 +401,6 @@ warehouse/                     dbt project: staging, intermediate, marts, seeds,
 ## License
 
 Proprietary. Copyright (c) 2026 Han Li. All rights reserved. See [LICENSE](LICENSE).
-
-The demo's visual style and its embedded Kevin Sans font come from Looseleaf by Kevin T. Ngo (MIT License); see [NOTICE](NOTICE).
 
 ## Sources
 
