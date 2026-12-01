@@ -1506,7 +1506,7 @@ function show(view, moveFocus) {
   window.scrollTo({top: 0});
   if (moveFocus) $(`#view-${view} h1`).focus({preventScroll: true});
 }
-$("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>Synthetic demo data<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
+$("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${DATA.meta.synthetic === false ? "Live data (real sources)" : "Synthetic demo data"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
 $("#toast-x").onclick = hideToast;
 $("#footer-text").innerHTML = `<p>SunLedger investor &amp; customer demo. All homes, owners, installers and insurers are fictional and all data is synthetic (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
 show("owner");
