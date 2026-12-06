@@ -8,7 +8,15 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from sunledger.catalog import (
-    INSTALLERS, INSURERS, LOCALITIES, PRODUCT_WEIGHTS, PRODUCTS, SOURCE_WEIGHTS, STATE_WEIGHTS, Locality, Product,
+    INSTALLERS,
+    INSURERS,
+    LOCALITIES,
+    PRODUCT_WEIGHTS,
+    PRODUCTS,
+    SOURCE_WEIGHTS,
+    STATE_WEIGHTS,
+    Locality,
+    Product,
 )
 from sunledger.synth.weather import season
 

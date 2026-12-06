@@ -5,7 +5,13 @@ from __future__ import annotations
 from collections.abc import Iterator
 from datetime import date
 
-from sunledger.adapters.base import ApiRequest, Connection, SourceAdapter, month_windows, week_windows
+from sunledger.adapters.base import (
+    ApiRequest,
+    Connection,
+    SourceAdapter,
+    month_windows,
+    week_windows,
+)
 from sunledger.catalog import Access
 
 METERS = "PRODUCTION,CONSUMPTION,SELFCONSUMPTION,FEEDIN,PURCHASED"
