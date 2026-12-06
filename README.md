@@ -2,9 +2,9 @@
 
 **An independent health record for home batteries in Australia.**
 
-> Status: early concept with a working demo (20 Nov 2026; market facts refreshed 25 Nov 2026). There are no customers yet. All data in the demo is synthetic. Every home, owner, installer, insurer, lender and battery brand in it is fictional. Real manufacturer names appear only as API integrations; no synthetic home is linked to a real platform, and no figure here is a statement about any manufacturer's products.
+> Early concept with a working demo; no customers yet. All demo data is synthetic, and every person, company and battery brand in it is fictional ([details](#what-is-real-vs-simulated)).
 
-**Contents:** [In 60 seconds](#in-60-seconds) · [Background](#background) · [The problem](#the-problem) · [The solution](#the-solution) · [See it in the demo](#see-it-in-the-demo) · [Where the data comes from](#where-the-data-comes-from) · [Where the money comes from](#where-the-money-comes-from) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart) · [Real data](#real-data) · [Architecture](#architecture) · [Real vs simulated](#what-is-real-vs-simulated) · [Project layout](#project-layout) · [Licence](#licence) · [Sources](#sources)
+**Contents:** [In 60 seconds](#in-60-seconds) · [The problem](#the-problem) · [See it in the demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Money](#where-the-money-comes-from) · [Risks](#risks-what-has-to-be-true) · [Glossary](#glossary) · [Quickstart](#quickstart)
 
 ---
 
@@ -17,20 +17,14 @@
 
 ```mermaid
 flowchart LR
-  OWN["Owner<br/>free"] -- "consents, read-only" --> SRC["Battery platforms<br/>and smart meter"]
+  OWN["Owner connects<br/>for free"] -- "consent, read-only" --> SRC["Battery platforms<br/>and smart meter"]
   SRC -- "daily data" --> SL["SunLedger checks<br/>capacity, health, faults"]
-  SL --> PACK["Alerts and<br/>evidence pack"]
-  SL --> TRI["Fleet triage"]
-  SL --> CERT["Health certificate<br/>Phase 2"]
-  PACK --> OWN
-  PACK --> INS["Installer"]
-  TRI --> INS
-  CERT --> LEN["Lender or insurer"]
-  INS -. "pays A$1–3 per site per month" .-> SL
-  LEN -. "pays A$20–50 per certificate" .-> SL
+  SL --> PACK["<b>Alerts and evidence pack</b><br/>for the owner<br/>Free"]
+  SL --> TRI["<b>Fleet triage</b><br/>for the installer<br/>A$1–3 per site per month"]
+  SL --> CERT["<b>Health certificate</b><br/>for a lender or insurer<br/>A$20–50 each<br/>Phase 2 (later)"]
 ```
 
-Solid arrows are data and reports. Dotted arrows are money. Prices are hypotheses.
+Each output shows who it is for and what they pay. Prices are hypotheses. Raw data is never sold.
 
 ## Background
 
@@ -99,13 +93,13 @@ sequenceDiagram
 
    ![Health dashboard: 12.4 of 14.8 kWh quoted in the first 60 days](docs/images/walkthrough/step-03.jpg)
 
-4. **See why the quote matters.** Under **Your quote and the rebate tiers**, Mei's 14.8 kWh quote sits 14 kWh in the 100% band and 0.8 kWh in the 60% band. The measured 12.4 kWh is marked on the same bar: she paid, and the rebate was paid, for capacity she does not have.
+4. **See why the quote matters.** Under **Your quote and the rebate tiers**, Mei's 14.8 kWh quote sits 14 kWh in the 100% band and 0.8 kWh in the 60% band. The measured 12.4 kWh is marked on the same bar: the price and rebate were based on 14.8 kWh, but the battery has delivered 12.4 kWh.
 5. **Read the alert.** "Battery holds less than the quoted capacity": Critical, since 16 June 2026, routed to Varrowen Solar. Why it goes to the installer: the shortfall shows from day one (not wear), the battery reports its own capacity, and export matches the retailer's smart meter within 0.1% over 121 days.
-6. **Get the evidence pack.** "Battery handover capacity evidence pack" (SLP-9F5BA8BC169A, site S0221), addressed to Varrowen Solar. It holds the findings, the monthly capacity record, the smart-meter check, a rights summary and a draft message. **Send to Varrowen Solar** is demo only and sends nothing.
+6. **Get the evidence pack.** "Battery handover capacity evidence pack" (SLP-4647C9A444E6, site S0221), addressed to Varrowen Solar. It holds the findings, the monthly capacity record, the smart-meter check, a rights summary and a draft message. **Send to Varrowen Solar** is demo only and sends nothing.
 
    ![Evidence pack addressed to the installer](docs/images/walkthrough/step-06.jpg)
 
-7. **Switch to the installer.** Click **See it in Varrowen Solar's triage**. Varrowen Solar has 34 shared sites, 10 of them P1 (act now). Mei's site is P1. Its handover performance record shows 3 of 4 checks pass: array sizing, solar output and monitoring uptime pass; battery capacity fails (12.4 of 14.8 kWh).
+7. **Switch to the installer.** Click **See it in Varrowen Solar's triage**. Varrowen Solar has 34 shared sites, 10 of them P1 (act now). Mei's site is P1 and arrives selected. Another site in the fleet, Sam S. in Bendigo, has a similar shortfall and is also offline, so it ranks first. Mei's handover performance record shows 3 of 4 checks pass: array sizing, solar output and monitoring uptime pass; battery capacity fails (12.4 of 14.8 kWh).
 
    ![Installer triage with the handover performance record](docs/images/walkthrough/step-07.jpg)
 
@@ -188,9 +182,11 @@ Pilot targets (12 weeks, one Victorian installer; same as the [product brief](do
 - **State of health:** how much of its original capacity a battery still holds.
 - **Round-trip efficiency:** how much of the energy put into the battery comes back out.
 - **OAuth:** the standard way to give an app access through your own account, without sharing your password.
+- **Fleet triage:** the installer's ranked list of every site its owners share, worst first.
 - **P1 / P2:** installer priority. P1 means a critical fault is open (act now); P2 means warnings are open (this week).
 - **Evidence pack:** a printable report of facts and figures for a warranty or consumer-law claim.
 - **Certificate:** a shareable health report whose ID is a fingerprint of its contents.
+- **Phase 2:** the later stage, after installers, when insurers and lenders become customers. No insurer or lender has been found pricing home batteries on condition data yet.
 
 ---
 
@@ -340,7 +336,7 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 | Payload shapes | Real field names where documented. Simplified: sub-daily telemetry is pre-aggregated to two samples a day; Enphase epochs use a fixed +10:00 offset; SMA set names are approximated; SolarEdge v2 is not field-compatible with v1, so live mode reshapes it ([REAL_DATA](docs/REAL_DATA.md)) |
 | Tesla `live_status` history | The endpoint has no history; SunLedger is assumed to poll it, and fixtures bundle monthly captures |
 | Developer-API and partner-gated platforms | Simulated through a generic bridge feed, as if access were in place |
-| Battery brands, models and capacities | **Fictional** (for example "Halvora HB Series 2, 9.2 kWh"), drawn independently of the data platform |
+| Battery brands, models and capacities | **Fictional** (for example "Halvora HB Series 2, 9.2 kWh"), drawn independently of the data platform. Real manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products |
 | Capacity estimate uncertainty | Assumed about ±3 points, not yet validated |
 | Homes, owners, faults, weather, installers, insurers, lenders, consents | Synthetic and seeded (reproducible) |
 | OAuth sign-in, notifications, authentication | Mocked; the API returns real-format authorise URLs |
@@ -374,6 +370,8 @@ warehouse/                     dbt project: staging, intermediate, marts, seeds,
 Proprietary. Copyright (c) 2026 Han Li. All rights reserved. See [LICENSE](LICENSE).
 
 ## Sources
+
+Market facts were checked on 25 Nov 2026.
 
 - Clean Energy Regulator, [Solar battery inspection results][cer-results], data to 30 Sep 2026 (page updated 12 Nov 2026).
 - Clean Energy Regulator, [Safety a priority as solar battery installations surge][cer], Feb 2026.
