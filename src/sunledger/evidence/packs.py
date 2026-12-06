@@ -145,7 +145,7 @@ def _findings_section(f: dict[str, Any]) -> Section:
     for fault in f["faults"]:
         measured, threshold = _measured(fault, f)
         table.append([fault["title"], measured, threshold, str(fault["detected_since"] or "ongoing"),
-                      fault["severity"]])
+                      fault["severity"].capitalize()])
     return Section("Findings", table=table, bullets=[f"{x['title']}: {x['owner_explanation']}" for x in f["faults"]])
 
 
@@ -205,15 +205,17 @@ def _request_section(f: dict[str, Any]) -> Section:
 
 def _letter_section(f: dict[str, Any]) -> Section:
     s, h = f["site"], f["health"]
-    issues = ", ".join(x["title"].lower() for x in f["faults"]) or "the attached findings"
+    n = len(f["faults"])
+    issues = (f"{'this open finding' if n == 1 else 'these open findings'}: "
+              + "; ".join(x["title"].lower() for x in f["faults"])) if n else "the attached findings"
     return Section("Draft message to installer", paragraphs=[
         f"Dear {s['installer_name']},",
         f"My {s['brand']} {s['battery_model']}, installed by you on {s['install_date']} at my home in {s['suburb']}, "
-        f"is showing {issues}. Independent monitoring data shows its usable capacity at "
-        + (f"{_pct(h['soh_handover'])} of the usable capacity on my quote in its first 60 days, and it has been short "
-           "since installation." if h["short_at_handover"]
-           else f"{_pct(h['soh_now'])} of rated, below the {_pct(h['warranty_soh_now'])} the manufacturer's warranty "
-           "curve allows at this age."),
+        f"has {issues}. Independent monitoring data shows "
+        + (f"it held {_pct(h['soh_handover'])} of the usable capacity on my quote in its first 60 days, and it has "
+           "been short since installation." if h["short_at_handover"]
+           else f"it now holds {_pct(h['soh_now'])} of its rated usable capacity, below the "
+           f"{_pct(h['warranty_soh_now'])} the manufacturer's warranty curve allows at this age."),
         "Please find the evidence pack attached. I would appreciate it if you could arrange an inspection and "
         + ("check the system against the capacity you quoted" if h["short_at_handover"]
            else "lodge a warranty claim with the manufacturer on my behalf")

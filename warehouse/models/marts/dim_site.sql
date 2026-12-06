@@ -20,7 +20,7 @@ select
     s.connected_on,
     {% if var('synthetic') %}
     -- Synthetic builds never pair a real platform name with simulated faults.
-    case when c.access = 'owner_oauth' then 'OEM cloud (owner OAuth)' else 'OEM cloud (simulated feed)' end as platform,
+    case when c.access = 'owner_oauth' then 'Manufacturer cloud (owner OAuth)' else 'Manufacturer cloud (simulated feed)' end as platform,
     case when c.access = 'owner_oauth' then 'owner_oauth' else 'simulated' end as feed,
     {% else %}
     s.source as platform,
