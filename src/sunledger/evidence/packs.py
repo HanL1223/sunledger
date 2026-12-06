@@ -12,7 +12,7 @@ from typing import Any, Literal
 import duckdb
 
 from sunledger.config import settings
-from sunledger.evidence.llm import Narrator, TemplateNarrator
+from sunledger.evidence.llm import Narrator, TemplateNarrator, long_date
 from sunledger.warehouse.db import rows
 
 Kind = Literal["warranty_claim", "certificate_summary"]
@@ -77,7 +77,7 @@ def build_pack(con: duckdb.DuckDBPyConnection, site_id: str, kind: Kind, narrato
     facts = gather_facts(con, site_id)
     try:
         summary, used = narrator.summarise(kind, facts), narrator.name
-    except Exception:  # LLM outage must never block an owner's claim pack
+    except Exception:  # noqa: BLE001 - an LLM outage must never block an owner's claim pack
         summary, used = TemplateNarrator().summarise(kind, facts), "template (fallback)"
 
     sections = [Section("Summary", paragraphs=[summary]), _system_section(facts), _findings_section(facts),
@@ -88,7 +88,8 @@ def build_pack(con: duckdb.DuckDBPyConnection, site_id: str, kind: Kind, narrato
         sections += [_rights_section(facts), _request_section(facts), _letter_section(facts)]
     sections.append(_method_section(facts))
 
-    title = {"warranty_claim": "Battery warranty & consumer guarantee evidence pack",
+    title = {"warranty_claim": "Battery handover capacity evidence pack" if facts["health"]["short_at_handover"]
+             else "Battery warranty & consumer guarantee evidence pack",
              "certificate_summary": "Battery health certificate summary"}[kind]
     body = json.dumps({"facts": facts, "sections": [asdict(s) for s in sections]}, default=str, sort_keys=True)
     pack_id = "SLP-" + hashlib.sha256(body.encode()).hexdigest()[:12].upper()
@@ -108,8 +109,8 @@ def _system_section(f: dict[str, Any]) -> Section:
         ["Installer", s["installer_name"]],
         ["Battery", f"{s['brand']} {s['battery_model']} x{s['battery_units']} ({s['battery_usable_kwh']:.1f} kWh usable)"],
         ["Solar array / inverter", f"{s['pv_kwp']:.1f} kWp / {s['inverter_kw']:.1f} kW (DC:AC {s['dc_ac_ratio']:.2f})"],
-        ["Installed", str(s["install_date"])],
-        ["Monitored since", str(s["connected_on"])],
+        ["Installed", long_date(s["install_date"])],
+        ["Monitored since", long_date(s["connected_on"])],
         ["Data source", s["platform"]],
         ["Warranty", f"{s['warranty_years']} years, {s['warranty_eol_soh']:.0%} capacity retained at end"],
     ])
@@ -119,7 +120,7 @@ METHOD = {"oem_reported": "reported by the battery", "estimated": "estimated, as
 
 
 def _measured(fault: dict[str, Any], f: dict[str, Any]) -> tuple[str, str]:
-    v, h = fault["metric_value"], f["health"]
+    v, h, quoted = fault["metric_value"], f["health"], f["site"]["battery_usable_kwh"]
     method = METHOD.get(h["capacity_method"], "method unknown")
     return {
         "OFFLINE": (f"{v:.0f} days without data", "3+ days"),
@@ -128,8 +129,10 @@ def _measured(fault: dict[str, Any], f: dict[str, Any]) -> tuple[str, str]:
         "SEASONAL_SHADING": (f"winter output {_pct(v)} of summer level", "below 85%"),
         "INVERTER_CLIPPING": (f"sunny-day output {_pct(v)} of typical-day level", "below 92%"),
         "ARRAY_OVERSIZED": (f"DC:AC ratio {v:.2f}", "above 1.33"),
-        "CAPACITY_BELOW_WARRANTY": (f"{_pct(h['soh_now'])} ({method}) vs {_pct(h['warranty_soh_now'])} "
-                                    "warranty curve", "3+ points below curve"),
+        "CAPACITY_BELOW_WARRANTY": ((f"{_pct(h['soh_now'])} ({method}) vs {_pct(h['warranty_soh_now'])} "
+                                    "warranty curve"), "3+ points below curve"),
+        "CAPACITY_SHORT_AT_HANDOVER": ((f"{_pct(v)} of quoted usable capacity ({v * quoted:.1f} of {quoted:.1f} kWh) "
+                                       f"in the first 60 days ({method})"), "below 95%"),
         "CAPACITY_FADE_ACCELERATED": (f"losing {abs(v) * 100:.1f}% of capacity per year", "faster than 4.5%/yr"),
         "RTE_DEGRADED": (f"round-trip efficiency {_pct(v)}", "below 82% (spec ~90%)"),
     }[fault["fault_code"]]
@@ -141,8 +144,8 @@ def _findings_section(f: dict[str, Any]) -> Section:
     table = [["Finding", "Measured", "Threshold", "Since", "Severity"]]
     for fault in f["faults"]:
         measured, threshold = _measured(fault, f)
-        table.append([fault["title"], measured, threshold, str(fault["detected_since"] or "ongoing"),
-                      fault["severity"]])
+        table.append([fault["title"], measured, threshold, long_date(fault["detected_since"]) if fault["detected_since"] else "ongoing",
+                      fault["severity"].capitalize()])
     return Section("Findings", table=table, bullets=[f"{x['title']}: {x['owner_explanation']}" for x in f["faults"]])
 
 
@@ -158,9 +161,9 @@ def _capacity_section(f: dict[str, Any]) -> Section:
             "is assumed to be about ±3 percentage points (not yet validated).")
     table = [["Month", "Measured capacity", "Warranty curve", "Gap"]]
     for m in months:
-        table.append([str(m["month_start"])[:7], _pct(m["soh"]), _pct(m["warranty_soh"]),
+        table.append([long_date(m["month_start"]).split(" ", 1)[1], _pct(m["soh"]), _pct(m["warranty_soh"]),
                       f"{(m['soh'] - m['warranty_soh']) * 100:+.1f} pts"])
-    return Section("Battery capacity record (monthly median, % of rated usable capacity)", paragraphs=[note],
+    return Section("Battery capacity record (monthly median, % of quoted usable capacity)", paragraphs=[note],
                    table=table)
 
 
@@ -175,15 +178,15 @@ def _meter_section(f: dict[str, Any]) -> Section:
 def _rights_section(f: dict[str, Any]) -> Section:
     regulator = REGULATORS.get(f["site"]["state"], "your state consumer protection agency")
     return Section("Your rights (summary, not legal advice)", bullets=[
-        "Under the Australian Consumer Law (Competition and Consumer Act 2010 (Cth), Schedule 2), goods must be of "
+        ("Under the Australian Consumer Law (Competition and Consumer Act 2010 (Cth), Schedule 2), goods must be of "
         "acceptable quality, including durable for their price and description (s 54), and fit for any purpose "
-        "you made known (s 55).",
+        "you made known (s 55)."),
         "Installation is a service and must be performed with due care and skill (s 60).",
-        "These consumer guarantees apply in addition to the manufacturer's warranty, which must be honoured (s 59), "
-        "and cannot be excluded by contract.",
-        "If a guarantee is not met, you can ask the supplier for a remedy (ss 259-261 for goods, s 267 for "
+        ("These consumer guarantees apply in addition to the manufacturer's warranty, which must be honoured (s 59), "
+        "and cannot be excluded by contract."),
+        ("If a guarantee is not met, you can ask the supplier for a remedy (ss 259-261 for goods, s 267 for "
         "services); for a major failure you may choose a refund or replacement. Manufacturers can also be liable "
-        "(s 271).",
+        "(s 271)."),
         f"If your installer does not resolve the issue, you can contact {regulator}.",
     ])
 
@@ -194,20 +197,29 @@ def _request_section(f: dict[str, Any]) -> Section:
     if any(x["fault_code"] in ("CAPACITY_BELOW_WARRANTY", "RTE_DEGRADED") for x in f["faults"]):
         asks.append("Lodge a warranty claim with the battery manufacturer, attaching this pack, and confirm the "
                     "claim reference.")
+    if any(x["fault_code"] == "CAPACITY_SHORT_AT_HANDOVER" for x in f["faults"]):
+        asks.append("Check the system's configuration against the usable capacity on the quote and confirm in writing.")
     asks.append("Propose a remedy (repair or replacement) and a timeframe in writing.")
     return Section("What the owner is asking for", bullets=asks)
 
 
 def _letter_section(f: dict[str, Any]) -> Section:
     s, h = f["site"], f["health"]
-    issues = ", ".join(x["title"].lower() for x in f["faults"]) or "the attached findings"
+    n = len(f["faults"])
+    issues = (f"{'this open finding' if n == 1 else 'these open findings'}: "
+              + "; ".join(x["title"].lower() for x in f["faults"])) if n else "the attached findings"
     return Section("Draft message to installer", paragraphs=[
         f"Dear {s['installer_name']},",
-        f"My {s['brand']} {s['battery_model']}, installed by you on {s['install_date']} at my home in {s['suburb']}, "
-        f"is showing {issues}. Independent monitoring data shows its usable capacity at {_pct(h['soh_now'])}, "
-        f"which is below the {_pct(h['warranty_soh_now'])} the manufacturer's warranty curve allows at this age.",
-        "Please find the evidence pack attached. I would appreciate it if you could arrange an inspection and lodge "
-        "a warranty claim with the manufacturer on my behalf, and let me know the next steps within 5 business days.",
+        f"My {s['brand']} {s['battery_model']}, installed by you on {long_date(s['install_date'])} at my home in {s['suburb']}, "
+        f"has {issues}. Independent monitoring data shows "
+        + (f"it held {_pct(h['soh_handover'])} of the usable capacity on my quote in its first 60 days, and it has "
+           "been short since installation." if h["short_at_handover"]
+           else f"it now holds {_pct(h['soh_now'])} of the usable capacity on my quote, below the "
+           f"{_pct(h['warranty_soh_now'])} the manufacturer's warranty curve allows at this age."),
+        "Please find the evidence pack attached. I would appreciate it if you could arrange an inspection and "
+        + ("check the system against the capacity you quoted" if h["short_at_handover"]
+           else "lodge a warranty claim with the manufacturer on my behalf")
+        + ", and let me know the next steps within 5 business days.",
         "Kind regards,",
         s["owner_display_name"],
     ])
@@ -215,13 +227,13 @@ def _letter_section(f: dict[str, Any]) -> Section:
 
 def _method_section(f: dict[str, Any]) -> Section:
     return Section("Method, data provenance and limitations", bullets=[
-        "Data was collected read-only, with the owner's consent, from the manufacturer's monitoring API; SunLedger "
-        "cannot control or change the system.",
-        "Expected solar output uses daily irradiance for the postcode and the array size; thresholds are listed "
-        "with each finding.",
-        "Warranty curve assumes linear fade to the end-of-warranty capacity; check the exact terms of your "
-        "manufacturer's warranty.",
-        f"Data as of {f['as_of']}. This pack summarises measurements and is not legal advice.",
+        ("Data was collected read-only, with the owner's consent, from the manufacturer's monitoring API; SunLedger "
+        "cannot control or change the system."),
+        ("Expected solar output uses daily irradiance for the postcode and the array size; thresholds are listed "
+        "with each finding."),
+        ("Warranty curve assumes linear fade to the end-of-warranty capacity; check the exact terms of your "
+        "manufacturer's warranty."),
+        f"Data as of {long_date(f['as_of'])}. This pack summarises measurements and is not legal advice.",
     ])
 
 
@@ -230,8 +242,8 @@ def to_html(pack: EvidencePack) -> str:
     e = html.escape
     parts = [f'<article class="sl-pack"><header><p class="sl-kicker">SunLedger · {e(pack.pack_id)}</p>',
              f"<h1>{e(pack.title)}</h1>",
-             f'<p class="sl-meta">Site {e(pack.site_id)} · data as of {e(pack.facts["as_of"])} · '
-             f"generated {e(pack.generated_at[:10])} · narrative: {e(pack.narrator)}</p></header>"]
+             (f'<p class="sl-meta">Site {e(pack.site_id)} · data as of {e(long_date(pack.facts["as_of"]))} · '
+             f"exported {e(long_date(pack.generated_at))} · narrative: {e(pack.narrator)}</p></header>")]
     for section in pack.sections:
         parts.append(f"<section><h2>{e(section.heading)}</h2>")
         parts += [f"<p>{e(p)}</p>" for p in section.paragraphs]

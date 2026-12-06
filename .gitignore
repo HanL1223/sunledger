@@ -27,6 +27,8 @@ logs/
 # Local secrets and editor noise
 .env
 .env.*
+!.env.example
+site.toml
 .DS_Store
 Thumbs.db
 .idea/

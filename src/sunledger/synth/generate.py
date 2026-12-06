@@ -30,8 +30,9 @@ def generate(cfg: Settings) -> dict[str, int]:
     connections: list[Connection] = []
     files = 0
     for site in sites:
-        truth = simulate(site, weather[site.loc.postcode], cfg.as_of, rng)
-        fake = FakeApi(site, truth, rng.randrange(2**32))
+        noise = rng if site.stream is None else random.Random(site.stream)  # persona: own stream
+        truth = simulate(site, weather[site.loc.postcode], cfg.as_of, noise)
+        fake = FakeApi(site, truth, noise.randrange(2**32))
         for conn in _connections(site):
             connections.append(conn)
             adapter = adapter_for(conn.source, api)

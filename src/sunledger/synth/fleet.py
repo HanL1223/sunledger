@@ -8,7 +8,15 @@ from dataclasses import dataclass, field
 from datetime import date, timedelta
 
 from sunledger.catalog import (
-    INSTALLERS, INSURERS, LOCALITIES, PRODUCT_WEIGHTS, PRODUCTS, SOURCE_WEIGHTS, STATE_WEIGHTS, Locality, Product,
+    INSTALLERS,
+    INSURERS,
+    LOCALITIES,
+    PRODUCT_WEIGHTS,
+    PRODUCTS,
+    SOURCE_WEIGHTS,
+    STATE_WEIGHTS,
+    Locality,
+    Product,
 )
 from sunledger.synth.weather import season
 
@@ -43,6 +51,7 @@ class Site:
     faults: dict[str, dict] = field(default_factory=dict)
     consents: dict[str, bool] = field(default_factory=dict)
     certificate_recipient: str | None = None
+    stream: int | None = None  # own simulation noise seed, so adding this site moves no other site's data
 
     @property
     def usable_kwh(self) -> float:
@@ -69,6 +78,9 @@ def build_fleet(seed: int, count: int, as_of: date, history_start: date) -> list
     for n in range(2, count + 1):
         sites.append(_random_site(rng, n, as_of, history_start))
     _ensure_cohorts(sites)
+    handover_rng = random.Random(seed + 1)
+    _add_handover_shortfalls(sites, handover_rng, history_start)
+    sites.append(_handover_site(len(sites) + 1, handover_rng.randrange(2**32)))
     return sites
 
 
@@ -169,12 +181,36 @@ def _ensure_cohorts(sites: list[Site]) -> None:
         site.consents["benchmark"] = False
 
 
+def _add_handover_shortfalls(sites: list[Site], rng: random.Random, history_start: date) -> None:
+    """A few installs deliver less usable capacity than quoted from day one (e.g. a module left out of the stack)."""
+    for site in sites[1:]:
+        if site.install_date >= history_start and rng.random() < 0.05:
+            site.faults["handover_shortfall"] = {"ratio": rng.uniform(0.82, 0.92)}
+
+
+def _handover_site(n: int, stream: int) -> Site:
+    """Second demo owner: a post-1 May 2026 rebate install, short of its quoted capacity from day one."""
+    loc = next(loc for loc in LOCALITIES if loc.suburb == "Tarneit")
+    product = next(p for p in PRODUCTS if p.brand == "Ondelle")
+    install = date(2026, 6, 16)
+    return Site(
+        site_id=f"S{n:04d}", owner="Mei L.", loc=loc, installer_id="INS-IRB", product=product, source="tesla",
+        units=2, pv_kwp=6.4, inverter_kw=5.0, install_date=install, data_start=install,
+        external_id="2690417", serial="3B8D52E6-47", base_pr=0.80, fade_rate=0.015, rte_base=0.90,
+        load_kwh=18.0, reserve=0.10,
+        faults={"handover_shortfall": {"ratio": 0.84}},
+        consents={"monitoring": True, "installer_share": True, "benchmark": False, "cdr_meter": True,
+                  "certificate": True},
+        certificate_recipient=INSURERS[1], stream=stream,
+    )
+
+
 def soh(site: Site, day: date) -> float:
     age = (day - site.install_date).days / 365.25
     value = 1.0 - site.fade_rate * age
     if fade := site.faults.get("capacity_fade"):
         value -= fade["rate"] * max(0.0, (day - fade["start"]).days / 365.25)
-    return value
+    return value * site.faults.get("handover_shortfall", {}).get("ratio", 1.0)
 
 
 def rte(site: Site, day: date) -> float:

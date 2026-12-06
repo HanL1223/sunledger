@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from sunledger.adapters.base import ApiRequest, Connection, RawPayload, SourceAdapter, Transport
+from sunledger.adapters.base import (
+    ApiRequest,
+    Connection,
+    RawPayload,
+    SourceAdapter,
+    Transport,
+)
 from sunledger.adapters.cdr import CdrEnergyAdapter
 from sunledger.adapters.enphase import EnphaseAdapter
 from sunledger.adapters.partner import PartnerBridgeAdapter
