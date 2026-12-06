@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import date
 from typing import Any, Protocol
 
 from sunledger.config import Settings
@@ -17,6 +18,12 @@ AUDIENCE = {
     "handover_claim": "the system owner, who will send this pack to their installer (a handover issue, not a warranty one)",
     "certificate_summary": "an insurance or green-lending underwriter assessing the battery's condition",
 }
+
+
+def long_date(value: date | str) -> str:
+    """Pack date style, matching the demo page: '16 June 2026'."""
+    d = value if isinstance(value, date) else date.fromisoformat(str(value)[:10])
+    return f"{d.day} {d:%B %Y}"
 
 
 def _audience(kind: str, facts: dict[str, Any]) -> str:
@@ -37,19 +44,19 @@ class TemplateNarrator:
     def summarise(self, kind: str, facts: dict[str, Any]) -> str:
         s, h = facts["site"], facts["health"]
         lead = (f"This {s['brand']} {s['battery_model']} ({s['battery_usable_kwh']:.1f} kWh usable) was installed "
-                f"on {s['install_date']} at a home in {s['suburb']} {s['state']} by {s['installer_name']}.")
-        battery = (f" As of {facts['as_of']}, its measured state of health is {h['soh_now']:.1%} against "
+                f"on {long_date(s['install_date'])} at a home in {s['suburb']} {s['state']} by {s['installer_name']}.")
+        battery = (f" As of {long_date(facts['as_of'])}, the battery's measured state of health is {h['soh_now']:.1%} against "
                    f"{h['warranty_soh_now']:.1%} expected by the warranty curve for its age "
                    f"({h['soh_margin'] * 100:+.1f} points), based on {facts['coverage_days']} days of monitoring data.")
         short = h["short_at_handover"]
         if short:  # handover check: first-60-day median vs the quoted usable kWh
             quoted = s["battery_usable_kwh"]
-            battery = (f" In its first 60 days its usable capacity measured {h['soh_handover']:.1%} of the "
+            battery = (f" In its first 60 days the battery held {h['soh_handover']:.1%} of the "
                        f"{quoted:.1f} kWh on the quote ({h['soh_handover'] * quoted:.1f} kWh), below the 95% handover "
                        f"threshold, based on {facts['coverage_days']} days of monitoring data.")
         faults = facts["faults"]
         if faults:
-            listed = "; ".join(f"{f['title'].lower()} (since {f['detected_since'] or 'detection'})" for f in faults)
+            listed = "; ".join(f"{f['title'].lower()} (since {long_date(f['detected_since']) if f['detected_since'] else 'detection'})" for f in faults)
             issues = f" SunLedger has detected: {listed}."
         else:
             issues = " No open faults are detected."

@@ -12,7 +12,7 @@ from typing import Any, Literal
 import duckdb
 
 from sunledger.config import settings
-from sunledger.evidence.llm import Narrator, TemplateNarrator
+from sunledger.evidence.llm import Narrator, TemplateNarrator, long_date
 from sunledger.warehouse.db import rows
 
 Kind = Literal["warranty_claim", "certificate_summary"]
@@ -109,8 +109,8 @@ def _system_section(f: dict[str, Any]) -> Section:
         ["Installer", s["installer_name"]],
         ["Battery", f"{s['brand']} {s['battery_model']} x{s['battery_units']} ({s['battery_usable_kwh']:.1f} kWh usable)"],
         ["Solar array / inverter", f"{s['pv_kwp']:.1f} kWp / {s['inverter_kw']:.1f} kW (DC:AC {s['dc_ac_ratio']:.2f})"],
-        ["Installed", str(s["install_date"])],
-        ["Monitored since", str(s["connected_on"])],
+        ["Installed", long_date(s["install_date"])],
+        ["Monitored since", long_date(s["connected_on"])],
         ["Data source", s["platform"]],
         ["Warranty", f"{s['warranty_years']} years, {s['warranty_eol_soh']:.0%} capacity retained at end"],
     ])
@@ -144,7 +144,7 @@ def _findings_section(f: dict[str, Any]) -> Section:
     table = [["Finding", "Measured", "Threshold", "Since", "Severity"]]
     for fault in f["faults"]:
         measured, threshold = _measured(fault, f)
-        table.append([fault["title"], measured, threshold, str(fault["detected_since"] or "ongoing"),
+        table.append([fault["title"], measured, threshold, long_date(fault["detected_since"]) if fault["detected_since"] else "ongoing",
                       fault["severity"].capitalize()])
     return Section("Findings", table=table, bullets=[f"{x['title']}: {x['owner_explanation']}" for x in f["faults"]])
 
@@ -161,9 +161,9 @@ def _capacity_section(f: dict[str, Any]) -> Section:
             "is assumed to be about ±3 percentage points (not yet validated).")
     table = [["Month", "Measured capacity", "Warranty curve", "Gap"]]
     for m in months:
-        table.append([str(m["month_start"])[:7], _pct(m["soh"]), _pct(m["warranty_soh"]),
+        table.append([long_date(m["month_start"]).split(" ", 1)[1], _pct(m["soh"]), _pct(m["warranty_soh"]),
                       f"{(m['soh'] - m['warranty_soh']) * 100:+.1f} pts"])
-    return Section("Battery capacity record (monthly median, % of rated usable capacity)", paragraphs=[note],
+    return Section("Battery capacity record (monthly median, % of quoted usable capacity)", paragraphs=[note],
                    table=table)
 
 
@@ -210,11 +210,11 @@ def _letter_section(f: dict[str, Any]) -> Section:
               + "; ".join(x["title"].lower() for x in f["faults"])) if n else "the attached findings"
     return Section("Draft message to installer", paragraphs=[
         f"Dear {s['installer_name']},",
-        f"My {s['brand']} {s['battery_model']}, installed by you on {s['install_date']} at my home in {s['suburb']}, "
+        f"My {s['brand']} {s['battery_model']}, installed by you on {long_date(s['install_date'])} at my home in {s['suburb']}, "
         f"has {issues}. Independent monitoring data shows "
         + (f"it held {_pct(h['soh_handover'])} of the usable capacity on my quote in its first 60 days, and it has "
            "been short since installation." if h["short_at_handover"]
-           else f"it now holds {_pct(h['soh_now'])} of its rated usable capacity, below the "
+           else f"it now holds {_pct(h['soh_now'])} of the usable capacity on my quote, below the "
            f"{_pct(h['warranty_soh_now'])} the manufacturer's warranty curve allows at this age."),
         "Please find the evidence pack attached. I would appreciate it if you could arrange an inspection and "
         + ("check the system against the capacity you quoted" if h["short_at_handover"]
@@ -233,7 +233,7 @@ def _method_section(f: dict[str, Any]) -> Section:
         "with each finding."),
         ("Warranty curve assumes linear fade to the end-of-warranty capacity; check the exact terms of your "
         "manufacturer's warranty."),
-        f"Data as of {f['as_of']}. This pack summarises measurements and is not legal advice.",
+        f"Data as of {long_date(f['as_of'])}. This pack summarises measurements and is not legal advice.",
     ])
 
 
@@ -242,8 +242,8 @@ def to_html(pack: EvidencePack) -> str:
     e = html.escape
     parts = [f'<article class="sl-pack"><header><p class="sl-kicker">SunLedger · {e(pack.pack_id)}</p>',
              f"<h1>{e(pack.title)}</h1>",
-             (f'<p class="sl-meta">Site {e(pack.site_id)} · data as of {e(pack.facts["as_of"])} · '
-             f"exported {e(pack.generated_at[:10])} · narrative: {e(pack.narrator)}</p></header>")]
+             (f'<p class="sl-meta">Site {e(pack.site_id)} · data as of {e(long_date(pack.facts["as_of"]))} · '
+             f"exported {e(long_date(pack.generated_at))} · narrative: {e(pack.narrator)}</p></header>")]
     for section in pack.sections:
         parts.append(f"<section><h2>{e(section.heading)}</h2>")
         parts += [f"<p>{e(p)}</p>" for p in section.paragraphs]

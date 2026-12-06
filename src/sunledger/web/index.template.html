@@ -949,7 +949,7 @@ function renderBar({next, onNext, disabled, hint = "", why = ""}) {
 function platformNote(sel) {
   if (!sel) return `<p class="muted">Owner OAuth means you sign in with your own account to grant access. Any Owner OAuth platform continues this demo.</p>`;
   const review = sel.access === "developer_portal", name = esc(sel.name);
-  if (sel.access === "owner_oauth") return `<div class="check">${ICON.good}<p><b>${name} offers owner OAuth.</b> Next, choose what SunLedger may do with your data.</p></div>`;
+  if (sel.access === "owner_oauth") return `<div class="check">${ICON.good}<p><b>${name} offers owner OAuth${sel.name === "SMA" ? ", once SMA support has issued SunLedger's credentials" : ""}.</b> Next, choose what SunLedger may do with your data.</p></div>`;
   return `<div class="check">${ICON.info}<p><b>${review ? `${name} has an official developer API, but SunLedger's integration is not live yet.` : `${name} does not yet offer a self-serve owner API.`}</b> SunLedger will connect your retailer's smart-meter data via the Consumer Data Right today, and upgrade to full battery data once ${review ? "the integration is live" : "access is agreed"}.</p></div>`;
 }
 function platformBar() {
@@ -972,7 +972,7 @@ function renderPlatform(body) {
       <h3>Read-only by design</h3>
       <p class="small muted" style="margin-top:4px">SunLedger never asks for control. It cannot change settings or tariffs, join a virtual power plant (VPP) or dispatch your battery.</p>
       ${more("Show detail", `<p class="small">For example, it never requests Tesla's <code>energy_cmds</code> scope. That is why owners who don't want to hand over control can still say yes.</p>
-        <p class="small">Four platforms offer owner sign-in today. Sungrow and Alpha ESS have official developer APIs, but not owner sign-in. Sigenergy and Fronius need a partner agreement or contract. Until then SunLedger falls back to smart-meter data through the Consumer Data Right.</p>`)}
+        <p class="small">Enphase, SolarEdge and Tesla offer owner sign-in today. SMA does too, once its support team has issued SunLedger's credentials (not self-serve). Sungrow and Alpha ESS have official developer APIs, but not owner sign-in. Sigenergy and Fronius need a partner agreement or contract. Until then SunLedger falls back to smart-meter data through the Consumer Data Right.</p>`)}
     </div></div>`;
   $$("input[name=platform]", body).forEach(r => r.onchange = () => {
     state.platform = r.value;
@@ -1031,7 +1031,7 @@ function renderDashboard(body) {
         : {label: "Battery capacity (state of health)", icon: "shield", value: pct(s.soh), note: `Warranty curve at this age: ${pct(s.wsoh)} · ${hi(pts(s.margin))}`},
       {label: "Round-trip efficiency (30 days)", icon: "gauge", value: pct(s.rte), note: "Typical for this model: about 90%"}])}</div>
     <div class="grid g2">
-      <div class="card"><h3>${s.short ? "Battery capacity vs the quote" : "Battery capacity vs warranty"}</h3><p class="sub">Monthly median, % of ${s.short ? "the quoted" : "rated"} usable capacity · ${s.method === "oem_reported" ? "reported by the battery" : "estimated (assumed ±3 pts, unvalidated)"}</p><div id="ch-soh"></div></div>
+      <div class="card"><h3>${s.short ? "Battery capacity vs the quote" : "Battery capacity vs warranty"}</h3><p class="sub">Monthly median, % of the quoted usable capacity · ${s.method === "oem_reported" ? "reported by the battery" : "estimated (assumed ±3 pts, unvalidated)"}</p><div id="ch-soh"></div></div>
       <div class="card"><h3>Needs attention</h3>
         ${faults.map(f => `<div class="alert">${ICON[f.severity]}<div><div class="t">${esc(catalog[f.fault_code].title)}${sevPill(f.severity)}</div><p class="small">${esc(catalog[f.fault_code].owner_explanation)}</p></div></div>`).join("") || `<div class="alert">${ICON.good}<div><div class="t">All clear</div></div></div>`}
         ${consentNotes.length ? `<p class="small muted mt">${esc(consentNotes.join(" "))}</p>` : ""}
@@ -1076,7 +1076,7 @@ function renderAlert(body) {
     ${inShort(esc(c.owner_explanation.charAt(0).toLowerCase() + c.owner_explanation.slice(1)))}
     <div class="mt-l">${keys(kpis)}</div>
     <div class="grid g2">
-      <div class="card"><h3>${s.short ? "Measured capacity against the quote" : "Measured capacity against the warranty curve"}</h3><p class="sub">Monthly median, % of ${s.short ? "the quoted" : "rated"} usable capacity</p><div id="ch-alert"></div></div>
+      <div class="card"><h3>${s.short ? "Measured capacity against the quote" : "Measured capacity against the warranty curve"}</h3><p class="sub">Monthly median, % of the quoted usable capacity</p><div id="ch-alert"></div></div>
       <div class="card"><h3>${s.short ? `Why this goes to ${esc(inst)}` : "Why this will stand up"}</h3>${why}</div>
     </div>
     <div class="card mt callout"><span class="tile sm">${ico("info")}</span><div><p class="small"><b>Your rights.</b> ${rights}</p>
@@ -1116,7 +1116,8 @@ function renderPack(body) {
   }
   $("#pack-send").onclick = () => !canShare ? toast("Installer sharing is off: turn it on in step 2 to send the pack") : toast(`Demo only: pack ${pack.id} is ready to share with ${inst}; nothing was sent`);
   const triage = $("#pack-triage");
-  if (triage) triage.onclick = () => { Object.assign(state, {installer: hero.installer, filter: "all", selected: hero.id}); expanded.add("tbl-queue"); show("installer", true); };
+  if (triage) triage.onclick = () => { Object.assign(state, {installer: hero.installer, filter: "all", selected: hero.id}); expanded.add("tbl-queue"); show("installer", true);
+    $("#tbl-queue tr.sel")?.scrollIntoView({block: "center"}); }; // the owner's row may sit mid-queue
   $("#pack-cert").onclick = () => {
     if (!state.consent.certificate) { state.consent.certificate = state.everGranted = true; toast(`Granted: certificate for ${hero.recipient} only`); renderOwner(); $("#pack-cert").focus(); return; }
     show("insurer", true); verifyCert(heroCert.certificate_id);
@@ -1234,10 +1235,10 @@ function renderInsurer() {
     <p class="sr-only" id="cert-live" aria-live="polite"></p>
     <p class="label-row">${ico("spark")}Verification result</p>
     <div class="card" id="cert-result"></div>
-    ${heroCert ? `<div id="ins-summary" hidden>` + more(`Show underwriter summary for ${esc(heroCert.certificate_id)} (${esc(hero.owner)})`, `<p class="small muted">AI-written summary paragraph over data-derived facts</p><div class="card paper">${DATA.packs[hero.id].insurer.html}</div>`, "block") + `</div>` : ""}
+    ${heroCert ? `<div id="ins-summary" hidden>` + more(`Show underwriter summary for ${esc(heroCert.certificate_id)} (${esc(hero.owner)})`, `<p class="small muted">Summary paragraph over data-derived facts (narrator in this build: ${esc(DATA.packs[hero.id].insurer.narrator)})</p><div class="card paper">${DATA.packs[hero.id].insurer.html}</div>`, "block") + `</div>` : ""}
     ${more("Show what the certificate tells you", `<div class="card"><dl class="kv">
           <dt>Handover capacity</dt><dd>Quoted usable kWh vs the median measured in the first 60 days (95% threshold)</dd>
-          <dt>State of health</dt><dd>Measured usable capacity as % of rated, with the warranty curve for its age</dd>
+          <dt>State of health</dt><dd>Measured usable capacity as % of the quoted capacity, with the warranty curve for its age</dd>
           <dt>Fade rate</dt><dd>Annualised trend over the last 12 months</dd>
           <dt>Open faults</dt><dd>Rule-based findings with published thresholds</dd>
           <dt>Brand percentile</dt><dd>Rank among same-brand sites whose owners opted in (5 or more sites)</dd>
@@ -1301,7 +1302,7 @@ function verifyCert(id, tampered) {
         ${row("Capacity method", p.capacity_method === "oem_reported" ? "Reported by the battery" : "Estimated (assumed ±3 pts, unvalidated)")}
         ${row("Fade per year", p.fade_per_year == null ? "–" : (Math.abs(+p.fade_per_year) * 100).toFixed(1) + "%")}
         ${row("Efficiency", pct(+p.round_trip_efficiency))}
-        ${row("Brand percentile", p.brand_percentile == null ? "Cohort too small" : `${ordinal(Math.round(+p.brand_percentile * 100))} percentile among same-brand peers`)}
+        ${row("Brand percentile", p.brand_percentile == null ? "Brand group too small" : +p.brand_percentile === 0 ? "Lowest in its brand group" : `${ordinal(Math.round(+p.brand_percentile * 100))} percentile among same-brand peers`)}
         ${row("Meter corroborated", p.meter_corroborated == null ? "No CDR data" : p.meter_corroborated ? "Yes" : "No")}</dl>
         <p class="hash">sha256 ${hash}</p>`)}`
     : tampered ? `<p class="mt">The presented copy claims a state of health of ${pct(+p.state_of_health)}; its fingerprint no longer matches the ID, so it is rejected and no contents are shown.</p>`
@@ -1322,11 +1323,11 @@ function renderHow() {
   const counts = DATA.meta.access_mix;
   const cdr = DATA.sites.filter(s => s.consent.cdr_meter).length;
   const sim = (counts.developer_portal || 0) + (counts.partner_gated || 0);
-  const srcs = [["SolarEdge Monitoring API v2 (V1 retired Nov 2026) · Enphase API v4 · SMA Monitoring API", "Owner OAuth"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data 1 request per site per 5 min"],
+  const srcs = [["SolarEdge Monitoring API v2 (V1 retired Nov 2026) · Enphase API v4", "Owner OAuth"], ["SMA Monitoring API", "Owner OAuth, once SMA support issues SunLedger's credentials"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data 1 request per site per 5 min"],
     ["Sungrow iSolarCloud · Alpha ESS Open API", "Official developer APIs, not owner OAuth (simulated)", 1], ["Sigenergy · Fronius", "Partner or contract access (simulated)", 1], ["Energy CDR (smart meter)", "Via CDR representative"]];
-  const layers = [["Consent ledger", "every grant and revoke, per purpose"], ["Source adapters", "plan · fetch · land verbatim JSON"],
-    ["dbt models", "staging parses each API's shape → intermediate builds one daily record per home, state of health and efficiency → marts hold health, faults, fleet, benchmarks"],
-    ["Evidence & certificates", "AI narrative over data facts · SHA-256 IDs"]];
+  const layers = [["Consent record", "every grant and revoke, for each purpose"], ["Connectors", "fetch each platform's data and keep an untouched copy as evidence"],
+    ["Daily health model", "turns every platform's format into one daily record per home, then works out capacity, efficiency, faults and the health score"],
+    ["Evidence packs and certificates", "AI writes only the summary; every number comes from the data; certificate IDs are fingerprints of their contents"]];
   const outs = [["Owners (free)", "Alerts, health score, evidence packs"], ["Installers (pay first)", "Fleet triage, handover performance record"], ["Insurers and lenders (Phase 2)", "Verifiable health certificates"], ["Benchmarks", "Opted-in sites only, groups of 5 or more"]];
   const box = ([t, s, dashed]) => `<li class="${dashed ? "sim" : ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true"><span>${ico("right")}</span></div>`;
@@ -1342,7 +1343,7 @@ function renderHow() {
       <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Consented sources</h3><p class="small muted mt">Owner-authorised manufacturer APIs, simulated developer and partner APIs, and smart-meter data via the Energy CDR.</p>
         ${more("Show sources", `<ul class="boxes sim">${srcs.map(box).join("")}</ul><p class="small muted">Dashed: simulated as if access were in place.</p>`)}</div>
       ${arrow}
-      <div class="card core"><span class="tile sm">${ico("flow")}</span><h3>SunLedger (read-only)</h3><p class="small muted mt">Consent ledger, source adapters and dbt models, then evidence and certificates.</p>
+      <div class="card core"><span class="tile sm">${ico("flow")}</span><h3>SunLedger (read-only)</h3><p class="small muted mt">A consent record, connectors and a daily health model, then evidence packs and certificates.</p>
         ${more("Show pipeline", `<ol class="boxes">${layers.map(box).join("")}</ol>`)}</div>
       ${arrow}
       <div class="card"><span class="tile sm grey">${ico("spark")}</span><h3>Derived outputs → buyers</h3><p class="small muted mt">Owners and installers first; insurers and lenders in Phase 2; benchmarks from opted-in sites.</p>
@@ -1355,7 +1356,7 @@ function renderHow() {
     ${more("Show this demo build", `<div class="card"><dl class="kv">
           <dt>Sites</dt><dd>${DATA.sites.length} synthetic homes in VIC, NSW, QLD and SA · ${DATA.installers.length} fictional installers</dd>
           <dt>Access mix</dt><dd>${counts.owner_oauth || 0} owner OAuth · ${counts.developer_portal || 0} developer API (simulated) · ${counts.partner_gated || 0} partner-gated (simulated) · ${cdr} with CDR meter data</dd>
-          <dt>Pipeline</dt><dd>Seeded generator → API-shaped fixtures → adapters → DuckDB raw → dbt (staging → intermediate → marts)</dd>
+          <dt>Pipeline</dt><dd>Seeded generator → realistic API responses → connectors → database → daily health model</dd>
           <dt>Faults injected</dt><dd>String faults, winter shading, clipping, capacity fade, efficiency loss, outages</dd>
           <dt>Data as of</dt><dd>${fmtDate(DATA.meta.as_of)} · built ${fmtDate(DATA.meta.built_at.slice(0, 10))} · seed ${DATA.meta.seed}</dd></dl></div>`, "block")}`;
 }
@@ -1511,7 +1512,7 @@ function show(view, moveFocus) {
 }
 $("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${DATA.meta.synthetic === false ? "Live data (real sources)" : "Synthetic demo data"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
 $("#toast-x").onclick = hideToast;
-$("#footer-text").innerHTML = `<p>SunLedger investor &amp; customer demo. All homes, owners, installers, insurers and lenders are fictional and all data is synthetic (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
+$("#footer-text").innerHTML = `<p>SunLedger demo. All homes, owners, installers, insurers and lenders are fictional and all data is synthetic (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
 show("owner");
 </script>
 </body>
