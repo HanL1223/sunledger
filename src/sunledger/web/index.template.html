@@ -1323,7 +1323,7 @@ function renderHow() {
   const counts = DATA.meta.access_mix;
   const cdr = DATA.sites.filter(s => s.consent.cdr_meter).length;
   const sim = (counts.developer_portal || 0) + (counts.partner_gated || 0);
-  const srcs = [["Enphase API v4 · SolarEdge Monitoring API v2", "Owner OAuth; SolarEdge for existing systems only (left Australia Nov 2026)"], ["SMA Monitoring API", "Owner OAuth once SMA issues credentials; existing systems only"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data 1 request per site per 5 min"],
+  const srcs = [["Enphase API v4 · SolarEdge Monitoring API v2", "Owner OAuth; SolarEdge for existing systems only (left Australia Nov 2026)"], ["SMA Monitoring API", "Owner OAuth once SMA issues credentials; existing systems only"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data reportedly 1 request per site per 5 min"],
     ["Sigenergy · Sungrow iSolarCloud · Alpha ESS Open API", "Official developer APIs, approval needed (simulated)", 1], ["Fronius Solar.web", "Contract access (simulated)", 1], ["Energy CDR (smart meter)", "Via CDR representative; cross-check only"]];
   const layers = [["Consent record", "every grant and revoke, for each purpose"], ["Connectors", "fetch each platform's data and keep an untouched copy as evidence"],
     ["Daily health model", "turns every platform's format into one daily record per home, then works out capacity, efficiency, faults and the health score"],
