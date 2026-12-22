@@ -1,4 +1,4 @@
-"""OEMs not yet connectable: Sigenergy, Alpha ESS, Fronius (partner-gated) and Sungrow (official API, app review).
+"""OEMs not yet connectable: Sigenergy, Sungrow, Alpha ESS (official APIs, approval needed) and Fronius (contract).
 Simulated as a normalised bridge feed; real shapes depend on each agreement or approved app."""
 
 from __future__ import annotations

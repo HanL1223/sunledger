@@ -1,4 +1,4 @@
--- Simulated bridge feed: partner-gated OEMs (Sigenergy, Alpha ESS, Fronius) and Sungrow (developer portal, app review).
+-- Simulated bridge feed: developer-API OEMs not yet integrated (Sigenergy, Sungrow, Alpha ESS) and Fronius (contract).
 with records as (
     select site_id, source, {{ json_array("body->'records'") }} as r
     from {{ source('raw', 'api_payloads') }}

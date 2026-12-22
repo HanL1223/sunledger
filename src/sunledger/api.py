@@ -122,10 +122,10 @@ def authorize(source: str, redirect_uri: str = "http://localhost:8000/callback")
     if access is None:
         raise HTTPException(404, f"Unknown source {source}")
     if access == Access.PARTNER_GATED:
-        raise HTTPException(409, f"{source} requires an OEM partner agreement; connect smart-meter data via CDR meanwhile")
+        raise HTTPException(409, f"{source} requires an OEM contract; until then its battery data cannot be read")
     if access == Access.DEVELOPER_PORTAL:
         raise HTTPException(409, f"{source} has an official developer API, but the integration is not live yet; "
-                                 "connect smart-meter data via CDR meanwhile")
+                                 "smart-meter data (CDR) can cross-check exports but cannot see the battery")
     if source == "cdr":
         return {"source": source, "flow": "CDR consent via accredited data recipient (redirect to retailer)"}
     url, scopes = OAUTH[source]
