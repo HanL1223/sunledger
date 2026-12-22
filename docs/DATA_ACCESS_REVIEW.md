@@ -12,9 +12,9 @@
 
 **Short answer: partly right, partly wrong.**
 
-- **Wrong about who holds battery data.** A home battery's own data (charge level, charge and discharge, faults, sometimes capacity) goes from the battery to its **manufacturer's cloud**, not to the power company. Five of the six best-selling brands have some kind of official API: Sigenergy, Sungrow, Alpha ESS, Fox ESS and Tesla. GoodWe opens its API after a non-disclosure agreement.
+- **Wrong about who holds battery data.** A home battery's own data (charge level, charge and discharge, faults, sometimes capacity) goes from the battery to its **manufacturer's cloud**, not only to the power company (a VPP operator also gets a copy for the batteries it runs). Most of the leading brands, including Sigenergy, Sungrow and Alpha ESS, have an official API; so do Fox ESS and Tesla. GoodWe opens its API after a non-disclosure agreement.
 - **Right that it is not "open".** No brand offers a simple, standard, self-serve API. Each one is different, most need an approval step, data comes in 5-minute steps at best, the terms for a business like SunLedger are mostly unpublished, and only a few report battery health directly.
-- **Right about meter data.** The power company (retailer), the metering provider and AEMO hold the smart-meter data. The only legal route to it is the Consumer Data Right (CDR), which needs an accredited partner, covers only the eastern market (not WA or NT), lasts at most 12 months per consent, and **contains no battery data**. It cannot replace a battery connection.
+- **Right about meter data.** The power company (retailer), the metering provider and AEMO hold the smart-meter data. Owners can download their own interval data, or authorise someone to request it, from the retailer or network (for example [Ausgrid][ausgrid-md]: up to two years, within 10 business days). For automated, ongoing access SunLedger needs the Consumer Data Right (CDR), which needs an accredited partner, covers only the eastern market (not WA or NT), lasts at most 12 months per consent, and does not cover retailers with fewer than 10,000 customers unless they opt in. Neither route **contains battery data**, so neither can replace a battery connection.
 - **Partly right about control.** When a battery joins a virtual power plant (VPP), the retailer or VPP operator controls it. That is a minority of batteries: about 24% by the ACCC's estimate, and 4 to 10% in a household survey. The data usually still sits in the manufacturer's cloud, but settings can be locked and dispatch changes how the battery cycles.
 - **Missed: the installer is often the real gatekeeper.** Installers commission the system, often create the monitoring account, and keep remote access. On some platforms (for example Huawei) only the installer's company account can create API access.
 - **Missed: the market moved.** SolarEdge and SMA left the Australian home market in 2026, and Sonnen Australia went into administration in October 2026. Of the four battery platforms SunLedger has built, two (SolarEdge and SMA) have left, and a third (Enphase) has a small battery share **(unverified)**. Only Tesla is a large brand, and its share is falling.
@@ -24,12 +24,14 @@
 **Decisions this implies**
 
 1. **Onboard through the installer at handover.** The installer has the account and the relationship. The owner still gives consent (recorded by SunLedger) and still pays nothing. Owner self-sign-in stays as a second route.
-2. **Build the brands people are buying.** First Sigenergy and Sungrow (about 40% of new installs together), then Fox ESS, Alpha ESS and GoodWe. Keep Tesla and Enphase (already built). Stop new work on SolarEdge and SMA.
+2. **Build the brands people are buying.** In week one, apply to Sigenergy and Sungrow and start GoodWe's NDA. Sigenergy (~25% of 2025 installs) and GoodWe (23% in Q2 2026, joint No.1 with Sigenergy) are the two leaders; Sungrow had 17.1% in March 2025. These figures come from different periods, so they cannot simply be added. Then Fox ESS and Alpha ESS. Keep Tesla and Enphase (already built). Stop new work on SolarEdge and SMA.
 3. **Make the handover check a defined test.** At commissioning, the installer charges the battery full and SunLedger records a full discharge through the API. Battery-reported capacity is used where the brand exposes it; the passive estimate is the fallback and is labelled as an estimate.
 4. **Use the CDR as a cross-check only, and later.** It can confirm exports and the registered battery model, never battery health. Defer it until installers are paying, because it needs an accredited partner.
 5. **Get written API terms before charging anyone.** Every brand's terms on commercial use, storing data and producing reports for the owner must be confirmed in writing. Budget for approval delays and per-call costs.
 
-**Reachable share of new installs (rough estimate).** About two-thirds of 2025–26 installs are brands with an official API route that SunLedger can apply for (Sigenergy, Sungrow, Alpha ESS, Fox ESS, Tesla); about three-quarters if GoodWe's NDA route works. Battery-reported health or pack capacity is confirmed only for Sungrow (some models), Tesla and SolarEdge through the cloud, and Sigenergy through a local connection: roughly a fifth to a quarter of installs. For the rest, SunLedger depends on its own estimate or the handover test. The share figures mix periods and sources (see [section 3](#3-brand-coverage)), so treat them as a range, not a number.
+**Reachable share of new installs.** Most new installs are on a brand with an official API route SunLedger can apply for: Sigenergy, GoodWe (after an NDA), Sungrow, Alpha ESS, Fox ESS and Tesla. The share figures mix periods and metrics (see [section 3](#3-brand-coverage)), so no precise total can be given. Through the cloud, health or capacity is reported by Sungrow (some models), Tesla, SolarEdge and, for capacity only, Alpha ESS. Sigenergy reports health over a local connection the installer must enable. No reliable share of installs can be given. For the rest, SunLedger depends on its own estimate or the handover test.
+
+**Largest single risk.** It is not confirmed that Sigenergy's developer app can onboard other people's systems for a commercial service; the community notes found may describe owners accessing their own systems. If it cannot, the No.1 brand is reachable only through local hardware or a partner deal. This is the first question for Sigenergy.
 
 ## 2. Who holds the data
 
@@ -62,24 +64,24 @@ Solid thick line: SunLedger's main route. Dotted line: possible but needs hardwa
 | **Manufacturer cloud** (Sigenergy, Sungrow, Tesla and others) | Charge level, charge and discharge, solar, grid flows, faults; some brands also report capacity or state of health | The quote; install workmanship; anything while the battery is offline | **Yes, the main route.** Through each brand's API after approval, with the owner's or installer's authorisation |
 | **The device itself** (local network) | Everything the battery management system knows, often including state of health (Sigenergy publishes it over Modbus) | Long history | Only with a device on site, and the installer must switch local access on. Tesla removed local access on the home Wi-Fi for Powerwall 3 |
 | **Installer portal** | The same data as the manufacturer cloud, for the installer's whole fleet; often the account itself | Other installers' sites | Yes, if the installer agrees. This is the practical route at handover |
-| **Retailer or VPP operator** | Bills, tariffs, meter data; for VPP homes, control of the battery and its own copy of the data | Batteries not in its VPP | Meter data only through the CDR. No VPP was found that offers battery data to third parties |
-| **Metering provider and AEMO** | Half-hourly or 5-minute import and export at the meter; meter details | Anything behind the meter: battery, solar and household use are mixed together | Through the CDR only. AEMO is a "secondary" data holder, requested through the retailer |
+| **Retailer or VPP operator** | Bills, tariffs, meter data; for VPP homes, control of the battery and its own copy of the data | Batteries not in its VPP | Meter data through the CDR, or as a file the owner requests. No VPP was found that offers battery data to third parties |
+| **Metering provider and AEMO** | Half-hourly or 5-minute import and export at the meter; meter details | Anything behind the meter: battery, solar and household use are mixed together | Automated: through the CDR (AEMO is a "secondary" data holder, requested through the retailer). One-off: the owner, or someone they authorise, requests a file from the retailer or network |
 | **AEMO DER Register** | Battery make, model, nominal storage capacity (in kVAh) and commissioning date, entered by the installer | Real performance | Through the CDR's DER endpoint. Data quality is a known problem; capacity defaults to 0 if unknown |
-| **Network company (DNSP)** | Connection approval, dynamic export limits (CSIP-AUS), power quality | Battery internals | No |
+| **Network company (DNSP)** | Connection approval, dynamic export limits (CSIP-AUS), power quality; also supplies the owner's interval meter data on request | Battery internals | Meter data as a file, with the owner's signed consent ([Ausgrid][ausgrid-md]). Nothing else |
 | **Clean Energy Regulator** | Rebate claims: product, capacity, installer | Performance | No per-site access for third parties was found; only aggregate reports |
 | **Owner** | Quote, invoice, warranty, install date | Live data, unless they have the app | Yes, at onboarding |
 
 ## 3. Brand coverage
 
-Market share is for new home battery installs. SunWiz's full report is paid, so the figures come from press coverage of it and mix periods. Treat them as rough.
+Market share is for new home battery installs. SunWiz's full report is paid, so the figures come from press coverage and company releases, and they mix periods and metrics. Treat them as rough and do not add them up.
 
 | Brand | Est. share of new installs | Access route | Capacity or health exposed? | Terms | Status for SunLedger |
 |---|---|---|---|---|---|
-| **Sigenergy** | ~25% in 2025, No.1 ([RenewEconomy, Jan 2026][re-sig]) | Developer portal: sign in, create an app, wait for review ("a few days" reported); the owner then authorises ("onboard") each system. One call per endpoint every 5 minutes. Local Modbus TCP if the installer enables it ([sigen-mcp notes][sig-mcp], [Modbus integration][sig-modbus]) | Cloud: charge level and rated capacity; state of health not seen in the cloud **(unverified)**. Local Modbus: state of health | Not published. Warning: the app's "use in VPP dispatch" setting can lock the battery's mode | **First priority.** Apply now. Confirm health fields and commercial terms |
-| **Sungrow** | ~15% (17.1% in Mar 2025; No.1 in 2024) ([One Step Off The Grid, Apr 2025][osotg]) | iSolarCloud developer portal: app key and secret, third-party app enabled in the console; 5-minute data; timestamps in local device time ([vendor API notes][zen], [SmartgridOne guide][eniris]) | State of health reported for its SBR battery in a community integration, Jul 2026 **(unverified with Sungrow)** | Not published | **First priority** |
-| **Alpha ESS** | ~10–15% (15.2% in Mar 2025) ([One Step Off The Grid][osotg]) | Free developer registration; systems bound by serial number, not owner sign-in ([alphaess-openAPI][aess-gh]) | Charge level yes; capacity or health **(unverified)** | Not reviewed | Second wave |
+| **Sigenergy** | ~25% in 2025, No.1 ([RenewEconomy, Jan 2026][re-sig]); joint No.1 with GoodWe in Q2 2026 ([GoodWe release][goodwe-q2]) | Developer portal: sign in, create an app, wait for review ("a few days" reported); the owner then authorises ("onboard") each system. **Not confirmed** that an app can onboard other people's systems for a commercial service; the notes found may describe owners' self-access. One call per endpoint every 5 minutes. Local Modbus TCP if the installer enables it ([sigen-mcp notes][sig-mcp], [Modbus integration][sig-modbus]) | Cloud: charge level and rated capacity; state of health not seen in the cloud **(unverified)**. Local Modbus: state of health | Not published. Warning: the app's "use in VPP dispatch" setting can lock the battery's mode | **First priority.** Apply now. Confirm third-party onboarding (the largest single risk), health fields and commercial terms |
+| **Sungrow** | 17.1% in Mar 2025 (one month); No.1 in 2024 ([One Step Off The Grid, Apr 2025][osotg]) | iSolarCloud developer portal: app key and secret, third-party app enabled in the console; 5-minute data; timestamps in local device time ([vendor API notes][zen], [SmartgridOne guide][eniris]) | State of health reported for its SBR battery in a community integration, Jul 2026 **(unverified with Sungrow)** | Not published | **First priority** |
+| **Alpha ESS** | 15.2% in Mar 2025 (one month) ([One Step Off The Grid][osotg]) | Free developer registration; systems bound by serial number, not owner sign-in ([alphaess-openAPI][aess-gh]) | Reports battery capacity in kWh ([integration][aess-ha]); state of health not confirmed. Check whether the capacity is nameplate or measured | Not reviewed | Second wave |
 | **Fox ESS** | ~10% by end of 2025 ([RenewEconomy, Jul 2026][re-2025]) | The owner generates an API key in Fox ESS Cloud and gives it to the app ([guide][fox]) | Battery status; health **(unverified)** | Not reviewed; limits unpublished | Second wave. Owner key-pasting is high friction; ask Fox ESS for a partner route |
-| **GoodWe** | Not published; No.1 for 0–30 kWh systems in Apr 2026 ([GoodWe/SunWiz release, May 2026][goodwe]) | SEMS API switched on per account after an NDA; logs in with the SEMS username and password; 3,600 calls an hour ([Solytic guide][gw-solytic]) | **(unverified)** | NDA | Second wave. Do not store owner passwords; ask for a partner or token route |
+| **GoodWe** | 23% in Q2 2026, joint No.1 with Sigenergy ([GoodWe release citing SunWiz, 31 Jul 2026][goodwe-q2]; the release does not say whether this counts inverters or batteries) | SEMS API switched on per account after an NDA; logs in with the SEMS username and password; 3,600 calls an hour ([Solytic guide][gw-solytic]) | **(unverified)** | NDA | **First priority:** start the NDA in week one. Do not store owner passwords; ask for a partner or token route |
 | **Tesla** | Falling; fourth in Mar 2025; no recent figure **(unverified)** | Fleet API: partner registration, owner sign-in (OAuth), pay per use, billing limit starts at 0. Powerwall 3 local access removed on home Wi-Fi (reported Sep 2026) ([Tesla docs][tesla], [HA thread][pw3]) | Pack energy (`total_pack_energy`) | §5.6.7 limits onward sharing. Tesla cut off a large third-party app's energy access for about 36 hours in Apr 2026 ([Teslemetry][teslemetry]) | **Built.** Keep |
 | **BYD** | Falling ([RenewEconomy, Jul 2026][re-2025]) | Usually paired with another brand's inverter; data comes through that inverter's cloud | Depends on the inverter | n/a | Covered through the inverter brand |
 | **Huawei** | Small **(unverified)** | FusionSolar northbound API, created only by a company administrator (the installer), strict call limits ([Solytic guide][hw]) | **(unverified)** | Not reviewed | Installer-led only |
@@ -96,12 +98,13 @@ Market share is for new home battery installs. SunWiz's full report is paid, so 
 
 | Route | What it gives | Limits | Use for SunLedger |
 |---|---|---|---|
-| **Energy CDR** (live since Nov 2022) | Retailer: account, billing, tariffs. AEMO (secondary holder): interval meter data, meter details and DER Register data, including the battery's nominal storage capacity ([CDR energy][cdr-energy], [CDS DER schema][cds-der]) | Needs accreditation or a representative arrangement with an accredited partner; consent lasts at most 12 months ([CDR rule 4.12][cdr-12m]); eastern market only, not WA or NT ([InnovationAus][cdr-nem]); no battery telemetry; partner costs not published | Cross-check exports and the registered model. **Not** a fallback for battery health |
-| **Real-time smart-meter data** (AEMC final rule, Dec 2025) | Real-time meter data for the customer, free; accredited third parties with consent | New meters from 30 Nov 2028 only; third parties must be accredited by AEMO ([AEMC][aemc-rtd]) | A future cross-check. Still no battery data |
+| **Energy CDR** (live since Nov 2022) | Retailer: account, billing, tariffs. AEMO (secondary holder): interval meter data, meter details and DER Register data, including the battery's nominal storage capacity ([CDR energy][cdr-energy], [CDS DER schema][cds-der]) | Needs accreditation or a representative arrangement with an accredited partner; consent lasts at most 12 months ([CDR rule 4.12][cdr-12m]); eastern market only, not WA or NT ([InnovationAus][cdr-nem]); retailers with fewer than 10,000 small customers need not take part ([CDR energy][cdr-energy]); no battery telemetry; partner costs not published | Cross-check exports and the registered model. **Not** a fallback for battery health |
+| **Owner's meter data file** | Up to two years of interval data, as a file, from the retailer or network; the owner can authorise a third party with a signed form ([Ausgrid][ausgrid-md]) | One-off, not automated; about 10 business days; fees may apply for repeat requests | A free way to cross-check exports in a dispute, without accreditation |
+| **Real-time smart-meter data** (AEMC final rule, Dec 2025) | Real-time meter data for the customer, free; accredited third parties with consent | New meters from 30 Nov 2028 only; third parties must be accredited ([AEMC][aemc-rtd]) | A future cross-check. Still no battery data |
 | **Smart meters everywhere by 2030** (AEMC, Nov 2024) | Universal smart meters; better power-quality data for networks ([AEMC][aemc-sm]) | Power-quality data goes to networks, not to customers' apps | None directly |
 | **Flexible trading** (from 1 Nov 2026) | A second meter behind the main one, so a battery can be settled separately ([Energy Innovation Toolkit][flex]) | Set up by the retailer; suits AC-coupled batteries only | Possible future source if a retailer partner meters batteries separately |
-| **Dynamic exports (CSIP-AUS)** | Network sends export limits to the inverter, via the manufacturer cloud or a gateway ([SolarQuotes][csip]) | Data flows between the network and the device; no third-party access | None |
-| **AEMO CER Data Exchange** | Organisation-to-organisation exchange for device standing data and export limits | Still in design in June 2026; no launch date; no device telemetry ([AEMO][cdx]) | Watch only |
+| **Dynamic exports (CSIP-AUS)** | Network sends export limits to the inverter, via the manufacturer cloud or a gateway ([SolarQuotes][csip]) | Data flows between the network and the device; no third-party access route found | None |
+| **AEMO CER Data Exchange** | Organisation-to-organisation exchange for device standing data and export limits | Project concluded 16 October 2026; detailed design and build not yet done; no launch date; no device telemetry in the use cases ([AEMO][cdx]) | Watch only |
 | **National CER Roadmap, data sharing (M.2)** | Proposes standard data models and APIs, interoperability and better registry data ([Australian Energy Council][aec]) | No dates or binding rules yet | Watch; supports the case for open access |
 
 ## 5. Access strategy, ranked
@@ -113,22 +116,24 @@ Market share is for new home battery installs. SunWiz's full report is paid, so 
 | 3 | **Defined handover capacity test** | The handover verdict | A full charge, then a full discharge recorded through the API. Stronger evidence than a passive estimate, and works even where the brand does not report health. Must respect warranty and reserve settings |
 | 4 | **Passive capacity estimate** (already built) | Health over time on brands without reported capacity | Labelled as an estimate; accuracy (about ±3 points) not yet tested |
 | 5 | **Local gateway** (Modbus or local API) | Disputes, or brands with no cloud API | Needs hardware on site and the installer to enable it. Not for the first pilot |
-| 6 | **CDR meter and DER Register data** | Cross-check only | Cannot see the battery. Add once installers pay |
-| 7 | **Sub-meter hardware** (current clamps such as Wattwatchers or Shelly) | Rare cases only | Cannot separate a DC-coupled battery from solar and cannot read charge level. Solar Analytics stopped new Wattwatchers installs from 1 July 2026 ([pricing][sa]) |
+| 6 | **Owner's meter data file** (retailer or network, on request) | Cross-check in a dispute | Free and needs no accreditation, but one-off and slow. Cannot see the battery |
+| 7 | **CDR meter and DER Register data** | Automated cross-check | Cannot see the battery. Add once installers pay |
+| 8 | **Sub-meter hardware** (current clamps such as Wattwatchers or Shelly) | Rare cases only | Cannot separate a DC-coupled battery from solar and cannot read charge level. Solar Analytics stopped new Wattwatchers installs from 1 July 2026 ([pricing][sa]) |
 
 **What changes in the product**
 
 - **Onboarding:** "the owner connects for free" becomes "the installer connects the system at handover and the owner consents for free". The owner can still connect directly.
-- **Integration order:** Sigenergy, Sungrow, then Fox ESS, Alpha ESS, GoodWe. Tesla and Enphase stay. SolarEdge and SMA stay for existing systems only.
+- **Integration order:** Sigenergy, GoodWe (NDA started in week one) and Sungrow, then Fox ESS and Alpha ESS. Tesla and Enphase stay. SolarEdge and SMA stay for existing systems only.
 - **Handover check:** add a short test protocol for installers.
-- **CDR:** described as a cross-check, never as a fallback for battery data.
+- **Meter data:** described as a cross-check, never as a fallback for battery data. Owner-requested files cover disputes until a CDR partner is in place.
 - **Security:** never store owner passwords. Where a brand only offers password login (GoodWe, Sigenergy's end-user API), ask for a token or partner route first.
 
 **Where the plan is still weak**
 
 - **Installer conflict of interest.** SunLedger routes handover shortfalls to the installer, yet relies on the installer to connect. Some installers will not want that. Mitigation: the owner holds the consent, the handover record cannot be deleted by the installer, and the owner can connect directly. Whether installers accept this is the biggest open question.
 - **Battery health is not exposed by most brands.** Without the handover test, most verdicts rest on SunLedger's estimate.
-- **Terms are unknown.** No brand's terms for a business like SunLedger were found in public. One refusal from Sigenergy or Sungrow would remove a large share of the market.
+- **Sigenergy third-party onboarding is unconfirmed.** This is the largest single feasibility risk: if its developer app only covers an owner's own systems, the No.1 brand needs a partner deal or local hardware.
+- **Terms are unknown.** No brand's terms for a business like SunLedger were found in public. One refusal from Sigenergy, GoodWe or Sungrow would remove a large share of the market.
 - **Shrinking rebate.** On 11 December 2026 the government announced smaller rebates from March 2027 and an earlier end on 31 December 2029, subject to regulations ([CER][cer-dec]). Fewer new installs means a smaller handover market.
 
 ## 6. Edge cases
@@ -160,6 +165,8 @@ Market share is for new home battery installs. SunWiz's full report is paid, so 
 | Stored tokens leak | Harm to owners and loss of access | Low, high impact | Secrets manager, encryption, least access; legal review under the Privacy Act and, if used, CDR rules |
 | Owners stop opening the app | Little value seen | High | Alerts only when action is needed; installer-driven value |
 | Battery supplied by a retailer that holds the account | No access | Unknown | Ask in installer and retailer calls |
+| Battery modules added, or replaced under warranty | Quoted capacity and serial numbers change; the health trend jumps | Medium | Record module serials; restart the baseline on a change and keep the history |
+| Owner's retailer has fewer than 10,000 small customers | It need not offer CDR data ([CDR energy][cdr-energy]) | Medium | Use the owner's meter data file instead |
 
 ## 7. Open questions for installer and OEM calls
 
@@ -174,13 +181,15 @@ Market share is for new home battery installs. SunWiz's full report is paid, so 
 
 **Manufacturers**
 
-1. Can a third-party business get production API access? What does it cost, and how long does approval take?
-2. Does the API expose usable capacity, state of health, cycle count and reserve settings?
-3. Does access run through the owner's authorisation or the installer's account?
-4. What are the call limits, history depth and backfill rules?
-5. What do your terms say about storing data and producing reports the owner shares with an installer or insurer?
-6. What happens to read access when the battery joins a VPP?
-7. How much notice do you give before changing or retiring an API?
+1. **(Sigenergy first.)** Can a third-party business's app onboard other people's systems, with their authorisation, for a commercial service? Or does the developer app only cover an owner's own systems?
+2. Can a third-party business get production API access? What does it cost, and how long does approval take?
+3. Does the API expose usable capacity, state of health, cycle count and reserve settings?
+4. Does access run through the owner's authorisation or the installer's account?
+5. What are the call limits, history depth and backfill rules?
+6. What do your terms say about storing data and producing reports the owner shares with an installer or insurer?
+7. What happens to read access when the battery joins a VPP?
+8. Is the reported capacity the nameplate figure or a measured one?
+9. How much notice do you give before changing or retiring an API?
 
 **CDR partners**
 
@@ -196,6 +205,7 @@ All accessed 21–22 December 2026. Dates are publication dates where shown.
 - One Step Off The Grid, [Australia's new top-selling home battery brand][osotg], 29 Apr 2025 (SunWiz, Mar 2025 shares).
 - RenewEconomy, [2025 goes down as the year home batteries went mainstream][re-2025], Jul 2026 (SunWiz: Fox ESS ~10%; Tesla and BYD falling).
 - pv magazine Australia, [GoodWe powers ahead as Australia's No.1 home battery brand][goodwe], 25 May 2026 (company release citing SunWiz).
+- GoodWe, [Joint No.1 ESS market share as installations surpass 487,000][goodwe-q2], 31 Jul 2026 (company release citing SunWiz Q2 2026: 23%).
 - ESS News, [SolarEdge exits Australian market][se-exit], 9 Nov 2026.
 - SolarQuotes, [Vale SMA: the solar inverter king is leaving Australia][sma-exit], 2026 (undated).
 - Energy Matters, [What Sonnen battery owners should do now][sonnen], 30 Nov 2026.
@@ -205,7 +215,7 @@ All accessed 21–22 December 2026. Dates are publication dates where shown.
 - paulczar/sigen-mcp, [SigenCloud API notes][sig-mcp] (community, 2026); TypQxQ, [Sigenergy Local Modbus][sig-modbus] (community).
 - ZenovaConnect, [PV inverter cloud APIs ranked by integration difficulty][zen], 26 May 2026.
 - SmartgridOne, [iSolarCloud Open API guide][eniris]; Home Assistant community, [Sungrow iSolarCloud integration][sg-ha], 18 Jul 2026.
-- CharlesGillanders, [alphaess-openAPI][aess-gh] (community).
+- CharlesGillanders, [alphaess-openAPI][aess-gh] and [homeassistant-alphaESS][aess-ha] (community; installed capacity sensor).
 - Check My Solar, [How to get your Fox ESS API key][fox].
 - Solytic, [GoodWe API access][gw-solytic]; [Huawei FusionSolar API key][hw].
 - Tesla, [Fleet API docs][tesla]; Teslemetry, [Tesla blocked Teslemetry][teslemetry], 25 Apr 2026; Home Assistant community, [Powerwall 3 firmware removes local API][pw3], 17 Sep 2026.
@@ -217,21 +227,25 @@ All accessed 21–22 December 2026. Dates are publication dates where shown.
 - Solar Analytics, [Sungrow site transfer to a new owner][sg-transfer]; [Pricing][sa].
 
 **Regulation and market bodies**
+- Ausgrid, [Request meter data][ausgrid-md] (customer and authorised third-party requests).
 - CDR, [Energy sector rollout][cdr-energy]; Consumer Data Standards, [Energy API schema v1.35 (DER record)][cds-der]; Data Standards Body, [CX guideline on consent duration (rule 4.12)][cdr-12m]; InnovationAus, [CDR energy rule changes][cdr-nem], 12 Nov 2024.
 - AEMC, [Final rule on real-time data for consumers][aemc-rtd] (final determination Dec 2025); [Accelerating smart meter deployment][aemc-sm] (Nov 2024).
 - Energy Innovation Toolkit, [Flexible trading final rule][flex].
-- AEMO, [CER Data Exchange][cdx]; [DER Register FAQ][der-faq].
+- AEMO, [CER Data Exchange][cdx] (project concluded 16 Oct 2026); [DER Register FAQ][der-faq].
 - Australian Energy Council, [Unlocking CER: data sharing barriers][aec], 14 Aug 2025.
 - SolarQuotes, [Dynamic solar connections explained][csip] (undated).
 - Energy and Water Ombudsman NSW, [VPP complaints, FY26][ewon].
 - RenewEconomy, [Home battery boom risks locking households into closed ecosystems][lockin], 13 Feb 2026.
 
-**Not verified:** Tesla's, GoodWe's, Huawei's, Enphase's and SolaX's current shares; whether Sigenergy's cloud API, Alpha ESS or Fox ESS expose state of health; Sungrow's health field beyond one community integration; any brand's commercial terms; CDR partner prices; whether SolarEdge's and SMA's APIs keep serving Australian systems after their exits; how many retailer-supplied batteries keep the account with the retailer.
+**Not verified:** whether Sigenergy's developer app can onboard other people's systems for a commercial service (the largest single risk); Tesla's, Huawei's, Enphase's and SolaX's current shares; whether GoodWe's 23% counts inverters or batteries; whether Sigenergy's cloud API or Fox ESS expose state of health, and whether Alpha ESS's capacity is nameplate or measured; Sungrow's health field beyond one community integration; Tesla's 1 request per site per 5 minutes limit (reported, not on Tesla's limits page); any brand's commercial terms; CDR partner prices; whether SolarEdge's and SMA's APIs keep serving Australian systems after their exits; how many retailer-supplied batteries keep the account with the retailer.
 
 [re-sig]: https://reneweconomy.com.au/sigenergy-crowned-top-home-battery-supplier-in-australia-trumping-tesla-and-sungrow/
 [osotg]: https://onestepoffthegrid.com.au/australias-new-top-selling-home-battery-brand-is-one-youve-never-heard-of/
 [re-2025]: https://reneweconomy.com.au/boom-far-from-over-but-2025-goes-down-in-history-as-the-year-home-batteries-went-mainstream/
 [goodwe]: https://www.pv-magazine-australia.com/?p=16029
+[goodwe-q2]: https://en.goodwe.com/au/goodwe-powers-australia-battery-storage-boom-achieving-joint-no1-ess-market-share-as-installations-surpass-487000
+[aess-ha]: https://www.github.com/CharlesGillanders/homeassistant-alphaESS
+[ausgrid-md]: https://www.ausgrid.com.au/your-energy-use/your-meter-and-supply/access-your-meter-data
 [se-exit]: https://www.ess-news.com/2026/11/09/solaredge-exits-australian-market/
 [sma-exit]: https://www.solarquotes.com.au/blog/vale-sma-australia-leaving-australia/
 [sonnen]: https://www.energymatters.com.au/renewable-news/sonnen-australia-administration-what-to-do/
