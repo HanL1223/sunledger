@@ -36,7 +36,7 @@ Complaints are rising. The consumer regulator (ACCC) reported in July 2026 that 
 
 Two more things make this the right time:
 
-- **Most of the data is reachable, with effort.** Five of the six best-selling battery brands have an official API, but most need approval and few report battery health directly. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
+- **Most of the data is reachable, with effort.** Most of the leading battery brands, including Sigenergy, Sungrow and Alpha ESS, have an official API, but most need approval and few report battery health directly. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
 - **Owners want to keep control.** Most battery owners have not joined a virtual power plant (VPP): about 24% have by the ACCC's estimate, and 4 to 10% in a household survey. A read-only product that never touches the battery is an easy yes.
 
 ## The problem
@@ -113,18 +113,18 @@ Also in the demo: **How it works** (sources, pipeline and buyers, with this buil
 
 **Full review:** [docs/DATA_ACCESS_REVIEW.md](docs/DATA_ACCESS_REVIEW.md) (who holds what, brand by brand coverage, edge cases, checked 22 Dec 2026).
 
-A battery's own data goes to its **manufacturer's cloud**, not to the power company. SunLedger reads it through the maker's official API, with the owner's permission. The power company (retailer) and AEMO hold only the smart-meter data, which mixes battery, solar and household use together. In practice the **installer** often set up the account, so the plan is to connect each system with the installer at handover, with the owner's consent recorded by SunLedger. Owners can also connect directly where the brand allows it.
+A battery's own data goes to its **manufacturer's cloud**, not only to the power company (a VPP operator also gets a copy for the batteries it runs). SunLedger reads it through the maker's official API, with the owner's permission. The power company (retailer), the network and AEMO hold the smart-meter data, which mixes battery, solar and household use together. Owners can request their own meter data file, or authorise someone to; automated access needs the Consumer Data Right. In practice the **installer** often set up the account, so the plan is to connect each system with the installer at handover, with the owner's consent recorded by SunLedger. Owners can also connect directly where the brand allows it.
 
-Brands are listed in order of share of new installs (rough, from press coverage of SunWiz data). "Simulated" means the demo uses synthetic data in that source's place.
+Brands are listed roughly by share of new installs. The figures come from press coverage and company releases citing SunWiz, and they mix periods, so they cannot be added up. "Simulated" means the demo uses synthetic data in that source's place.
 
 | Source | Share of new installs | How access works | What to know | In the demo |
 |---|---|---|---|---|
-| Sigenergy | ~25%, No.1 in 2025 | Developer portal: app review, then the owner authorises each system | One call per endpoint every 5 minutes; terms not published | Simulated |
-| Sungrow (iSolarCloud) | ~15% | Developer portal: app key, third-party access enabled per account | Some batteries report state of health (community report) | Simulated |
-| Alpha ESS | ~10–15% | Free developer registration; systems linked by serial number | Health fields not confirmed | Simulated |
-| Fox ESS | ~10% | The owner creates an API key in their account | High friction; partner route to ask for | Not yet |
-| GoodWe | Not published; rising | Switched on per account after a non-disclosure agreement | Uses the account password; avoid | Not yet |
-| Tesla (Fleet API, energy) | Falling | Partner account, then the owner's sign-in; read scope `energy_device_data` | Pay per use; 1 request per site per 5 minutes reported; the agreement restricts passing user data to third parties (§5.6.7). Reports pack capacity | Adapter |
+| Sigenergy | ~25% in 2025, No.1 | Developer portal: app review, then the owner authorises each system | Not confirmed that the app can onboard other people's systems commercially (largest risk). One call per endpoint every 5 minutes; terms not published | Simulated |
+| GoodWe | 23% in Q2 2026, joint No.1 with Sigenergy (GoodWe release citing SunWiz) | Switched on per account after a non-disclosure agreement | Uses the account password; ask for a token route. NDA to start in week one | Not yet |
+| Sungrow (iSolarCloud) | 17.1% in Mar 2025 (one month) | Developer portal: app key, third-party access enabled per account | Some batteries report state of health (community report) | Simulated |
+| Alpha ESS | 15.2% in Mar 2025 (one month) | Free developer registration; systems linked by serial number | Reports battery capacity (kWh); state of health not confirmed. Check whether it is nameplate or measured | Simulated |
+| Fox ESS | ~10% by end of 2025 | The owner creates an API key in their account | High friction; partner route to ask for | Not yet |
+| Tesla (Fleet API, energy) | Falling | Partner account, then the owner's sign-in; read scope `energy_device_data` | Pay per use; a reported limit of 1 request per site per 5 minutes; the agreement restricts passing user data to third parties (§5.6.7). Reports pack capacity | Adapter |
 | Enphase (API v4) | Small (est.) | Self-serve developer portal, then the owner's sign-in | Free plan: 1,000 calls a month | Adapter |
 | SolarEdge (Monitoring API v2) | Small; **left Australia** Nov 2026 | Developer app, then the owner's sign-in | Existing systems only. V1 retired 3 Nov 2026. Reports pack capacity | Adapter |
 | SMA | Small; **left the home market** in 2026 | Owner's sign-in, but SMA support must issue credentials | Existing systems only | Adapter |
@@ -133,9 +133,9 @@ Brands are listed in order of share of new installs (rough, from press coverage 
 
 Not listed: Huawei, SolaX, Growatt, Deye and others, each a small share. Evidence for every row is in the [review's sources](docs/DATA_ACCESS_REVIEW.md#8-sources) and in [docs/REAL_DATA.md](docs/REAL_DATA.md).
 
-The **Consumer Data Right (CDR)** is a government scheme that lets people share their data with approved businesses. For SunLedger it is a cross-check only: it can confirm what the system exported and which battery was registered, but it cannot see the battery's charge or health, so it is not a fallback for brands SunLedger cannot reach.
+The **Consumer Data Right (CDR)** is a government scheme that lets people share their data with approved businesses. Retailers with fewer than 10,000 small customers need not take part. For SunLedger it is a cross-check only: it can confirm what the system exported and which battery was registered, but it cannot see the battery's charge or health, so it is not a fallback for brands SunLedger cannot reach.
 
-**What the data cannot tell you.** Tesla and SolarEdge report pack capacity, and SunLedger uses it. Sungrow reports state of health for some batteries, and Sigenergy does over a local connection; neither is built yet. For other brands SunLedger estimates capacity from charging patterns, assumed accurate to within about 3 percentage points; that has not been tested. To make the handover verdict stronger, the plan adds a defined capacity test at commissioning (a full charge, then a recorded full discharge).
+**What the data cannot tell you.** Tesla and SolarEdge report pack capacity, and SunLedger uses it. Sungrow reports state of health for some batteries, Alpha ESS reports battery capacity, and Sigenergy reports health over a local connection the installer must enable; none is built yet. For other brands SunLedger estimates capacity from charging patterns, assumed accurate to within about 3 percentage points; that has not been tested. To make the handover verdict stronger, the plan adds a defined capacity test at commissioning (a full charge, then a recorded full discharge).
 
 ## Where the money comes from
 
@@ -159,7 +159,7 @@ Each new owner makes the record more useful: more opted-in sites give better ben
 | Owners connect at handover | It is a hassle; privacy worries; no pain yet | Pilot target: 40%+ of new jobs connect |
 | Installers give access | Many hold the battery account, and SunLedger can route a shortfall back to them | Installer calls first; the owner holds the consent and can connect directly |
 | Installers pay | Margins are thin and manufacturer portals are free | A signed letter of intent at A$2 per site per month |
-| Data access holds | Every big brand needs an approval step; no brand's terms for this use are published; terms and APIs change; two built brands left Australia in 2026 | Apply to Sigenergy and Sungrow in week one, then Fox ESS, Alpha ESS and GoodWe; get terms in writing before charging. Smart-meter data is a cross-check, not a fallback |
+| Data access holds | It is not confirmed that Sigenergy's developer app can onboard other people's systems commercially (the largest single risk); every big brand needs an approval step; no brand's terms for this use are published; terms and APIs change; two built brands left Australia in 2026 | Apply to Sigenergy and Sungrow and start GoodWe's NDA in week one, then Fox ESS and Alpha ESS; ask Sigenergy about third-party onboarding first; get terms in writing before charging. Smart-meter data is a cross-check, not a fallback |
 | Capacity estimates are defensible | Most brands do not report health; estimates may be off by more than a few points without finer data and temperature | A defined capacity test at handover; compare estimates against reported capacity on Tesla and Sungrow sites |
 | It is not mistaken for a safety check | The CER's main defects are invisible to battery data | Sell it as performance evidence only; never call it a compliance check |
 | Insurers and lenders value it | They may prefer their own data; procurement is slow. Insurers now ask about lithium-ion risk, but the claims growth they cite is mostly e-bikes and tools, and no condition-based home-battery pricing was found | One partner verifying 50+ certificates, after installers (Phase 2) |
@@ -171,14 +171,14 @@ Rules that do not change: separate consent for each purpose, recorded as an appe
 ## Next steps
 
 1. **Talk to about 10 installers** to test whether the problem is real and whether they would pay.
-2. **Apply for API access** with Sigenergy and Sungrow first, then Fox ESS, Alpha ESS and GoodWe, so real connections replace demo data where it matters most. Tesla and Enphase connections are already built.
+2. **Apply for API access** with Sigenergy and Sungrow and start GoodWe's NDA in week one, then Fox ESS and Alpha ESS, so real connections replace demo data where it matters most. Tesla and Enphase connections are already built.
 3. **Get a one-hour legal read** of the data terms, to confirm the owner-directed model complies.
 
 Then a 90-day plan:
 
 | Days | Goal | Done when |
 |---|---|---|
-| 1 to 30 | Applications lodged with Sigenergy, Sungrow, Fox ESS, Alpha ESS and GoodWe; written terms requested; Tesla and Enphase live on friendly sites | Live data from 2 platforms; at least one top-two brand approved |
+| 1 to 30 | Week one: applications lodged with Sigenergy and Sungrow, GoodWe NDA started; then Fox ESS and Alpha ESS; written terms requested; Tesla and Enphase live on friendly sites | Live data from 2 platforms; at least one top-two brand approved |
 | 31 to 60 | Pilot with one mid-size Victorian installer: connection at handover, capacity test, triage, handover records | 25+ connected sites; first P1 caught before a callback |
 | 61 to 90 | First insurer or lender trial | 50+ certificates verified |
 
