@@ -4,40 +4,27 @@
 
 > Early concept with a working demo; no customers yet. All demo data is synthetic, and every person, company and battery brand in it is fictional ([details](#what-is-real-vs-simulated)).
 
-**Contents:** [In 60 seconds](#in-60-seconds) · [The problem](#the-problem) · [See it in the demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Money](#where-the-money-comes-from) · [Risks](#risks-what-has-to-be-true) · [Glossary](#glossary) · [Quickstart](#quickstart)
+**Contents:** [In 60 seconds](#in-60-seconds) · [Problem](#the-problem) · [Solution](#the-solution) · [Why now](#why-now) · [Insight and moat](#insight-and-moat) · [Demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart)
 
 ---
 
 ## In 60 seconds
 
-- **What it is.** A home owner connects their battery to SunLedger for free, usually with their installer at handover. SunLedger checks whether the battery holds the capacity on the quote, tracks its health against the warranty, and writes evidence the owner can use in a dispute.
-- **Who it helps.** Owners get proof, not a feeling. Installers see problems before the customer calls. Later, insurers and lenders can check a battery's condition.
-- **Who pays.** Installers first, per site per month. Insurers and lenders in Phase 2, per certificate. Owners never pay.
-- **What it never does.** It never sells data. It sells reports and tools built for the owner or at the owner's direction. It never controls the battery.
+- **What it is.** When a home battery is installed, the installer's electrician fits a small SunLedger meter and runs a short capacity test. SunLedger then checks whether the battery holds the capacity on the quote, tracks its health against the warranty, and writes evidence the owner can use in a dispute. Batteries already installed connect through the maker's app account instead.
+- **Who it helps.** Owners get proof, not a feeling. Installers see problems before the customer calls and can prove a good handover. Later, insurers and lenders can check a battery's condition.
+- **Who pays.** Installers first: the meter kit at cost and a handover fee per job, then a small fee per site per month. Insurers and lenders later. Owners never pay.
+- **What it never does.** It never sells raw data and never controls the battery. It sells reports made at the owner's direction, installer tools and, later, de-identified benchmarks built from its own measurements.
 
 ```mermaid
 flowchart LR
-  OWN["Owner consents for free,<br/>usually at handover"] -- "read-only" --> SRC["Battery maker's cloud<br/>and smart meter"]
-  SRC -- "daily data" --> SL["SunLedger checks<br/>capacity, health, faults"]
+  NEW["New install: SunLedger meter<br/>and handover test (planned)"] -- "own data" --> SL["SunLedger checks<br/>capacity, health, faults"]
+  OLD["Existing battery: maker's cloud,<br/>owner consents, read-only"] -. "borrowed data" .-> SL
   SL --> PACK["<b>Alerts and evidence pack</b><br/>for the owner<br/>Free"]
-  SL --> TRI["<b>Fleet triage</b><br/>for the installer<br/>A$1–3 per site per month"]
+  SL --> TRI["<b>Handover record and triage</b><br/>for the installer<br/>kit at cost + fees"]
   SL --> CERT["<b>Health certificate</b><br/>for a lender or insurer<br/>A$20–50 each<br/>Phase 2 (later)"]
 ```
 
-Each output shows who it is for and what they pay. Prices are hypotheses. Raw data is never sold.
-
-## Background
-
-Australia has had a home battery boom, driven by a federal rebate (the Cheaper Home Batteries Program). The Clean Energy Regulator (CER), which runs the rebate, reports **569,000+ batteries** installed between 1 July 2025 and 30 September 2026, holding 16.44 GWh of storage.
-
-Since 1 May 2026 the rebate has been paid per **usable kWh**: the energy the battery can actually deliver. It is tiered: the first 14 kWh at 100%, 14 to 28 kWh at 60%, and 28 to 50 kWh at 15%. It steps down each January and July. On 11 December 2026 the government announced smaller rebates from March 2027 and an earlier end on 31 December 2029, subject to regulations. So the quoted usable kWh now sets both the price and the rebate, and nobody independent checks that the installed system delivers it.
-
-Complaints are rising. The consumer regulator (ACCC) reported in July 2026 that consumer reports about household batteries and new energy services were **up 107% in 12 months**. The industry code for the sector has no independent dispute resolution. Safety is in the news too: a top-selling brand issued a limited fire-risk recall in November 2025.
-
-Two more things make this the right time:
-
-- **Most of the data is reachable, with effort.** Most of the leading battery brands, including Sigenergy, Sungrow and Alpha ESS, have an official API, but most need approval and few report battery health directly. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
-- **Owners want to keep control.** Most battery owners have not joined a virtual power plant (VPP): about 24% have by the ACCC's estimate, and 4 to 10% in a household survey. A read-only product that never touches the battery is an easy yes.
+Solid line: data SunLedger measures itself. Dotted line: data read through a manufacturer's API. Prices are hypotheses. Raw data is never sold.
 
 ## The problem
 
@@ -47,25 +34,44 @@ Two more things make this the right time:
 
 **Insurers and lenders (later).** They cover or finance an asset worth roughly A$10,000 or more (our assumption). They know the brand and install date, but not the battery's condition.
 
-Existing tools do not fill the gap. Manufacturer apps grade their own products. Solar monitoring services focus on solar output, and the best known is owned by a device maker. Retailers and optimisers want control of the battery.
+**Nobody independent measures the battery.** Manufacturer apps grade their own products, and their data stays in their cloud. Solar monitoring services focus on solar output, and the best known is owned by a device maker. Retailers and optimisers want control of the battery. Industry checklists ask the installer to confirm the battery charges and discharges, but not to measure how much it holds.
 
 ## The solution
 
-SunLedger builds one read-only health record per home, across brands, from the owner's own consented connections.
+SunLedger builds one read-only health record per home, across brands.
 
-- **Handover check.** In the first 60 days, does the battery hold the usable kWh on the quote? Below 95% is a *handover shortfall*: an install issue that goes to the installer, not the manufacturer.
+- **SunLedger meter and handover test (planned, new installs).** An off-the-shelf meter, fitted by the installer's licensed electrician during the install, measures energy in and out. At commissioning the battery is charged full and discharged overnight while the meter records it. This gives a measured usable kWh that SunLedger collected itself.
+- **Handover record.** The installer enters the quote, serial numbers, settings and photos (labels, isolators, safety switches) in SunLedger's app, and the owner confirms. It records what was photographed; it is not a compliance inspection.
+- **Handover check.** Does the battery hold the usable kWh on the quote? Below 95% is a *handover shortfall*: an install issue that goes to the installer, not the manufacturer. Systems without a meter use the first 60 days of data instead.
 - **Health over time.** Capacity against the warranty curve (70% at 10 years), round-trip efficiency, and solar output against the weather. A 0 to 100 health score with every component shown.
-- **Alerts in plain English.** Each finding says what it means and who should act.
-- **Evidence pack.** A printable report for a warranty or Australian Consumer Law claim, addressed to the right party. AI writes only the summary paragraph; every number comes from the data. It is not legal advice.
-- **Fleet triage for installers.** Every shared site ranked by what needs a truck first, with a handover performance record for each job.
+- **Alerts and evidence packs.** Each finding says what it means and who should act. A printable report for a warranty or Australian Consumer Law claim, addressed to the right party. AI writes only the summary paragraph; every number comes from the data. It is not legal advice.
+- **Outcomes.** After an evidence pack is sent, SunLedger asks what happened: repaired, replaced, refunded or refused. These outcomes are what make the record valuable over time.
+- **Fleet triage for installers.** Every shared site ranked by what needs a truck first, with a handover record for each job.
 - **Health certificate (Phase 2).** A report the owner shares with one named insurer or lender. Its ID is a fingerprint (SHA-256 hash) of its contents, so any change is detectable. Digital signing is planned.
-- **Benchmarks.** De-identified comparisons by brand and installer, only from owners who opted in separately, and only for groups of five or more sites.
+- **Benchmarks.** De-identified comparisons by brand and installer, only from owners who opted in separately. The demo uses groups of five or more sites; anything sold will use groups of 10 or more.
 
-**One important limit.** SunLedger is performance evidence, not a compliance check. Battery data cannot see labels, wiring or safety switches, which are the CER's main findings, so SunLedger does not claim to catch them.
+**One important limit.** SunLedger is performance evidence, not a compliance check. Telemetry cannot see labels, wiring or safety switches, which are the CER's main findings. Handover photos show what was there; they do not certify it.
+
+## Why now
+
+- **A battery boom with money tied to usable kWh.** The Clean Energy Regulator (CER) reports **569,000+ batteries** installed between 1 July 2025 and 30 September 2026, holding 16.44 GWh. Since 1 May 2026 the federal rebate (the Cheaper Home Batteries Program) is paid per **usable kWh**, in tiers: the first 14 kWh at 100%, 14 to 28 kWh at 60%, and 28 to 50 kWh at 15%, stepping down each January and July. So the quoted usable kWh sets both the price and the rebate, and nobody independent checks that the system delivers it. On 11 December 2026 the government announced smaller rebates from March 2027 and an earlier end on 31 December 2029, subject to regulations.
+- **Complaints are rising.** The consumer regulator (ACCC) reported in July 2026 that consumer reports about household batteries and new energy services were **up 107% in 12 months**. The industry code has no independent dispute resolution. A top-selling brand issued a limited fire-risk recall in November 2025.
+- **The makers' data is closed.** Battery data sits in each manufacturer's cloud. Most leading brands have an official API, but access needs approval, comes in 5-minute steps at best and can be withdrawn; few report battery health. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
+- **Owners want to keep control.** Most battery owners have not joined a virtual power plant (VPP): about 24% have by the ACCC's estimate, and 4 to 10% in a household survey. A read-only product that never touches the battery is an easy yes.
+
+## Insight and moat
+
+**Insight.** There is one moment when a battery can be measured independently and cheaply: the install. An electrician is already in the switchboard, the installer wants proof the job was right, and the owner has just paid for a number of kWh. After that day the battery's data lives in the maker's cloud, on the maker's terms.
+
+**Moat: an owned, first-party dataset.** Each monitored home adds a measured handover capacity, the install settings and photos, health over time and, when something goes wrong, the outcome of the claim. Collected across brands and under SunLedger's own terms, this is data no single party has: makers see only their own brand and never measure the install, installers see only their own jobs, and data read through a maker's API can be withdrawn (Tesla's terms require deleting stored content when access ends). Outcome labels are what a degradation or failure model needs, and no public source of them was found.
+
+**Honest limits.** It is only a moat at scale (we assume about 1,000 monitored sites before any data product), it depends on installers fitting the meter, and degradation takes years to show. Until then SunLedger sells handover evidence and installer tools, not data products.
 
 ## See it in the demo
 
 Download [`demo/index.html`](demo/index.html) and open it in any browser (GitHub shows its source, not the page). It is one self-contained file and works offline. The story below follows the first demo owner. The second, Priya N., shows a battery fading below its warranty curve.
+
+The demo shows the API route (Mei connects her Tesla account). The SunLedger meter and handover test are planned and are not in the demo data.
 
 **The story.** Mei L. in Tarneit VIC had a battery installed on 16 June 2026, after the per-kWh rebate tiers started. It was quoted at 14.8 kWh usable. In its first 60 days it held 12.4 kWh. That is an install problem, so it goes to the installer, not the manufacturer.
 
@@ -111,9 +117,19 @@ Also in the demo: **How it works** (sources, pipeline and buyers, with this buil
 
 ## Where the data comes from
 
-**Full review:** [docs/DATA_ACCESS_REVIEW.md](docs/DATA_ACCESS_REVIEW.md) (who holds what, brand by brand coverage, edge cases, checked 22 Dec 2026).
+**Full review:** [docs/DATA_ACCESS_REVIEW.md](docs/DATA_ACCESS_REVIEW.md) (who holds what, brand by brand coverage, the owned-data strategy, edge cases, checked 22 Dec 2026).
 
-A battery's own data goes to its **manufacturer's cloud**, not only to the power company (a VPP operator also gets a copy for the batteries it runs). SunLedger reads it through the maker's official API, with the owner's permission. The power company (retailer), the network and AEMO hold the smart-meter data, which mixes battery, solar and household use together. Owners can request their own meter data file, or authorise someone to; automated access needs the Consumer Data Right. In practice the **installer** often set up the account, so the plan is to connect each system with the installer at handover, with the owner's consent recorded by SunLedger. Owners can also connect directly where the brand allows it.
+**Plan: borrow data to start, then own it.** A battery's own data goes to its **manufacturer's cloud**, not to the power company. SunLedger can read it through each maker's official API with the owner's permission, but that data is borrowed: the maker controls access and its terms limit what SunLedger may keep. So APIs are used to bootstrap the product and to reach batteries already installed, and SunLedger's own measurements become the default for new installs.
+
+| Source | Role | Status |
+|---|---|---|
+| **SunLedger meter and handover test** (off-the-shelf meter, fitted at install) | Main source for new installs with partner installers; owned data | Planned. Not in the demo data. Meter, protocol and costs to be tested in the pilot |
+| **Handover record and claim outcomes** (entered by installer and owner) | Settings, serials, photos; what happened after a claim | Planned |
+| **Manufacturer APIs** (table below) | Bootstrap; existing installs; the maker's own figures as a cross-check | Tesla and Enphase built; leading brands need approval |
+| **Local read of the inverter** (Modbus or local API) | State of health without the cloud, on brands that allow it | Later, brand by brand, with the maker's written agreement |
+| **Smart-meter data** (owner's file, or the Consumer Data Right) | Cross-check of exports; never sees the battery | Adapter built; needs an accredited partner |
+
+A current-clamp meter measures AC power, so on a DC-coupled hybrid battery the test runs with no solar and reports energy delivered after inverter losses. Each result states where it was measured. Details, costs and electrical rules are in [section 6 of the review](docs/DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data).
 
 Brands are listed roughly by share of new installs. The figures come from press coverage and company releases citing SunWiz, and they mix periods, so they cannot be added up. "Simulated" means the demo uses synthetic data in that source's place.
 
@@ -133,61 +149,80 @@ Brands are listed roughly by share of new installs. The figures come from press 
 
 Not listed: Huawei, SolaX, Growatt, Deye and others, each a small share. Evidence for every row is in the [review's sources](docs/DATA_ACCESS_REVIEW.md#9-sources) and in [docs/REAL_DATA.md](docs/REAL_DATA.md).
 
-The **Consumer Data Right (CDR)** is a government scheme that lets people share their data with approved businesses. Retailers with fewer than 10,000 small customers need not take part. For SunLedger it is a cross-check only: it can confirm what the system exported and which battery was registered, but it cannot see the battery's charge or health, so it is not a fallback for brands SunLedger cannot reach.
+The **Consumer Data Right (CDR)** is a government scheme that lets people share their data with approved businesses. Retailers with fewer than 10,000 small customers need not take part. For SunLedger it is a cross-check only: it can confirm what the system exported and which battery was registered, but it cannot see the battery's charge or health. CDR data never goes into the owned dataset.
 
-**What the data cannot tell you.** Tesla and SolarEdge report pack capacity, and SunLedger uses it. Sungrow reports state of health for some batteries, Alpha ESS reports battery capacity, and Sigenergy reports health over a local connection the installer must enable; none is built yet. For other brands SunLedger estimates capacity from charging patterns, assumed accurate to within about 3 percentage points; that has not been tested. To make the handover verdict stronger, the plan adds a defined capacity test at commissioning (a full charge, then a recorded full discharge).
+**What the data cannot tell you.** Tesla and SolarEdge report pack capacity, and SunLedger uses it. Sungrow reports state of health for some batteries, Alpha ESS reports battery capacity, and Sigenergy reports health over a local connection the installer must enable; none is built yet. Without a meter, SunLedger estimates capacity from charging patterns, assumed accurate to within about 3 percentage points; that has not been tested. The handover test gives each monitored home a measured starting point.
 
-## Where the money comes from
+## Business model
 
-An owner's consent does **not** give SunLedger the right to resell data. Platform terms restrict onward sharing: the [Tesla Fleet API Agreement][tesla-agreement] §5.6.7 bars making user data available "to any third party other than to Users in the Application, without a valid legal basis". So SunLedger sells only what it builds for the owner, or at the owner's direction: evidence packs, certificates and installer tools. Raw data is never sold.
+**What is sold, and what is not.** An owner's consent does **not** give SunLedger the right to resell data, and platform terms restrict onward sharing: the [Tesla Fleet API Agreement][tesla-agreement] §5.6.7 bars making user data available "to any third party other than to Users in the Application, without a valid legal basis". So SunLedger never sells raw data, site-level data or anything read through a maker's API. It sells:
+
+- **Reports at the owner's direction:** evidence packs, and certificates to one named insurer or lender.
+- **Installer tools:** the handover record, fleet triage and peer benchmarks for the installer of record.
+- **Later, de-identified products from its own measurements:** degradation curves by brand, age and climate, handover shortfall rates, and benchmarks, from sites that opted in, in groups of 10 or more, after a de-identification check. Battery data tied to a home is likely personal information, so SunLedger follows the Privacy Act from day one.
 
 | Who pays | For what | Price (hypothesis) | When |
 |---|---|---|---|
 | Owner | Nothing: health record, alerts, evidence packs | Free | From day one |
-| Installer | Fleet triage, handover records, peer benchmarks | A$1–3 per site per month | Pilot, once a fleet passes 25 sites |
-| Insurer or lender | A verifiable health certificate | A$20–50 per certificate | Pilot with one partner (Phase 2) |
-| Insurer or lender | Portfolio monitoring | Not yet priced | After certificates |
+| Installer | Meter kit, fitted during the install | At cost (about A$250–600 all-in, estimate) | Pilot (SunLedger funds the first ~50 kits) |
+| Installer | Handover test and record per job | A$100 per job | Pilot |
+| Installer | Fleet triage and peer benchmarks | A$1–3 per site per month | Pilot, once a fleet passes 25 sites |
+| Insurer or lender | A verifiable health certificate | A$20–50 per certificate | Phase 2, one partner |
+| Insurers, lenders, others | De-identified indices and portfolio monitoring | Not yet priced | Phase 3, after about 1,000 monitored sites |
 
-All prices are guesses to be tested. As an illustration only, not a forecast: 2,000 installer sites at A$2 a month is A$48,000 a year, and 1,000 certificates at A$35 is A$35,000.
+**Hardware economics.** SunLedger cannot fund the meter from a monthly fee: a A$300 kit at A$1–3 a month takes 8 to 25 years to pay back. So the installer buys the kit at cost as a line item on the job (roughly 2–6% of a A$10,000 battery job; job size is our assumption) and can pass it to the owner. SunLedger earns the handover fee and the subscription, and builds the dataset. As an illustration only, not a forecast: 1,000 monitored installs a year at A$100 is A$100,000, plus 2,000 sites on triage at A$2 a month (A$48,000 a year) and 1,000 certificates at A$35 (A$35,000).
 
-Each new owner makes the record more useful: more opted-in sites give better benchmarks, which make certificates more comparable, which gives buyers a reason to invite owners to connect.
+## Go-to-market
+
+1. **One mid-size Victorian installer** doing rebate jobs. The meter and handover test are offered as dispute protection and a selling point ("your battery's capacity, measured at handover"), installer-branded for the owner.
+2. **More installers in Victoria, then other states**, using the first installer's handover records and callback savings as the case.
+3. **Insurers and lenders** once there are enough certificates from measured handovers (Phase 2).
+4. **De-identified data products** once the owned dataset is large and varied enough (Phase 3).
+
+Existing battery owners can connect through their maker's API at any time; they get the same alerts and evidence packs, labelled as estimates where no test was run.
 
 ## Risks: what has to be true
 
 | Assumption | Why it might fail | How we test it |
 |---|---|---|
-| Owners connect at handover | It is a hassle; privacy worries; no pain yet | Pilot target: 40%+ of new jobs connect |
-| Installers give access | Many hold the battery account, and SunLedger can route a shortfall back to them | Installer calls first; the owner holds the consent and can connect directly |
-| Installers pay | Margins are thin and manufacturer portals are free | A signed letter of intent at A$2 per site per month |
-| Data access holds | It is not confirmed that Sigenergy's developer app can onboard other people's systems commercially (the largest single risk); every big brand needs an approval step; no brand's terms for this use are published; terms and APIs change; two built brands left Australia in 2026 | Apply to Sigenergy and Sungrow and start GoodWe's NDA in week one, then Fox ESS and Alpha ESS; ask Sigenergy about third-party onboarding first; get terms in writing before charging. Smart-meter data is a cross-check, not a fallback |
-| Capacity estimates are defensible | Most brands do not report health; estimates may be off by more than a few points without finer data and temperature | A defined capacity test at handover; compare estimates against reported capacity on Tesla and Sungrow sites |
-| It is not mistaken for a safety check | The CER's main defects are invisible to battery data | Sell it as performance evidence only; never call it a compliance check |
-| Insurers and lenders value it | They may prefer their own data; procurement is slow. Insurers now ask about lithium-ion risk, but the claims growth they cite is mostly e-bikes and tools, and no condition-based home-battery pricing was found | One partner verifying 50+ certificates, after installers (Phase 2) |
-| The consent model fits platform terms | Benchmarks could be read as "making data available" | Legal review of each agreement; benchmarks only from opted-in sites, groups of 5+, no raw data |
-| Benchmarks cannot be reverse-engineered | Comparing a group of 5 before and after one owner leaves could reveal that site | Publish only larger groups (for example 10+), add noise, refresh on a fixed schedule |
+| Installers fit the meter and pay for the kit | Adds cost and time to every job; margins are thin | Pilot kill criteria: fitted on 50%+ of eligible jobs, kit paid at cost, all-in under A$600 a site |
+| The handover test is practical | Export limits, time on site, owners' reserve settings; no industry standard to copy | 60%+ of monitored sites complete a valid test; installers start it in about 15 minutes |
+| Owners consent at handover | It is a hassle; privacy worries; no pain yet | Pilot target: 40%+ of new jobs |
+| Installers accept a record that can show their own shortfall | SunLedger routes handover shortfalls to them | Installer calls first; the owner holds the consent and the record cannot be deleted by the installer |
+| Hardware does not sink the business | Consumer energy hardware has a poor record (Sense stopped selling its monitor; Solar Analytics stopped new Wattwatchers sites); Wi-Fi dropouts | Off-the-shelf, RCM-marked meter only; no own-brand device; offline under 10% of days |
+| Makers do not object | A maker may say a connection affects the warranty, or change local access (Tesla removed it on Powerwall 3 home Wi-Fi) | Current clamps do not touch the inverter; local reads only with written agreement |
+| API access holds for existing systems | Sigenergy third-party onboarding unconfirmed; approvals; unpublished terms; two built brands left Australia in 2026 | Apply in week one; terms in writing; APIs are a supporting source, not the asset |
+| Data products find buyers | The value of energy data is "not widely understood" (Wattwatchers' ARENA project); the dataset will start small and skewed to one installer | No data product before about 1,000 monitored sites across several installers; stay an installer tool if nobody pays |
+| It is not mistaken for a safety check | The CER's main defects are invisible to battery data | Sell it as performance evidence only; photos are a record, not an inspection |
+| Benchmarks cannot be reverse-engineered | Comparing groups before and after one owner leaves could reveal that site | Groups of 10+, added noise, fixed refresh schedule, contracts that ban re-identification |
 
-Rules that do not change: separate consent for each purpose, recorded as an append-only log; read-only access only; CDR data only through an accredited arrangement and only for the consented purpose; evidence packs point to the Australian Consumer Law but are not legal advice.
+Rules that do not change: separate consent for each purpose, recorded as an append-only log; read-only access only; no raw or API data in any sold product; CDR data only through an accredited arrangement and only for the consented purpose; evidence packs point to the Australian Consumer Law but are not legal advice.
 
 ## Next steps
 
-1. **Talk to about 10 installers** to test whether the problem is real and whether they would pay.
-2. **Apply for API access** with Sigenergy and Sungrow and start GoodWe's NDA in week one, then Fox ESS and Alpha ESS, so real connections replace demo data where it matters most. Tesla and Enphase connections are already built.
-3. **Get a one-hour legal read** of the data terms, to confirm the owner-directed model complies.
+1. **Talk to about 10 installers:** is the problem real, would their electrician fit a meter during the install, and would they pay for the kit at cost?
+2. **Choose an RCM-marked meter and write the handover test,** then dry-run it on two or three friendly homes, including one DC-coupled system.
+3. **Apply for API access** with Sigenergy and Sungrow and start GoodWe's NDA in week one, then Fox ESS and Alpha ESS, to bootstrap and cover existing systems. Tesla and Enphase connections are already built.
+4. **Get a one-hour legal read** of the data terms (storing, model training) and the privacy plan (de-identification, automated decisions).
 
 Then a 90-day plan:
 
 | Days | Goal | Done when |
 |---|---|---|
-| 1 to 30 | Week one: applications lodged with Sigenergy and Sungrow, GoodWe NDA started; then Fox ESS and Alpha ESS; written terms requested; Tesla and Enphase live on friendly sites | Live data from 2 platforms; at least one top-two brand approved |
-| 31 to 60 | Pilot with one mid-size Victorian installer: connection at handover, capacity test, triage, handover records | 25+ connected sites; first P1 caught before a callback |
-| 61 to 90 | First insurer or lender trial | 50+ certificates verified |
+| 1 to 30 | Installer calls; meter chosen; test protocol drafted and dry-run on 3 homes; API applications lodged and written terms requested | A protocol that works on 3 homes; at least one top-two brand API approved or in review |
+| 31 to 60 | Pilot with one mid-size Victorian installer: meter and handover test on new jobs, handover records, triage | 25+ monitored sites; 60%+ valid tests; first shortfall caught at handover |
+| 61 to 90 | Outcome logging live; first insurer or lender conversation using measured handovers; kill-criteria review | Kit paid at cost by the installer, or a decision to stay API-first |
 
-Pilot targets (12 weeks, one Victorian installer; same as the [product brief](docs/PRODUCT_BRIEF.md)): 40%+ of owners connect at handover; 50%+ opt in to benchmarks; 60%+ of eventual callbacks caught early; 70%+ of flagged sites really needed action; a signed letter of intent at A$2 per site per month; one insurer or lender verifying 50+ certificates.
+Pilot targets (12 weeks, one Victorian installer; same as the [product brief](docs/PRODUCT_BRIEF.md)): meter fitted on 50%+ of eligible new jobs; 60%+ of monitored sites complete a valid handover test; 40%+ of owners consent at handover; 50%+ opt in to benchmarks; 60%+ of eventual callbacks caught early; 70%+ of flagged sites really needed action; the installer pays for kits at cost and signs a letter of intent at A$2 per site per month; one insurer or lender reviewing certificates from monitored pilot sites.
 
 ## Glossary
 
 - **Usable kWh:** the energy a battery can actually deliver. The price and the rebate are based on it.
-- **Handover shortfall:** the battery holds less than 95% of the quoted usable kWh in its first 60 days.
+- **Handover shortfall:** the battery holds less than 95% of the quoted usable kWh, measured by the handover test or, without a meter, over its first 60 days.
+- **SunLedger meter:** an off-the-shelf meter with current clamps, fitted by a licensed electrician during the install, that measures energy in and out of the battery circuit (planned).
+- **Handover test:** charge the battery full, then discharge it overnight with no solar while the SunLedger meter records the energy delivered (planned).
+- **Owned data:** data SunLedger measures or collects itself, under its own terms and the owner's consent, as opposed to data borrowed through a manufacturer's API.
+- **De-identified:** changed so that no person or home can reasonably be identified, checked before anything is shared.
 - **State of health:** how much of its original capacity a battery still holds.
 - **Round-trip efficiency:** how much of the energy put into the battery comes back out.
 - **OAuth:** the standard way to give an app access through your own account, without sharing your password.
@@ -349,7 +384,8 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 | Capacity estimate uncertainty | Assumed about ±3 points, not yet validated |
 | Homes, owners, faults, weather, installers, insurers, lenders, consents | Synthetic and seeded (reproducible) |
 | OAuth sign-in, notifications, authentication | Mocked; the API returns real-format authorise URLs |
-| Pricing, pilot targets, revenue scenario | Hypotheses |
+| SunLedger meter, handover test, handover photos, outcome logging | Planned; not built and not in the demo data |
+| Pricing, kit costs, pilot targets, revenue scenario | Hypotheses and estimates |
 
 ## Project layout
 
@@ -393,7 +429,7 @@ Market facts were checked on 25 Nov 2026.
 - Energy Consumers Australia, [Why households adopt batteries and why many are not joining a VPP][eca], Jul 2026 (reports the ACCC estimate and its own survey).
 - Insurance Business, [Lithium battery fires push insurers into underwriting questions and pricing][ins], 11 Nov 2026.
 - Tesla, [Fleet API Agreement][tesla-agreement] (last updated 21 Mar 2025), §5.6.7: partners may not "rent, lease, sell, sublicense (except as expressly permitted herein), assign, distribute, publish, transfer or otherwise make available the API or Content or User Personal Data to any third party other than to Users in the Application, without a valid legal basis".
-- Data-access evidence (manufacturer APIs, market shares, CDR and rule changes) is in the [data access review](docs/DATA_ACCESS_REVIEW.md#9-sources), checked 22 Dec 2026.
+- Data-access and owned-data evidence (manufacturer APIs and terms, market shares, CDR, meter hardware and costs, electrical rules, privacy, Sense, Solar Analytics and Wattwatchers) is in the [data access review](docs/DATA_ACCESS_REVIEW.md#9-sources), checked 22 Dec 2026.
 
 [pm-500k]: https://www.pm.gov.au/media/half-million-cheaper-home-batteries-bringing-down-bills-australian-homes-and-businesses
 [accc]: https://www.accc.gov.au/media-release/growing-home-battery-uptake-delivering-lower-electricity-bills-but-consumer-protections-needed
