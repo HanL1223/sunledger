@@ -1,8 +1,8 @@
 # Real data
 
-The demo can run on one real home instead of the synthetic fleet. `sunledger pull-live` calls the real APIs through the same adapters, lands the responses in the same `raw` tables, runs the same dbt models and writes the demo page. Checked against the official docs on 1 Dec 2026.
+The demo can run on one real home instead of the synthetic fleet. `sunledger pull-live` calls the real APIs through the same adapters, lands the responses in the same `raw` tables, runs the same dbt models and writes the demo page. Checked against the official docs on 1 Dec 2026; market and access notes updated 22 Dec 2026.
 
-**Short answer:** no platform gives data on an API key alone any more. SolarEdge retired its V1 site API keys on 3 Nov 2026. Every inverter or battery platform now needs a developer app plus the owner's OAuth consent. Weather is the one source that needs no account.
+**Short answer:** every battery platform needs some form of approval plus the owner's (or installer's) authorisation. Some use owner sign-in (OAuth: Tesla, Enphase, SolarEdge), some an approved developer app (Sigenergy, Sungrow, Alpha ESS), some an owner key or an NDA (Fox ESS, GoodWe). SolarEdge retired its V1 site API keys on 3 Nov 2026. Weather is the one source that needs no account. For who holds which data and brand coverage, see [DATA_ACCESS_REVIEW.md](DATA_ACCESS_REVIEW.md).
 
 ## Status at a glance
 
@@ -10,13 +10,15 @@ The demo can run on one real home instead of the synthetic fleet. `sunledger pul
 |---|---|---|---|---|
 | Open-Meteo (irradiance) | **Works now** | Nothing | Free, non-commercial | Yes, pulled on every live run |
 | Enphase API v4 | **Needs dev account** (self-serve, same day) | Developer app + an Enphase owner's consent | Watt plan free | Yes |
-| SolarEdge Monitoring API v2 | **Needs dev account** (self-serve, same day) | Developer app + a SolarEdge owner's consent + an HTTPS redirect page | Free tier | Yes |
+| SolarEdge Monitoring API v2 | **Needs dev account** (self-serve, same day). SolarEdge left Australia in Nov 2026: existing systems only | Developer app + a SolarEdge owner's consent + an HTTPS redirect page | Free tier | Yes |
 | Tesla Fleet API (Powerwall) | **Needs dev account** + your own domain + billing | App approval, hosted public key, partner registration | Pay per use | Yes |
-| SMA | **Needs SMA onboarding** (assisted, not self-serve) | Client issued by SMA developer support | Not published | Auth and transport yes; data paths not yet verified |
-| Energy CDR (smart meter) | **Needs accreditation** | An accredited CDR provider or representative arrangement | Provider fees | Client yes; runs only through a provider |
-| Sungrow, Alpha ESS, Sigenergy, Fronius | Developer review or partner deal | See README data sources table | Varies | No: still simulated |
+| SMA | **Needs SMA onboarding** (assisted, not self-serve). SMA left the Australian home market in 2026: existing systems only | Client issued by SMA developer support | Not published | Auth and transport yes; data paths not yet verified |
+| Energy CDR (smart meter) | **Needs accreditation** | An accredited CDR provider or representative arrangement | Provider fees (not published) | Client yes; runs only through a provider |
+| Sigenergy, Sungrow, Alpha ESS | Developer app with review (Sigenergy, Sungrow) or serial-number binding (Alpha ESS) | Approved app + the owner's or installer's authorisation | Not published | No: still simulated. Sigenergy and Sungrow are the next adapters to build |
+| Fox ESS, GoodWe | Owner API key (Fox ESS); NDA, then account login (GoodWe) | See [DATA_ACCESS_REVIEW.md](DATA_ACCESS_REVIEW.md) | Not published | No |
+| Fronius | Contract and paid data packages | Business agreement | Paid | No: still simulated |
 
-**Fastest path to real data on day one:** whichever of Enphase or SolarEdge the founder's (or a friendly owner's) home uses. Enphase is the quickest to set up: free plan, instant API key, and Enphase hosts the redirect page, so no website is needed. SolarEdge is the same amount of work plus a redirect page (a GitHub Pages URL is enough). Weather comes from Open-Meteo automatically.
+**Fastest path to real data on day one:** whichever of Enphase or SolarEdge the founder's (or a friendly owner's) home uses. These are the quickest to set up, but they are small brands in new Australian installs; Sigenergy and Sungrow matter most and need approval first. Enphase is the quickest to set up: free plan, instant API key, and Enphase hosts the redirect page, so no website is needed. SolarEdge is the same amount of work plus a redirect page (a GitHub Pages URL is enough). Weather comes from Open-Meteo automatically.
 
 ## One-time setup (Windows PowerShell)
 
@@ -54,7 +56,7 @@ Each platform then has two steps: `connect` (the owner signs in once) and `pull-
 
 ## SolarEdge Monitoring API v2
 
-- **Status:** needs a free developer account. V1 site API keys stopped working on 3 Nov 2026.
+- **Status:** needs a free developer account. V1 site API keys stopped working on 3 Nov 2026. SolarEdge left the Australian market in Nov 2026 (final deliveries 18 Dec 2026), with support through its international centre ([ESS News](https://www.ess-news.com/2026/11/09/solaredge-exits-australian-market/)); whether the API keeps serving Australian sites long term is unconfirmed.
 - **Steps:**
   1. Sign in at [developer.solaredge.com](https://developer.solaredge.com) with the **homeowner's** mySolarEdge account, not an installer account.
   2. Create an app with service **Monitoring API**, access type **Site Access**, scopes `SITE_DATA` and `DEVICE_DATA`.
@@ -87,7 +89,7 @@ Each platform then has two steps: `connect` (the owner signs in once) and `pull-
 
 ## SMA
 
-- **Status:** needs SMA onboarding. SMA API Developer Support issues the client credentials; it is not self-serve ([FAQ](https://developer.sma.de/faq)).
+- **Status:** needs SMA onboarding. SMA API Developer Support issues the client credentials; it is not self-serve ([FAQ](https://developer.sma.de/faq)). SMA left the Australian home market in 2026, so this matters only for existing systems.
 - **What is built:** the OAuth code flow ([access control](https://developer.sma.de/api-access-control): `auth.smaapis.de`, with `offline_access` for a lasting refresh token) and paced transport.
 - **Not yet verified:** the measurement-set paths (`EnergyBalance`, `BatterySoc`, period `Month`, `Date=YYYY-MM`) follow the synthetic model and were not checked against SMA's Swagger. `EnergyBalance` with `pvGeneration` and `gridFeedIn` is confirmed by a public example; `BatterySoc` is not. Test in the [sandbox](https://sandbox.smaapis.de/monitoring/index.html) first and adjust `SmaAdapter.plan` and the `stg_sma__*` models.
 - **Owner side:** the owner needs the "system-owner" flag in Sunny Portal (or the owner role in ennexOS).
@@ -99,7 +101,8 @@ Each platform then has two steps: `connect` (the owner signs in once) and `pull-
 - **Status:** needs accreditation. SunLedger cannot call retailers or AEMO directly. You need a CDR representative arrangement with an unrestricted accredited person, or a CDR provider that runs consent and the mutual-TLS connection ([accreditation guidelines](https://cdr.gov.au/sites/default/files/2024-08/CDR-accreditation-guidelines-version-5-published-8-August-2024.pdf)).
 - **What is built:** a client for the CDS **Get Usage For Service Point** call. It sends the bearer token, `x-v` and `x-fapi-interaction-id` headers, uses an optional mutual-TLS client certificate, and follows `meta.totalPages`. Responses land unchanged.
 - **Setup:** put the provider's details in `.env` (`CDR_BASE_URL`, `CDR_ACCESS_TOKEN`, certificate paths). Then add `--cdr <servicePointId>` to any `pull-live` command.
-- **Terms:** use CDR data only for the purpose the owner consented to, and delete it when consent ends. It covers meter and tariff data only, no inverter data.
+- **Terms:** use CDR data only for the purpose the owner consented to, and delete it when consent ends. A consent lasts at most 12 months ([CDR rule 4.12](https://cx.dsb.gov.au/overview/cx-checklist/cx-guidelines/01-amending-data-and-duration-3)). Energy CDR covers the eastern market only, not WA or NT.
+- **What it can and cannot give:** meter, tariff and DER Register data. The DER endpoint (`/secondary/energy/electricity/servicepoints/{servicePointId}/der`) lists the registered battery's manufacturer, model and nominal storage capacity in kVAh, as entered by the installer ([CDS schema](https://consumerdatastandardsaustralia.github.io/standards-archives/standards-1.35.0/includes/swagger/cds_energy_sdh.yaml)); it defaults to 0 when unknown. There is no battery charge or health data, so the CDR is a cross-check, never a stand-in for a battery connection. The client does not call the DER endpoint yet.
 
 ## Rules that apply to every source
 
