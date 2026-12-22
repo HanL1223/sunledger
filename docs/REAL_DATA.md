@@ -4,10 +4,14 @@ The demo can run on one real home instead of the synthetic fleet. `sunledger pul
 
 **Short answer:** every battery platform needs some form of approval plus the owner's (or installer's) authorisation. Some use owner sign-in (OAuth: Tesla, Enphase, SolarEdge), some an approved developer app (Sigenergy, Sungrow, Alpha ESS), some an owner key or an NDA (Fox ESS, GoodWe). SolarEdge retired its V1 site API keys on 3 Nov 2026. Weather is the one source that needs no account. For who holds which data and brand coverage, see [DATA_ACCESS_REVIEW.md](DATA_ACCESS_REVIEW.md).
 
+**Role of these APIs.** Manufacturer APIs are a **bootstrap and supporting source**: they let SunLedger build and calibrate its models, show value early, and reach batteries already installed. They are not the asset. Makers control access, and their terms limit what may be kept (the Tesla Fleet API Agreement §10.3.6 requires deleting stored content when the agreement ends). For new installs the plan is SunLedger's own data: a meter fitted at install and a handover test ([review §6](DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data)). Data from these APIs is never used in a sold product, and is used to tune models only where the maker's terms allow.
+
 ## Status at a glance
 
 | Source | Status | What you need | Cost | Implemented |
 |---|---|---|---|---|
+| SunLedger meter + handover test (own device) | **Planned, not built.** Owned data, not an API | Off-the-shelf RCM-marked meter fitted by a licensed electrician at install; a handover test protocol | Est. A$250–600 per install, at cost to the installer | No. No loader or test protocol yet |
+| Local inverter read (Modbus TCP or local API) | **Not built.** Varies by brand and firmware | Installer enables it; the maker's written agreement; a gateway on site | Not costed | No. Community sources: Sigenergy and Alpha ESS expose state of health; Sungrow charge level and power; GoodWe and Fox ESS local access; Tesla Powerwall 3 removed home-Wi-Fi access (Sep 2026) |
 | Open-Meteo (irradiance) | **Works now** | Nothing | Free, non-commercial | Yes, pulled on every live run |
 | Enphase API v4 | **Needs dev account** (self-serve, same day) | Developer app + an Enphase owner's consent | Watt plan free | Yes |
 | SolarEdge Monitoring API v2 | **Needs dev account** (self-serve, same day). SolarEdge left Australia in Nov 2026: existing systems only | Developer app + a SolarEdge owner's consent + an HTTPS redirect page | Free tier | Yes |
@@ -108,6 +112,7 @@ Each platform then has two steps: `connect` (the owner signs in once) and `pull-
 ## Rules that apply to every source
 
 - **Consent is not a resale right.** Owner consent lets SunLedger produce outputs for that owner. It does not permit selling or sharing raw data; platform terms restrict onward sharing.
+- **API data stays out of the owned dataset.** Keep it only as long as each maker's terms allow, delete it when a connection or agreement ends where the terms require it, and never include it in de-identified products.
 - **Read-only scopes only.** SunLedger never requests control scopes.
 - **Real data stays local.** Tokens are in `data\tokens`; the live database and demo are in `data\live`. Both folders are git-ignored. Do not publish `data\live\demo.html`: it contains the owner's real data.
 - **Known UI gap:** the demo page copy still describes the data as synthetic. The export sets `meta.synthetic` to `false` for live builds so the page can switch its wording.
