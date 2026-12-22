@@ -4,7 +4,7 @@ The demo can run on one real home instead of the synthetic fleet. `sunledger pul
 
 **Short answer:** every battery platform needs some form of approval plus the owner's (or installer's) authorisation. Some use owner sign-in (OAuth: Tesla, Enphase, SolarEdge), some an approved developer app (Sigenergy, Sungrow, Alpha ESS), some an owner key or an NDA (Fox ESS, GoodWe). SolarEdge retired its V1 site API keys on 3 Nov 2026. Weather is the one source that needs no account. For who holds which data and brand coverage, see [DATA_ACCESS_REVIEW.md](DATA_ACCESS_REVIEW.md).
 
-**Role of these APIs.** Manufacturer APIs are a **bootstrap and supporting source**: they let SunLedger build and calibrate its models, show value early, and reach batteries already installed. They are not the asset. Makers control access, and their terms limit what may be kept (the Tesla Fleet API Agreement §10.3.6 requires deleting stored content when the agreement ends). For new installs the plan is SunLedger's own data: a meter fitted at install and a handover test ([review §6](DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data)). Data from these APIs is never used in a sold product, and is used to tune models only where the maker's terms allow.
+**Role of these APIs.** Manufacturer APIs are a **bootstrap and supporting source**: they let SunLedger build and calibrate its models, show value early, and reach batteries already installed. They are not the asset. Makers control access, and their terms limit what may be kept (the Tesla Fleet API Agreement §10.3.6 requires deleting stored content when the agreement ends). For new installs the plan is SunLedger's own data: a meter fitted at install and a handover test ([review §6](DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data)). Data from these APIs never goes into a dataset or de-identified product; reports for a consenting site may use it where the maker's terms allow. It is used to tune models only where the maker's terms allow.
 
 ## Status at a glance
 
@@ -23,6 +23,25 @@ The demo can run on one real home instead of the synthetic fleet. `sunledger pul
 | Fronius | Contract and paid data packages | Business agreement | Paid | No: still simulated |
 
 **Fastest path to real data on day one:** whichever of Enphase or SolarEdge the founder's (or a friendly owner's) home uses. These are the quickest to set up, but they are small brands in new Australian installs; Sigenergy, GoodWe and Sungrow matter most and need approval or an NDA first. Enphase is the quickest to set up: free plan, instant API key, and Enphase hosts the redirect page, so no website is needed. SolarEdge is the same amount of work plus a redirect page (a GitHub Pages URL is enough). Weather comes from Open-Meteo automatically.
+
+## Registration and ABN
+
+Checked 22 Dec 2026 from public documents and user guides. No application has been submitted, so a form may ask for more than is listed here.
+
+| API | Who approves | Business details asked for |
+|---|---|---|
+| Open-Meteo | Nobody | None on the free, non-commercial tier |
+| Enphase | Nobody: "Anyone can register" ([quick start](https://developer-v4.enphase.com/docs/quickstart.html)) | None listed |
+| SolarEdge | Nobody: self-serve ([docs](https://api-docs.solaredge.com/)) | A developer profile with a company name; users report entering their own name ([guide](https://github.com/rvdwal1991/solaredge-v2-ha)) |
+| Tesla | Tesla reviews each request ([docs](https://developer.tesla.com/docs)) | Legal business details. A Tesla engineer said in Dec 2023 that individuals can enrol ([issue](https://github.com/teslamotors/vehicle-command/issues/111)), but users report a tax-number field. Use a real ABN |
+| Alpha ESS | Nobody: email sign-up ([guide](https://homey.app/fr-ma/app/nl.aboreaon.alpaess/)) | None reported |
+| Fox ESS | Nobody: the owner generates a key in their account ([guide](https://www.github.com/macxq/foxess-ha)) | None |
+| Sungrow | Sungrow, reported as 1–2 business days ([ODS-E](https://opendataschema.energy/docs/schemas/inverter-api-access.html)) | Company name field; the [service agreement](https://developer-api.isolarcloud.com/static/html/service/index.html?lang=_en_US) covers individuals as well as companies |
+| Sigenergy | Sigenergy: invitation code, typically 3–5 days ([Shelly guide](https://www.shelly.com/blogs/documentation/for-diy-developers)) | Not published |
+| GoodWe | GoodWe, after an NDA ([Solytic](https://kb.solytic.com/en/knowledge/set-up-api-access-goodwe-api)) | Not published |
+| Energy CDR | An accredited provider, by contract | Set by the provider |
+
+An ABN is free ([business.gov.au](https://business.gov.au/registrations/register-for-taxes/tax-registration-for-your-business)). GST registration is compulsory only from A$75,000 turnover a year.
 
 ## One-time setup (Windows PowerShell)
 
