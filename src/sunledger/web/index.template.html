@@ -649,8 +649,8 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
         <header class="hero">
           <span class="tile"><svg class="ico"><use href="#i-flow"/></svg></span>
           <p class="kicker">How it works</p>
-          <h1 tabindex="-1"><span class="l1">Consented APIs in,</span> <span class="l2">trusted records <em>out</em></span></h1>
-          <p class="inshort"><span class="tag">In short:</span>read-only connections to manufacturer APIs and smart-meter data (Consumer Data Right) feed one daily record per home. SunLedger sells reports built for the owner, <mark class="hi">never the raw data</mark>.</p>
+          <h1 tabindex="-1"><span class="l1">Consented data in,</span> <span class="l2">trusted records <em>out</em></span></h1>
+          <p class="inshort"><span class="tag">In short:</span>manufacturer APIs bootstrap the record and cover existing batteries; for new installs, a SunLedger meter and handover test (planned) give SunLedger its own data. One daily record per home. SunLedger sells reports built for the owner, <mark class="hi">never the raw data</mark>.</p>
         </header>
         <div id="how-body"></div>
       </section>
@@ -1331,7 +1331,7 @@ function renderHow() {
   const outs = [["Owners (free)", "Alerts, health score, evidence packs"], ["Installers (pay first)", "Fleet triage, handover performance record"], ["Insurers and lenders (Phase 2)", "Verifiable health certificates"], ["Benchmarks", "Opted-in sites only, groups of 5 or more"]];
   const box = ([t, s, dashed]) => `<li class="${dashed ? "sim" : ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true"><span>${ico("right")}</span></div>`;
-  const loop = [["More connected sites", "free alerts and evidence packs pull owners in"], ["Better benchmarks", "brand × age × installer groups of 5 or more"],
+  const loop = [["More monitored sites", "installers fit the meter at handover (planned); free alerts pull owners in"], ["Better benchmarks", "brand × age × installer groups of 5 or more"],
     ["Sharper certificates", "percentile vs consented peers, meter-corroborated"], ["Buyers pay", "installers per site, insurers per certificate"],
     ["Buyers push owners to connect", "premium credits, faster loans, installer handover invites"]];
   $("#how-body").innerHTML = `
@@ -1340,7 +1340,7 @@ function renderHow() {
       {label: "Sites on simulated access", icon: "lock", value: sim, note: `${counts.developer_portal || 0} developer API · ${counts.partner_gated || 0} partner-gated`},
       {label: "Sites with CDR meter data", icon: "meter", value: cdr, note: "Smart-meter cross-check"}])}
     <div class="flow mt-l" role="group" aria-label="Architecture: sources to SunLedger to buyers">
-      <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Consented sources</h3><p class="small muted mt">Owner-authorised manufacturer APIs, simulated developer and partner APIs, and smart-meter data via the Energy CDR.</p>
+      <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Consented sources</h3><p class="small muted mt">Owner-authorised manufacturer APIs, simulated developer and partner APIs, and smart-meter data via the Energy CDR. Planned for new installs: a SunLedger meter and handover test, fitted by the installer (not in this demo).</p>
         ${more("Show sources", `<ul class="boxes sim">${srcs.map(box).join("")}</ul><p class="small muted">Dashed: simulated as if access were in place.</p>`)}</div>
       ${arrow}
       <div class="card core"><span class="tile sm">${ico("flow")}</span><h3>SunLedger (read-only)</h3><p class="small muted mt">A consent record, connectors and a daily health model, then evidence packs and certificates.</p>
@@ -1350,8 +1350,8 @@ function renderHow() {
         ${more("Show outputs", `<ul class="boxes">${outs.map(box).join("")}</ul>`)}</div>
     </div>
     ${more("Show what SunLedger sells and never sells (consent is not resale)", `<div class="card"><p class="small">API terms restrict onward sharing. For example, the Tesla Fleet API Agreement §5.6.7 bars making user data available to any third party other than to users in the application, without a valid legal basis. SunLedger shares only at the owner's direction.</p>
-      <div class="grid g2 mt"><div><h3>We sell (derived, owner-directed)</h3><ul class="small mt"><li>Health certificates to a named recipient</li><li>Evidence packs the owner sends</li><li>Fleet monitoring for the installer of record</li><li>Benchmarks from separately consented sites, groups of 5 or more</li></ul></div>
-      <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery data or API payloads</li><li>Site-level data to third parties</li><li>Control of the battery (no command scopes)</li><li>Data from sites that revoked consent</li></ul></div></div></div>`, "block")}
+      <div class="grid g2 mt"><div><h3>We sell (derived, owner-directed)</h3><ul class="small mt"><li>Health certificates to a named recipient</li><li>Evidence packs the owner sends</li><li>Fleet monitoring for the installer of record</li><li>Benchmarks from separately consented sites, groups of 5 or more</li><li>Later: de-identified indices from SunLedger's own measurements</li></ul></div>
+      <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery data, or any data read through a maker's API</li><li>Site-level data to third parties</li><li>Control of the battery (no command scopes)</li><li>Data from sites that revoked consent</li></ul></div></div></div>`, "block")}
     ${more("Show the data flywheel", `<p>Each turn makes the record more valuable to the next buyer.</p><ol class="loop">${loop.map(([t, s]) => `<li><b>${esc(t)}</b>${esc(s)}</li>`).join("")}</ol><p class="small muted">After step 5 the loop returns to step 1.</p>`, "block")}
     ${more("Show this demo build", `<div class="card"><dl class="kv">
           <dt>Sites</dt><dd>${DATA.sites.length} synthetic homes in VIC, NSW, QLD and SA · ${DATA.installers.length} fictional installers</dd>
@@ -1392,7 +1392,7 @@ function renderWhy() {
         <tr><td>Verifiable certificate for insurers &amp; lenders</td><td>${yes}</td><td>${no}</td><td>${no}</td><td>${no}</td></tr>
         <tr><td>Solar fault detection</td><td>${yes}</td><td>${part("own hardware")}</td><td>${yes}</td><td>${no}</td></tr>
         <tr><td>Needs control of the battery</td><td>${no}</td><td>–</td><td>${no}</td><td>${part("yes, to optimise")}</td></tr>
-        <tr><td>Extra hardware</td><td>${no}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
+        <tr><td>Extra hardware</td><td>${part("meter fitted at install (planned)")}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
       </tbody></table></div><p class="small muted mt">Yes = offered; – = not offered; other text = partly.</p></div>`, "block")}
     ${more("Show more market context", `<div class="card kpi"><div class="kpi-label">Battery owners in a VPP (NEM)</div><div class="kpi-value">~24%</div><div class="kpi-note">ACCC estimate; ECA survey (Jul 2026): 4–10%</div></div>`, "block")}
     ${more("Show the first customer and pilot", `<div class="card"><p>A mid-size Victorian installer doing rebate jobs: owners are invited to connect at handover, installer-branded.</p><ul class="mt"><li>≥40% owner connect rate</li><li>≥60% of callbacks caught early</li><li>≥70% triage precision</li><li>A signed letter of intent at A$2 per site per month</li><li>One insurer or lender verifying 50+ certificates</li></ul><p class="small muted mt">Twelve-week pilot targets.</p></div>`, "block")}`;
