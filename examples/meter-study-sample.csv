@@ -1,0 +1,4 @@
+home,file,quoted_kwh,reserve_pct,started_full
+Home A,meter-test-sample.csv,13.5,0,yes
+Home B,meter-test-sample.csv,10,0,yes
+Home C,meter-test-sample.csv,13.5,0,no

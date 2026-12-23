@@ -48,7 +48,7 @@ SOURCE_ACCESS: dict[str, Access] = {
     "solaredge": Access.OWNER_OAUTH,
     "enphase": Access.OWNER_OAUTH,
     "sma": Access.OWNER_OAUTH,
-    "sigenergy": Access.PARTNER_GATED,
+    "sigenergy": Access.DEVELOPER_PORTAL,  # developer portal with app review (Dec 2026)
     "sungrow": Access.DEVELOPER_PORTAL,
     "alphaess": Access.DEVELOPER_PORTAL,
     "fronius": Access.PARTNER_GATED,

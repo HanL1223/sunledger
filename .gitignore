@@ -33,3 +33,6 @@ site.toml
 Thumbs.db
 .idea/
 .vscode/
+
+# Real smart meter files from the field test: never commit
+/field-test/

@@ -17,6 +17,7 @@ from sunledger.warehouse.db import connect, rows
 
 HERO_SITE = "S0001"
 HERO_INSTALLER = "INS-IRB"
+METER_SAMPLE = Path(__file__).resolve().parents[2] / "examples" / "meter-test-sample.csv"
 PLACEHOLDER = "/*__SUNLEDGER_DATA__*/null"
 
 
@@ -60,6 +61,7 @@ def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, An
                      select access, count(*) as n from staging.stg_registry__connections
                      where access <> 'cdr' group by 1 order by 1
                  """)}},
+        "meter_sample": METER_SAMPLE.read_text(encoding="utf-8"),
         "installers": rows(con, "select * from staging.stg_registry__installers order by installer_name"),
         "sites": _sites(con),
         "faults": rows(con, """
