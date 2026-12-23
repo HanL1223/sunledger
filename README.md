@@ -36,7 +36,7 @@
 
 Sign-up rules checked 22 Dec 2026 from public docs and user guides; we have not submitted any application. Steps and links: [docs/REAL_DATA.md](docs/REAL_DATA.md#registration-and-abn).
 
-**Try it:** open [demo/index.html](demo/index.html) and choose *Test a battery*, or run `uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5`.
+**Try it:** open [demo/index.html](demo/index.html) and choose *Test a battery*, or run `uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5 --started-full`.
 
 **Contents:** [At a glance](#at-a-glance) · [In 60 seconds](#in-60-seconds) · [Problem](#the-problem) · [Solution](#the-solution) · [Why now](#why-now) · [Insight and moat](#insight-and-moat) · [Demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart)
 
@@ -73,7 +73,7 @@ Solid line: works now. Dotted line: later, only if the first test shows demand. 
 
 SunLedger builds one read-only health record per home, across brands.
 
-- **Meter test (works now).** The owner charges the battery full, discharges it to the grid after dark, then loads the smart meter file. With no solar, every kWh exported came from the battery: a measured minimum. Adding what the house used gives an estimate to compare with the quote: 95% or more holds up, under 85% looks short, and between them is not clear, because inverter losses count against the battery. These limits are provisional.
+- **Meter test (works now).** The owner charges the battery full, discharges it to the grid after dark, then loads the smart meter file. With no solar, every kWh exported came from the battery: a measured minimum. Adding what the house used gives an estimate to compare with the quote: 95% or more holds up, under 85% looks short, and between them is not clear, because inverter losses count against the battery. These limits are provisional. A low result only counts if the battery started at 100%, and a second night that agrees makes it much stronger.
 - **Handover check from daily data (demo).** With a maker's API connected, the first 60 days of data are compared with the quote. Below 95% is a *handover shortfall*: an install issue that goes to the installer, not the manufacturer.
 - **Health over time.** Capacity against the warranty curve (70% at 10 years), round-trip efficiency, and solar output against the weather. A 0 to 100 health score with every component shown.
 - **Alerts and evidence packs.** Each finding says what it means and who should act. A printable report for a warranty or Australian Consumer Law claim, addressed to the right party. AI writes only the summary paragraph; every number comes from the data. It is not legal advice.
@@ -230,7 +230,7 @@ Rules that do not change: separate consent for each purpose, recorded as an appe
 
 ## Next steps
 
-Six weeks, under A$500. Details in the [business review](docs/BUSINESS_REVIEW.md#the-test-six-weeks-under-a500).
+Six weeks, under A$500. The rules are in the [business review](docs/BUSINESS_REVIEW.md#the-test-six-weeks-under-a500), and the messages, consent wording and steps are in the [field test kit](docs/FIELD_TEST.md).
 
 1. **Test 30 real homes** with the meter test, starting with friends and Victorian owner groups.
 2. **Ask 10 installers to pay** for 20 tests up front at A$20 each.
@@ -290,7 +290,8 @@ git clone https://github.com/HanL1223/sunledger && cd sunledger && uv sync && uv
 | `uv run sunledger evidence-pack S0001 [--kind certificate_summary] [--out pack.html]` | Render an evidence pack to printable HTML |
 | `uv run sunledger certificate issue S0001 --to "Harbourline Home Insurance"` | Issue a certificate to the recipient named in the owner's consent |
 | `uv run sunledger certificate verify SLC-...` | Verify a certificate |
-| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10]` | Capacity test from an owner's smart meter file; needs no `build` and no account |
+| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10] [--started-full]` | Capacity test from an owner's smart meter file; needs no `build` and no account |
+| `uv run sunledger meter-study <homes.csv>` | Tally many homes and print the go or stop decision |
 | `uv run --env-file .env sunledger connect <source>` and `pull-live` | Real data for one home (see [Real data](#real-data)) |
 
 **Settings** (environment variables): `SUNLEDGER_SEED`, `SUNLEDGER_SITES`, `SUNLEDGER_AS_OF` (default `2026-11-19`), `SUNLEDGER_HISTORY_START` (default `2025-08-01`), `SUNLEDGER_SYNTHETIC` (default `1`), `SUNLEDGER_LIVE` (default `0`), `SUNLEDGER_LLM_MODEL` (Claude model for the optional narrator), `SUNLEDGER_HOME` (repo root override).
@@ -418,10 +419,11 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 ```
 docs/PRODUCT_BRIEF.md          background, problem, personas, requirements, consent model, data sources, metrics
 docs/BUSINESS_REVIEW.md        is it doable, valuable and worth doing; when to stop
+docs/FIELD_TEST.md             messages, consent wording and steps for the first 30 homes
 docs/DATA_ACCESS_REVIEW.md     who holds the data, brand coverage, access strategy, edge cases
 docs/REAL_DATA.md              live APIs: status, access steps, costs, limits, terms, commands
 docs/images/walkthrough/       demo screenshots used in this README
-examples/                      sample smart meter file (made up)
+examples/                      sample smart meter file and tally (made up)
 demo/index.html                generated single-file demo (inline CSS/JS/SVG, data embedded)
 src/sunledger/
   cli.py                       `sunledger` console script

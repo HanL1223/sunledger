@@ -1,12 +1,15 @@
-"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate, meter-test, connect, pull-live."""
+"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate, meter-test, meter-study, connect, pull-live."""
 
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import os
 import time
 from pathlib import Path
+
+from sunledger import meter_test
 
 
 def _build(args: argparse.Namespace) -> None:
@@ -82,18 +85,43 @@ def _certificate(args: argparse.Namespace) -> None:
     print(json.dumps(result, indent=2, default=str))
 
 
-def _meter_test(args: argparse.Namespace) -> None:
-    from sunledger.meter_test import assess
+def _assess_file(path: Path, quoted: float, reserve: float, started_full: bool) -> meter_test.Result:
+    with path.open(encoding="utf-8-sig", newline="") as lines:
+        return meter_test.assess(lines, quoted, reserve, started_full)
 
+
+def _meter_test(args: argparse.Namespace) -> None:
     try:
-        with Path(args.file).open(encoding="utf-8-sig", newline="") as lines:
-            r = assess(lines, args.quoted, args.reserve)
-    except ValueError as exc:
+        r = _assess_file(Path(args.file), args.quoted, args.reserve, args.started_full)
+    except (OSError, ValueError) as exc:
         raise SystemExit(str(exc)) from exc
     print(f"Test window   {r.start:%d %b %Y %H:%M} to {r.end:%H:%M} AEST")
     print(f"At the meter  at least {r.exported_kwh:.1f} kWh came from the battery")
     print(f"Estimate      {r.estimated_kwh:.1f} of {r.expected_kwh:.1f} kWh expected ({r.ratio:.0%})")
+    print(f"Repeats       {r.repeats} other night(s) agree within 5%")
     print("\n              ".join([f"Verdict       {r.verdict}", *r.notes]))
+
+
+def _meter_study(args: argparse.Namespace) -> None:
+    listing, results = Path(args.homes), []
+    try:
+        with listing.open(encoding="utf-8-sig", newline="") as f:
+            homes = list(csv.DictReader(f))
+        for h in homes:
+            full = h["started_full"].strip().lower() in {"yes", "y", "true", "1"}
+            quoted, reserve = float(h["quoted_kwh"]), float(h["reserve_pct"] or 0)
+            try:
+                r = _assess_file(listing.parent / h["file"], quoted, reserve, full)
+                print(f"{h['home']:<12} {r.exported_kwh:5.1f} measured {r.ratio:5.0%} of quote  {r.verdict}, {r.repeats} repeat(s)")
+            except (OSError, ValueError) as exc:
+                r = None
+                print(f"{h['home']:<12} no result: {exc}")
+            results.append(r)
+    except (OSError, KeyError, ValueError) as exc:
+        raise SystemExit(f"Could not read {listing}: {exc!r}. See docs/FIELD_TEST.md for the columns.") from exc
+    t = meter_test.tally(results)
+    print(f"\n{t.homes} homes, {t.usable} usable, {t.short} short ({t.confirmed} on two or more nights)")
+    print(f"Decision: {t.decision}")
 
 
 def _live_env() -> None:
@@ -149,7 +177,12 @@ def main() -> None:
     p.add_argument("file")
     p.add_argument("--quoted", type=float, required=True, help="usable kWh on the quote")
     p.add_argument("--reserve", type=float, default=0, help="percent the battery keeps in reserve")
+    p.add_argument("--started-full", action="store_true", help="the battery app showed 100%% at the start")
     p.set_defaults(func=_meter_test)
+
+    p = sub.add_parser("meter-study", help="tally the field test: many homes, one go or stop answer")
+    p.add_argument("homes", help="CSV: home,file,quoted_kwh,reserve_pct,started_full")
+    p.set_defaults(func=_meter_study)
 
     p = sub.add_parser("connect", help="owner OAuth consent for a live API (see docs/REAL_DATA.md)")
     p.add_argument("source", choices=["solaredge", "enphase", "tesla", "sma"])

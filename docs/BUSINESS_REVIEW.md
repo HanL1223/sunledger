@@ -41,10 +41,12 @@ A sceptical outsider's review, in the style of a startup accelerator application
 ## How the test works
 
 1. The owner charges the battery to 100%.
-2. After dark, the owner uses the battery app to discharge to the grid until it stops, then leaves the battery off for two hours.
+2. After dark, the owner uses the battery app to discharge to the grid until it stops, then leaves the battery off for two hours. Ideally they repeat it on a second night.
 3. The owner downloads the detailed smart meter file and loads it into SunLedger.
 
 There is no solar after dark, so every kWh exported came from the battery. That is a measured minimum. Adding what the house used at the same time gives an estimate, which is compared with the quote.
+
+**Guards against a wrong answer.** A low result counts only if the owner confirms the battery started at 100%. If the battery may not have been emptied, or the readings are not actual reads, the result is "not clear yet". Two nights within 5% of each other count as a repeat.
 
 **Limits.** The file is often in 30-minute steps and arrives a day or more later. The meter sees AC energy after inverter losses, so 85–95% of the quote is reported as "not clear yet". Some retail plans, virtual power plants and export limits prevent the test. It shows that a battery is short, not why. Victoria is the easiest place to start: [every distributor offers a download][vic-data].
 
@@ -72,6 +74,8 @@ So testing alone is a small business. It is worth starting because it is cheap a
 Thirty homes cannot give an accurate national rate. It is enough to tell "common" from "almost never".
 
 **Do not build** the meter kit, more API connections, certificates or data products until all three pass.
+
+Use the [field test kit](FIELD_TEST.md) to run it. `sunledger meter-study` keeps the tally and prints the decision.
 
 ## Hard questions
 

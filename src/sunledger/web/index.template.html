@@ -413,6 +413,9 @@ table.data .sub{margin:2px 0 0;font-size:12px}
 .test-form input{min-height:40px;padding:8px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;min-width:0;width:100%}
 .test-form .wide,.test-form .btn{grid-column:1/-1}
 .test-form .btn{justify-self:start}
+.test-form .check{display:flex;align-items:center;gap:10px}
+.test-form .check input{width:18px;min-height:18px;height:18px;flex:none;padding:0;accent-color:var(--text)}
+.summary{width:100%;margin-top:8px;padding:12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:13px;resize:vertical}
 .steps-list{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--text-2)}
 .verdict .tile.info{background:var(--fill);color:var(--text-2);box-shadow:none}
 
@@ -1413,12 +1416,12 @@ function renderWhy() {
         <tr><td>Extra hardware</td><td>${no}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
       </tbody></table></div><p class="small muted mt">Yes = offered; – = not offered; other text = partly.</p></div>`, "block")}
     ${more("Show more market context", `<div class="card kpi"><div class="kpi-label">Battery owners in a VPP (NEM)</div><div class="kpi-value">~24%</div><div class="kpi-note">ACCC estimate; ECA survey (Jul 2026): 4–10%</div></div>`, "block")}
-    ${more("Show the first customer and pilot", `<div class="card"><p>Victorian owners first, because every home there has a smart meter and a free download. Then installers who want proof for each job.</p><ul class="mt"><li>30 homes tested, 25 or more with a usable result</li><li>3 or more of the 30 look short (under 85% of the quote)</li><li>3 installers each pay for 20 tests up front</li></ul><p class="small muted mt">Six-week test. If either of the last two fails, stop or change the plan.</p></div>`, "block")}`;
+    ${more("Show the first customer and pilot", `<div class="card"><p>Victorian owners first, because every home there has a smart meter and a free download. Then installers who want proof for each job.</p><ul class="mt"><li>30 homes tested, ideally on two nights each, 25 or more with a usable result</li><li>3 or more of the 30 look short (under 85% of the quote)</li><li>3 installers each pay for 20 tests up front</li></ul><p class="small muted mt">Six-week test. If either of the last two fails, stop or change the plan.</p></div>`, "block")}`;
   applyLimits($("#why-body"));
 }
 
 /* ---------- meter test: the same method as src/sunledger/meter_test.py, run in the browser ---------- */
-const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, emptyKw: 0.05, meets: 0.95, short: 0.85, scale: {KWH: 1, WH: 0.001, MWH: 1000}};
+const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, emptyKw: 0.05, agree: 0.05, meets: 0.95, short: 0.85, scale: {KWH: 1, WH: 0.001, MWH: 1000}};
 const DAY_MS = 864e5;
 const median = list => { const a = [...list].sort((x, y) => x - y), m = a.length >> 1; return !a.length ? 0 : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
 function readNem12(text) {
@@ -1449,7 +1452,8 @@ function readNem12(text) {
   if (meters.size > 1) throw new Error("The file covers more than one meter. Download one at a time.");
   return {minutes, data, notActual};
 }
-function assessMeter(text, quoted, reserve) {
+const ESTIMATED_READS = "Some readings that night are not marked as actual reads.";
+function meterNights(text) { // every night-time discharge, largest export first
   const {minutes, data, notActual} = readNem12(text), step = minutes * 6e4, hours = minutes / 60;
   const out = t => data.get(t)?.[1] ?? 0, sum = list => list.reduce((n, t) => n + out(t), 0);
   const dark = t => { const h = new Date(t).getUTCHours(); return h >= METER.from || h < METER.to; };
@@ -1458,25 +1462,33 @@ function assessMeter(text, quoted, reserve) {
     const run = runs.at(-1);
     run && run.at(-1) + step === t ? run.push(t) : runs.push([t]);
   }
-  const run = runs.reduce((best, x) => sum(x) > sum(best) ? x : best, []);
-  if (sum(run) < METER.minKwh) throw new Error("No night-time battery discharge found. Run the test after 8 pm AEST, then download again.");
-  const first = run[0] - step, last = run.at(-1) + step; // part-intervals at each end
-  const early = !dark(first) && out(first) / hours >= METER.minKw;
-  const exported = sum(run) + sum([first, last].filter(dark));
-  const after = Array.from({length: Math.floor(120 / minutes)}, (_, i) => last + step * (i + 1)).filter(t => data.has(t));
-  const house = median(after.map(t => data.get(t)[0] / hours)), peak = Math.max(...run.map(out)) / hours;
-  const estimate = exported + house * exported / peak, expected = quoted * (1 - reserve / 100), ratio = estimate / expected;
-  const actual = ![...run, last, ...after].some(t => notActual.has(t - t % DAY_MS));
-  const notes = [early && "The discharge began before 8 pm AEST, so part of it was not counted.",
-    house < METER.emptyKw && "The house did not go back to grid power afterwards, so the battery may not have been empty.",
-    !actual && "Some readings that night are not marked as actual reads."].filter(Boolean);
-  const verdict = actual && exported / expected >= METER.meets ? "meets" : notes.length ? "unclear" : ratio >= METER.meets ? "meets" : ratio < METER.short ? "short" : "unclear";
-  return {start: run[0], end: last, exported, house, estimate, expected, ratio, verdict, notes};
+  return runs.filter(run => sum(run) >= METER.minKwh).map(run => {
+    const first = run[0] - step, last = run.at(-1) + step; // part-intervals at each end
+    const exported = sum(run) + sum([first, last].filter(dark));
+    const after = Array.from({length: Math.floor(120 / minutes)}, (_, i) => last + step * (i + 1));
+    const house = median(after.filter(t => data.has(t)).map(t => data.get(t)[0] / hours));
+    const notes = [!dark(first) && out(first) / hours >= METER.minKw && "The discharge began before 8 pm AEST, so part of it was not counted.",
+      house < METER.emptyKw && "The house did not go back to grid power afterwards, so the battery may not have been empty.",
+      [...run, last, ...after].some(t => notActual.has(t - t % DAY_MS)) && ESTIMATED_READS].filter(Boolean);
+    return {start: run[0], end: last, exported, house, estimate: exported + house * exported * hours / Math.max(...run.map(out)), notes};
+  }).sort((a, b) => b.exported - a.exported);
+}
+function assessMeter(text, quoted, reserve, full) {
+  const [best, ...others] = meterNights(text);
+  if (!best) throw new Error("No night-time battery discharge found. Run the test after 8 pm AEST, then download again.");
+  const expected = quoted * (1 - reserve / 100), ratio = best.estimate / expected, notes = [...best.notes];
+  const repeats = others.filter(n => !n.notes.length && Math.abs(n.estimate / best.estimate - 1) <= METER.agree).length;
+  let verdict = "meets"; // the export alone can show it, wherever the battery started
+  if (notes.includes(ESTIMATED_READS) || best.exported / expected < METER.meets) {
+    if (!full) notes.push("The battery was not confirmed at 100% at the start, so a low result proves nothing.");
+    verdict = notes.length || (ratio >= METER.short && ratio < METER.meets) ? "unclear" : ratio >= METER.meets ? "meets" : "short";
+  }
+  return {...best, expected, ratio, verdict, notes, repeats};
 }
 const TEST = {text: null, name: ""};
 const VERDICT = {
   meets: ["check", "", "Holds what was quoted", "The meter supports the quoted capacity."],
-  short: ["warn", "bad", "Looks short", "Well below the quote. Repeat the test once, then take both results to the installer."],
+  short: ["warn", "bad", "Looks short", "Well below the quote on one night. Repeat the test before you raise it."],
   unclear: ["info", "info", "Not clear yet", "Close to the quote, or the test was incomplete. Inverter losses alone can explain a small gap. Repeat it with most appliances off."],
 };
 function renderTest() {
@@ -1485,35 +1497,46 @@ function renderTest() {
       <li>Charge the battery to 100% on a sunny day.</li>
       <li>After 8 pm AEST (9 pm daylight time), use the battery app to discharge to the grid until it stops.</li>
       <li>Leave the battery off for two hours, so the meter shows what the house uses.</li>
+      <li>Do it again on a second night. Two results that agree are much stronger than one.</li>
       <li>Once the readings appear, download the detailed (NEM12) file from your electricity distributor or retailer.</li></ol>
       <p class="small muted mt">Skip this if your plan bars exporting from the battery, if you are on life support, or if a blackout is likely. If a virtual power plant runs your battery, ask it first. The battery starts the night empty.</p></div>
     <div class="card"><h3>2. Load the file</h3><form id="test-form" class="test-form">
       <label>Usable kWh on the quote<input id="test-quoted" type="number" min="1" max="200" step="0.1" value="13.5" required></label>
       <label>Reserve the battery kept, %<input id="test-reserve" type="number" min="0" max="90" step="1" value="0" required></label>
+      <label class="wide check"><input id="test-full" type="checkbox"> The battery app showed 100% at the start</label>
       <label class="wide">Smart meter file<input id="test-file" type="file" accept=".csv,.txt,text/csv"></label>
       <button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button></form>
       <p class="small muted mt">The file is read in this browser and never uploaded.</p></div></div>
     <div id="test-result" aria-live="polite"></div>
     ${more("Show the method and its limits", `<ul class="small"><li><b>At least:</b> kWh exported after dark. This part is measured, not estimated.</li><li><b>Estimate:</b> adds what the house used during the test, taken from the two hours after the battery emptied.</li><li><b>Verdict:</b> 95% or more of the quote holds up; under 85% looks short; between them is not clear, because inverter losses count against the battery. These limits are provisional until tested on real homes.</li><li><b>Not proven:</b> why a battery is short, or whether the install is safe. A quote may also use a different definition of usable kWh.</li></ul>`, "block")}`;
   const run = () => { if (TEST.text) showTest(); };
+  $("#test-full").onchange = run;
   $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
   $("#test-quoted").oninput = $("#test-reserve").oninput = run;
-  $("#test-sample").onclick = () => { TEST.text = DATA.meter_sample; TEST.name = "Sample file (made-up home)"; $("#test-file").value = ""; run(); };
-  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; TEST.text = await f.text(); TEST.name = f.name; run(); };
+  $("#test-sample").onclick = () => { TEST.text = DATA.meter_sample; TEST.name = "Sample file (made-up home)"; $("#test-file").value = ""; $("#test-full").checked = true; run(); };
+  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#test-full").checked = false; TEST.text = await f.text(); TEST.name = f.name; run(); };
   run();
 }
+const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}`, TEST.name.startsWith("Sample") ? "SAMPLE DATA: a made-up home" : "",
+  `Quoted: ${quoted} kWh usable${reserve ? `, ${reserve}% kept in reserve` : ""}`,
+  `Measured by the smart meter: at least ${r.exported.toFixed(1)} kWh came from the battery`,
+  `Estimate including house use: ${r.estimate.toFixed(1)} kWh, ${pct(r.ratio, 0)} of the ${r.expected.toFixed(1)} kWh expected`,
+  `Nights that agree within 5%: ${r.repeats + 1}`, `Result: ${VERDICT[r.verdict][2].toLowerCase()}`, ...r.notes,
+  "This is a performance test, not a safety check. It does not show why a battery is short."].filter(Boolean).join("\n");
 function showTest() {
   const box = $("#test-result"), quoted = +$("#test-quoted").value, reserve = +$("#test-reserve").value;
   if (!(quoted > 0) || !(reserve >= 0 && reserve <= 90)) { box.innerHTML = `<p class="card mt-l">Enter the usable kWh on the quote and a reserve from 0 to 90%.</p>`; return; }
   try {
-    const r = assessMeter(TEST.text, quoted, reserve), [icon, tone, word, why] = VERDICT[r.verdict];
+    const r = assessMeter(TEST.text, quoted, reserve, $("#test-full").checked), [icon, tone, word, first] = VERDICT[r.verdict];
+    const why = r.verdict === "short" && r.repeats ? `Well below the quote on ${r.repeats + 1} nights that agree. Take this to the installer.` : first;
     const clock = t => new Date(t).toLocaleTimeString("en-AU", {timeZone: "UTC", hour: "numeric", minute: "2-digit"});
     const day = new Date(r.start).toLocaleDateString("en-AU", {timeZone: "UTC", day: "numeric", month: "short", year: "numeric"});
     box.innerHTML = `<div class="card mt-l"><div class="verdict"><span class="tile ${tone}">${ico(icon)}</span><div><p class="word">${word}</p><p class="why">${why}</p></div></div>
-      ${r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("")}<p class="small muted">${esc(TEST.name)} · ${day}, ${clock(r.start)} to ${clock(r.end)} AEST</p></div>
+      ${r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("")}<p class="small muted">${esc(TEST.name)} · ${day}, ${clock(r.start)} to ${clock(r.end)} AEST${r.repeats ? ` · ${r.repeats} other night${r.repeats > 1 ? "s" : ""} within 5%` : " · one night only"}</p></div>
       <div class="mt">${keys([{label: "Measured at the meter", icon: "meter", accent: true, value: `${r.exported.toFixed(1)} kWh`, note: "At least this much came from the battery"},
         {label: "Estimate with house use", icon: "home", value: `${r.estimate.toFixed(1)} kWh`, note: `House drew about ${r.house.toFixed(2)} kW`},
-        {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after reserve" : ""}`}])}</div>`;
+        {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after reserve" : ""}`}])}</div>
+      ${more("Show a summary to send", `<label class="small muted" for="test-summary">Select and copy. It says what was measured and what was estimated.</label><textarea id="test-summary" class="summary" rows="9" readonly>${esc(testSummary(r, day, quoted, reserve))}</textarea>`, "block mt")}`;
   } catch (e) { box.innerHTML = `<p class="card mt-l">${esc(e.message)}</p>`; }
 }
 
