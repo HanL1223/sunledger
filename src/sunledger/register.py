@@ -1,7 +1,8 @@
 """The test register: SunLedger's own dataset, built only from tests whose owner agreed.
 
-Holds measured results, the shape of the test and what happened afterwards. It never holds a name, address, meter
-number, test date or the meter file. Withdrawing deletes the record and keeps only a hash, so it cannot be added again.
+Holds measured results, the shape of each test and what happened afterwards. It never holds a name, address, meter
+number, test date or the meter file. Owners and sites are stored as scrambled codes, so repeat tests can be linked.
+Withdrawing deletes every test of that site and keeps only its code, so it is not added again by mistake.
 """
 
 from __future__ import annotations
@@ -14,26 +15,27 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import median
 
-CONSENT_VERSION = "2026-12-24"
-MIN_GROUP = 10  # smallest group that may leave the register
+CONSENT_VERSION = "2026-12-24b"
+MIN_OWNERS = 10  # smallest number of different owners in a group that may leave the register
 OUTCOMES = ("none", "fixed", "replaced", "refunded", "refused", "open")
 BANDS = ((10, "under 10 kWh"), (20, "10-20 kWh"), (50, "20-50 kWh"), (100, "50-100 kWh"))
 
 DDL = """
+create table if not exists secret (value text not null);
 create table if not exists records (
-    receipt text primary key, file_hash text unique not null, consent_version text not null, in_dataset integer not null,
-    site_type text not null, state text not null, brand text not null, model text not null, install_year integer not null,
-    found_via text not null, quoted_kwh real not null, reserve_pct real not null, method text not null,
-    estimated_kwh real not null, ratio real not null, verdict text not null, complete integer not null,
-    repeats integer not null, trace text not null, outcome text not null default 'open'
+    receipt text primary key, test_code text unique not null, site_code text not null, owner_code text not null,
+    consent_version text not null, in_dataset integer not null, site_type text not null, state text not null,
+    brand text not null, model text not null, install_year integer not null, found_via text not null,
+    quoted_kwh real not null, reserve_pct real not null, estimated_kwh real not null, margin_kwh real not null,
+    ratio real not null, verdict text not null, complete integer not null, repeats integer not null,
+    trace text not null, outcome text not null default 'open'
 );
-create table if not exists withdrawn (file_hash text primary key);
+create table if not exists withdrawn (site_code text primary key);
 """
 
 
 @dataclass(frozen=True)
 class Entry:
-    file_hash: str
     in_dataset: bool
     site_type: str
     state: str
@@ -43,8 +45,8 @@ class Entry:
     found_via: str
     quoted_kwh: float
     reserve_pct: float
-    method: str
     estimated_kwh: float
+    margin_kwh: float
     ratio: float
     verdict: str
     complete: bool
@@ -52,34 +54,46 @@ class Entry:
     trace: list[tuple[int, float]]
 
 
-def file_hash(content: bytes) -> str:
-    return hashlib.sha256(content).hexdigest()
-
-
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
     con = sqlite3.connect(path)
     con.executescript(DDL)
+    if not con.execute("select 1 from secret").fetchone():
+        with con:
+            con.execute("insert into secret values (?)", [secrets.token_hex(32)])
     return con
 
 
-def add(con: sqlite3.Connection, e: Entry) -> str:
+def _code(con: sqlite3.Connection, *parts: str) -> str:
+    """A scrambled code. Without the register's own secret, nobody can work out the label behind it."""
+    secret = con.execute("select value from secret").fetchone()[0]
+    return hashlib.sha256("|".join((secret, *(p.strip().lower() for p in parts))).encode()).hexdigest()[:16]
+
+
+def add(con: sqlite3.Connection, e: Entry, owner: str, site: str, tested_at: str) -> str:
     """Store one consented test and return the receipt the owner uses to withdraw."""
-    if con.execute("select 1 from withdrawn where file_hash = ?", [e.file_hash]).fetchone():
-        raise ValueError("the owner withdrew this test, so it cannot be added again")
-    if con.execute("select 1 from records where file_hash = ?", [e.file_hash]).fetchone():
+    owner_code, site_code = _code(con, "owner", owner), _code(con, "site", owner, site)
+    test_code = _code(con, "test", owner, site, tested_at)
+    if con.execute("select 1 from withdrawn where site_code = ?", [site_code]).fetchone():
+        raise ValueError("the owner withdrew this site, so it cannot be added again")
+    if con.execute("select 1 from records where test_code = ?", [test_code]).fetchone():
         raise ValueError("already in the register")
     receipt = f"SLT-{secrets.token_hex(4).upper()}"
-    row = {**vars(e), "trace": json.dumps(e.trace), "receipt": receipt, "consent_version": CONSENT_VERSION}
+    codes = {"receipt": receipt, "test_code": test_code, "site_code": site_code, "owner_code": owner_code}
+    row = {**vars(e), "trace": json.dumps(e.trace), "consent_version": CONSENT_VERSION, **codes}
     with con:
         con.execute(f"insert into records ({', '.join(row)}) values ({', '.join('?' * len(row))})", list(row.values()))
     return receipt
 
 
-def withdraw(con: sqlite3.Connection, receipt: str) -> bool:
+def withdraw(con: sqlite3.Connection, receipt: str) -> int:
+    """Delete every test of the receipt's site. Returns how many were deleted."""
+    found = con.execute("select site_code from records where receipt = ?", [receipt]).fetchone()
+    if not found:
+        return 0
     with con:
-        con.execute("insert into withdrawn select file_hash from records where receipt = ?", [receipt])
-        return con.execute("delete from records where receipt = ?", [receipt]).rowcount == 1
+        con.execute("insert into withdrawn values (?)", found)
+        return con.execute("delete from records where site_code = ?", found).rowcount
 
 
 def set_outcome(con: sqlite3.Connection, receipt: str, outcome: str) -> bool:
@@ -95,21 +109,26 @@ def _band(kwh: float) -> str:
 
 
 def dataset(con: sqlite3.Connection) -> tuple[list[dict], int]:
-    """Shareable totals by site type, brand and size, and how many tests are held back in groups that are too small."""
-    groups: dict[tuple[str, str, str], list[tuple[float, str]]] = {}
-    query = "select site_type, brand, quoted_kwh, ratio, verdict from records where in_dataset and complete"
-    for site_type, brand, kwh, ratio, verdict in con.execute(query):
-        groups.setdefault((site_type, brand.strip().title(), _band(kwh)), []).append((ratio, verdict))
+    """Totals that are safe to share, and how many sites are held back. Counts each site once, by its latest test."""
+    groups: dict[tuple[str, str, str], list[tuple[str, float, str, str]]] = {}
+    query = """
+        select site_type, brand, quoted_kwh, owner_code, ratio, verdict, found_via from records r
+        where in_dataset and complete and rowid = (
+            select max(rowid) from records where site_code = r.site_code and in_dataset and complete
+        )"""
+    for site_type, brand, kwh, *rest in con.execute(query):
+        groups.setdefault((site_type, brand.strip().title(), _band(kwh)), []).append(tuple(rest))
+    safe = {k: v for k, v in sorted(groups.items()) if len({owner for owner, *_ in v}) >= MIN_OWNERS}
     rows = [
         {
             "site_type": key[0],
             "brand": key[1],
             "size": key[2],
-            "tests": len(tests),
-            "short_pct": round(100 * sum(v == "short" for _, v in tests) / len(tests)),
-            "median_pct_of_quote": round(100 * median(r for r, _ in tests)),
+            "sites": len(sites),
+            "short_pct": round(100 * sum(verdict == "short" for _, _, verdict, _ in sites) / len(sites)),
+            "median_pct_of_quote": round(100 * median(ratio for _, ratio, _, _ in sites)),
+            "had_complaint_pct": round(100 * sum(via == "complaint" for *_, via in sites) / len(sites)),
         }
-        for key, tests in sorted(groups.items())
-        if len(tests) >= MIN_GROUP
+        for key, sites in safe.items()
     ]
-    return rows, sum(len(t) for t in groups.values() if len(t) < MIN_GROUP)
+    return rows, sum(len(v) for k, v in groups.items() if k not in safe)
