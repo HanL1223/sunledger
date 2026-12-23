@@ -10,7 +10,8 @@ The demo can run on one real home instead of the synthetic fleet. `sunledger pul
 
 | Source | Status | What you need | Cost | Implemented |
 |---|---|---|---|---|
-| SunLedger meter + handover test (own device) | **Planned, not built.** Owned data, not an API | Off-the-shelf RCM-marked meter fitted by a licensed electrician at install; a handover test protocol | Est. A$250–600 per install, at cost to the installer | No. No loader or test protocol yet |
+| Owner's smart meter file (NEM12) | **Works now** on a sample file; not yet run on a real home | The owner downloads the detailed file and runs `sunledger meter-test` | Free | Yes: `meter_test.py` |
+| SunLedger meter + handover test (own device) | **Later option, not built.** Owned data, not an API | Off-the-shelf RCM-marked meter fitted by a licensed electrician at install; a handover test protocol | Est. A$250–600 per install, at cost to the installer | No. No loader or test protocol yet |
 | Local inverter read (Modbus TCP or local API) | **Not built.** Varies by brand and firmware | Installer enables it; the maker's written agreement; a gateway on site | Not costed | No. Community sources: Sigenergy and Alpha ESS expose state of health; Sungrow charge level and power; GoodWe and Fox ESS local access; Tesla Powerwall 3 removed home-Wi-Fi access (Sep 2026) |
 | Open-Meteo (irradiance) | **Works now** | Nothing | Free, non-commercial | Yes, pulled on every live run |
 | Enphase API v4 | **Needs dev account** (self-serve, same day) | Developer app + an Enphase owner's consent | Watt plan free | Yes |

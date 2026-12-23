@@ -408,6 +408,12 @@ table.data .sub{margin:2px 0 0;font-size:12px}
 .verdict .word{font-size:28px;font-weight:500;letter-spacing:-.04em;line-height:1}
 .verdict .why{color:var(--muted);font-size:13.5px}
 .verdict .tile.bad{background:var(--red-tint);color:var(--red-ink);box-shadow:none}
+.test-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;margin-top:12px}
+.test-form label{display:grid;gap:6px;font-size:13px;color:var(--text-2);min-width:0}
+.test-form input{min-height:40px;padding:8px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;min-width:0;width:100%}
+.test-form .wide,.test-form .btn{grid-column:1/-1}
+.test-form .btn{justify-self:start}
+.steps-list{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--text-2)}
 .verdict .tile.info{background:var(--fill);color:var(--text-2);box-shadow:none}
 
 /* how it works */
@@ -576,6 +582,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
       <p class="side-label">Navigation</p>
       <nav aria-label="Views"><ul class="nav" id="side-nav">
         <li><button class="nav-item" type="button" data-view="owner"><svg class="ico"><use href="#i-battery"/></svg><span class="lbl">Owner journey</span></button><ul class="sub-nav" id="side-steps"></ul></li>
+        <li><button class="nav-item" type="button" data-view="test"><svg class="ico"><use href="#i-meter"/></svg><span class="lbl">Test a battery</span><span class="phase">Works now</span></button></li>
         <li><button class="nav-item" type="button" data-view="installer"><svg class="ico"><use href="#i-fleet"/></svg><span class="lbl">Fleet triage</span></button></li>
         <li><button class="nav-item" type="button" data-view="insurer"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Certificates</span><span class="phase">Phase 2</span></button></li>
         <li><button class="nav-item" type="button" data-view="how"><svg class="ico"><use href="#i-flow"/></svg><span class="lbl">How it works</span></button></li>
@@ -644,13 +651,24 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
         <div id="ins-body"></div>
       </section>
 
+      <!-- METER TEST -->
+      <section class="view" id="view-test" aria-label="Test a battery" hidden>
+        <header class="hero">
+          <span class="tile"><svg class="ico"><use href="#i-meter"/></svg></span>
+          <p class="kicker">Works now · no battery account, no extra hardware</p>
+          <h1 tabindex="-1"><span class="l1">Test a battery with</span> <span class="l2">the meter you already <em>have</em></span></h1>
+          <p class="inshort"><span class="tag">In short:</span>empty the battery to the grid after dark, then load your smart meter file. After dark there is no solar, so <mark class="hi">every kWh exported came from the battery</mark>.</p>
+        </header>
+        <div id="test-body"></div>
+      </section>
+
       <!-- HOW -->
       <section class="view" id="view-how" aria-label="How it works" hidden>
         <header class="hero">
           <span class="tile"><svg class="ico"><use href="#i-flow"/></svg></span>
           <p class="kicker">How it works</p>
           <h1 tabindex="-1"><span class="l1">Consented data in,</span> <span class="l2">trusted records <em>out</em></span></h1>
-          <p class="inshort"><span class="tag">In short:</span>manufacturer APIs bootstrap the record and cover existing batteries; for new installs, a SunLedger meter and handover test (planned) give SunLedger its own data. One daily record per home. SunLedger sells reports built for the owner, <mark class="hi">never the raw data</mark>.</p>
+          <p class="inshort"><span class="tag">In short:</span>a capacity test from the owner's own smart meter comes first and works today. Battery makers' APIs add daily health tracking later. SunLedger sells reports built for the owner, <mark class="hi">never the raw data</mark>.</p>
         </header>
         <div id="how-body"></div>
       </section>
@@ -1323,24 +1341,24 @@ function renderHow() {
   const counts = DATA.meta.access_mix;
   const cdr = DATA.sites.filter(s => s.consent.cdr_meter).length;
   const sim = (counts.developer_portal || 0) + (counts.partner_gated || 0);
-  const srcs = [["Enphase API v4 · SolarEdge Monitoring API v2", "Owner OAuth; SolarEdge for existing systems only (left Australia Nov 2026)"], ["SMA Monitoring API", "Owner OAuth once SMA issues credentials; existing systems only"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data reportedly 1 request per site per 5 min"],
+  const srcs = [["Owner's smart meter file (NEM12)", "Works now: owner downloads it, no API and no account with us"], ["Enphase API v4 · SolarEdge Monitoring API v2", "Owner OAuth; SolarEdge for existing systems only (left Australia Nov 2026)"], ["SMA Monitoring API", "Owner OAuth once SMA issues credentials; existing systems only"], ["Tesla Fleet API (energy)", "Owner OAuth, read-only scope; pay-per-use, energy data reportedly 1 request per site per 5 min"],
     ["Sigenergy · Sungrow iSolarCloud · Alpha ESS Open API", "Official developer APIs, approval needed (simulated)", 1], ["Fronius Solar.web", "Contract access (simulated)", 1], ["Energy CDR (smart meter)", "Via CDR representative; cross-check only"]];
   const layers = [["Consent record", "every grant and revoke, for each purpose"], ["Connectors", "fetch each platform's data and keep an untouched copy as evidence"],
     ["Daily health model", "turns every platform's format into one daily record per home, then works out capacity, efficiency, faults and the health score"],
     ["Evidence packs and certificates", "AI writes only the summary; every number comes from the data; certificate IDs are fingerprints of their contents"]];
-  const outs = [["Owners (free)", "Alerts, health score, evidence packs"], ["Installers (pay first)", "Fleet triage, handover performance record"], ["Insurers and lenders (Phase 2)", "Verifiable health certificates"], ["Benchmarks", "Opted-in sites only, groups of 5 or more"]];
+  const outs = [["Owners (free)", "Alerts, health score, evidence packs"], ["Installers (pay first)", "Fleet triage, handover performance record"], ["Insurers and lenders (Phase 2)", "Verifiable health certificates"], ["Benchmarks", "Opted-in sites only, groups of 10 or more when sold"]];
   const box = ([t, s, dashed]) => `<li class="${dashed ? "sim" : ""}"><b>${esc(t)}</b><span>${esc(s)}</span></li>`;
   const arrow = `<div class="flow-arrow" aria-hidden="true"><span>${ico("right")}</span></div>`;
-  const loop = [["More monitored sites", "installers fit the meter at handover (planned); free alerts pull owners in"], ["Better benchmarks", "brand × age × installer groups of 5 or more"],
-    ["Sharper certificates", "percentile vs consented peers, meter-corroborated"], ["Buyers pay", "installers per site, insurers per certificate"],
-    ["Buyers push owners to connect", "premium credits, faster loans, installer handover invites"]];
+  const loop = [["Owners test for free", "with their own smart meter file"], ["We learn how often batteries fall short", "by brand, size and age, from owners who opt in"],
+    ["Installers test each job", "to prove a good handover"], ["Repeat tests show ageing", "the same home, once a year"],
+    ["Better comparisons", "groups of 10 or more when sold"]];
   $("#how-body").innerHTML = `
     ${keys([
       {label: "Sites via owner OAuth", icon: "plug", accent: true, value: counts.owner_oauth || 0, note: "Real API shapes, synthetic homes"},
       {label: "Sites on simulated access", icon: "lock", value: sim, note: `${counts.developer_portal || 0} developer API · ${counts.partner_gated || 0} partner-gated`},
       {label: "Sites with CDR meter data", icon: "meter", value: cdr, note: "Smart-meter cross-check"}])}
     <div class="flow mt-l" role="group" aria-label="Architecture: sources to SunLedger to buyers">
-      <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Consented sources</h3><p class="small muted mt">Owner-authorised manufacturer APIs, simulated developer and partner APIs, and smart-meter data via the Energy CDR. Planned for new installs: a SunLedger meter and handover test, fitted by the installer (not in this demo).</p>
+      <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Consented sources</h3><p class="small muted mt">Owner-authorised manufacturer APIs, simulated developer and partner APIs, and smart-meter data via the Energy CDR. The first check needs none of these: just the owner's own smart meter file.</p>
         ${more("Show sources", `<ul class="boxes sim">${srcs.map(box).join("")}</ul><p class="small muted">Dashed: simulated as if access were in place.</p>`)}</div>
       ${arrow}
       <div class="card core"><span class="tile sm">${ico("flow")}</span><h3>SunLedger (read-only)</h3><p class="small muted mt">A consent record, connectors and a daily health model, then evidence packs and certificates.</p>
@@ -1350,7 +1368,7 @@ function renderHow() {
         ${more("Show outputs", `<ul class="boxes">${outs.map(box).join("")}</ul>`)}</div>
     </div>
     ${more("Show what SunLedger sells and never sells (consent is not resale)", `<div class="card"><p class="small">API terms restrict onward sharing. For example, the Tesla Fleet API Agreement §5.6.7 bars making user data available to any third party other than to users in the application, without a valid legal basis. SunLedger shares only at the owner's direction.</p>
-      <div class="grid g2 mt"><div><h3>We sell (derived, owner-directed)</h3><ul class="small mt"><li>Health certificates to a named recipient</li><li>Evidence packs the owner sends</li><li>Fleet monitoring for the installer of record</li><li>Benchmarks from separately consented sites, sold ones in groups of 10 or more</li><li>Later: de-identified indices from SunLedger's own measurements</li></ul></div>
+      <div class="grid g2 mt"><div><h3>We sell (derived, owner-directed)</h3><ul class="small mt"><li>Health certificates to a named recipient</li><li>Evidence packs the owner sends</li><li>Fleet monitoring for the installer of record</li><li>Benchmarks from separately consented sites, sold ones in groups of 10 or more</li><li>Later: de-identified comparisons from owners' own tests, if they opt in</li></ul></div>
       <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery data, or datasets built from a maker's API</li><li>Site-level data to third parties</li><li>Control of the battery (no command scopes)</li><li>Data from sites that revoked consent</li></ul></div></div></div>`, "block")}
     ${more("Show the data flywheel", `<p>Each turn makes the record more valuable to the next buyer.</p><ol class="loop">${loop.map(([t, s]) => `<li><b>${esc(t)}</b>${esc(s)}</li>`).join("")}</ol><p class="small muted">After step 5 the loop returns to step 1.</p>`, "block")}
     ${more("Show this demo build", `<div class="card"><dl class="kv">
@@ -1372,9 +1390,9 @@ function renderWhy() {
       {label: "CER inspections of rebated battery installs", icon: "shield", value: "4,322", note: "59.7% substandard, 0.86% unsafe; the defects were labels, wiring and safety switches, not the batteries"}])}
     <p class="label-row">${ico("spark")}Who pays, and for what</p>
     <div class="grid g3">
-      ${buyer("truck", "Installers pay first · meter kit at cost, A$100 per handover, A$1–3 per site per month (price hypotheses)", "Fewer callbacks, provable handovers", ["A handover record for every job: quoted vs measured usable capacity (handover test planned; first 60 days without a meter)", "One triage queue across every manufacturer portal", "Find faults before the customer calls; send the right tech", "Peer benchmark as a sales asset for rebate jobs"])}
+      ${buyer("truck", "Installers pay first · A$20 per test, later A$1–3 per site per month (price hypotheses)", "Fewer callbacks, provable handovers", ["A capacity test per job: quoted vs measured, from the smart meter", "One triage queue across every manufacturer portal", "Answer a complaint with a measurement, not an argument", "Peer benchmark as a sales asset for rebate jobs"])}
       ${buyer("bank", "Phase 2 · Insurers and lenders · A$20–50 per certificate (price hypothesis)", "Condition data, once a partner prices on it", ["Verifiable, owner-consented condition record", "State of health vs warranty, fade trend, open faults", "Brand and age cohorts from consented peers", "Tamper-evident certificate IDs (digital signing planned) and a consent audit trail"])}
-      ${buyer("home", "Owners · free (the channel)", "Proof, not a phone app", ["Handover check: does the battery hold the usable kWh on the quote?", "Capacity vs warranty curve, explained in plain English", "One-click evidence pack, addressed to the right party", "Independent and read-only; corroborated by your smart meter"])}
+      ${buyer("home", "Owners · self-test free, reviewed report A$99 (price hypothesis)", "Proof, not a phone app", ["Capacity test: does the battery hold the usable kWh on the quote?", "Capacity vs warranty curve, explained in plain English", "One-click evidence pack, addressed to the right party", "Independent and read-only; corroborated by your smart meter"])}
     </div>
     <div class="card flat note-card mt"><span class="tile sm grey">${ico("shield")}</span><p class="small" style="padding-top:6px"><b>${NOT_COMPLIANCE.split(":")[0]}:</b>${NOT_COMPLIANCE.split(":")[1]} No insurer or lender has been found pricing home batteries on condition data yet, so certificates are Phase 2.</p></div>
     <div class="card note-card mt"><span class="tile sm grey">${ico("info")}</span><div><h3>What is real, what is simulated</h3><ul class="facts">
@@ -1392,16 +1410,116 @@ function renderWhy() {
         <tr><td>Verifiable certificate for insurers &amp; lenders</td><td>${yes}</td><td>${no}</td><td>${no}</td><td>${no}</td></tr>
         <tr><td>Solar fault detection</td><td>${yes}</td><td>${part("own hardware")}</td><td>${yes}</td><td>${no}</td></tr>
         <tr><td>Needs control of the battery</td><td>${no}</td><td>–</td><td>${no}</td><td>${part("yes, to optimise")}</td></tr>
-        <tr><td>Extra hardware</td><td>${part("meter fitted at install (planned)")}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
+        <tr><td>Extra hardware</td><td>${no}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
       </tbody></table></div><p class="small muted mt">Yes = offered; – = not offered; other text = partly.</p></div>`, "block")}
     ${more("Show more market context", `<div class="card kpi"><div class="kpi-label">Battery owners in a VPP (NEM)</div><div class="kpi-value">~24%</div><div class="kpi-note">ACCC estimate; ECA survey (Jul 2026): 4–10%</div></div>`, "block")}
-    ${more("Show the first customer and pilot", `<div class="card"><p>A mid-size Victorian installer doing rebate jobs: owners are invited to connect at handover, installer-branded.</p><ul class="mt"><li>Meter fitted on 50%+ of eligible new jobs</li><li>A written commitment to pay for later kits at cost</li><li>60%+ of monitored sites complete a valid handover test</li><li>40%+ of owners consent at handover</li><li>60%+ of callbacks caught early</li><li>70%+ triage precision</li><li>A signed letter of intent at A$2 per site per month</li><li>One insurer or lender reviewing certificates from monitored sites</li></ul><p class="small muted mt">Twelve-week pilot targets.</p></div>`, "block")}`;
+    ${more("Show the first customer and pilot", `<div class="card"><p>Victorian owners first, because every home there has a smart meter and a free download. Then installers who want proof for each job.</p><ul class="mt"><li>30 homes tested, 25 or more with a usable result</li><li>3 or more of the 30 look short (under 85% of the quote)</li><li>3 installers each pay for 20 tests up front</li></ul><p class="small muted mt">Six-week test. If either of the last two fails, stop or change the plan.</p></div>`, "block")}`;
   applyLimits($("#why-body"));
+}
+
+/* ---------- meter test: the same method as src/sunledger/meter_test.py, run in the browser ---------- */
+const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, emptyKw: 0.05, meets: 0.95, short: 0.85, scale: {KWH: 1, WH: 0.001, MWH: 1000}};
+const DAY_MS = 864e5;
+const median = list => { const a = [...list].sort((x, y) => x - y), m = a.length >> 1; return !a.length ? 0 : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+function readNem12(text) {
+  const data = new Map(), meters = new Set();
+  const notActual = new Set();
+  let minutes = 0, side = null, scale = 1;
+  for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    const row = line.split(",").map(v => v.trim().replace(/^"|"$/g, ""));
+    if (row[0] === "200") {
+      meters.add(row[1]);
+      side = {E: 0, B: 1}[(row[4] || "")[0]?.toUpperCase()] ?? null; // E = from the grid, B = to the grid
+      scale = METER.scale[(row[7] || "").toUpperCase()] || 0;
+      if (side !== null && scale) {
+        if (minutes && minutes !== +row[8]) throw new Error("The file mixes interval lengths. Download one meter's data on its own.");
+        minutes = +row[8];
+      }
+    } else if (row[0] === "300" && side !== null && scale) {
+      const count = 1440 / minutes, d = row[1], day = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)); // AEST clock held as UTC
+      for (let i = 0; i < count; i++) {
+        const t = day + i * minutes * 6e4;
+        if (!data.has(t)) data.set(t, [0, 0]);
+        data.get(t)[side] += (+row[2 + i] || 0) * scale;
+      }
+      if ((row[2 + count] || "")[0]?.toUpperCase() !== "A") notActual.add(day);
+    }
+  }
+  if (!data.size) throw new Error("No interval readings found. Ask for the detailed (NEM12) file.");
+  if (meters.size > 1) throw new Error("The file covers more than one meter. Download one at a time.");
+  return {minutes, data, notActual};
+}
+function assessMeter(text, quoted, reserve) {
+  const {minutes, data, notActual} = readNem12(text), step = minutes * 6e4, hours = minutes / 60;
+  const out = t => data.get(t)?.[1] ?? 0, sum = list => list.reduce((n, t) => n + out(t), 0);
+  const dark = t => { const h = new Date(t).getUTCHours(); return h >= METER.from || h < METER.to; };
+  const runs = [];
+  for (const t of [...data.keys()].sort((a, b) => a - b)) if (dark(t) && out(t) / hours >= METER.minKw) {
+    const run = runs.at(-1);
+    run && run.at(-1) + step === t ? run.push(t) : runs.push([t]);
+  }
+  const run = runs.reduce((best, x) => sum(x) > sum(best) ? x : best, []);
+  if (sum(run) < METER.minKwh) throw new Error("No night-time battery discharge found. Run the test after 8 pm AEST, then download again.");
+  const first = run[0] - step, last = run.at(-1) + step; // part-intervals at each end
+  const early = !dark(first) && out(first) / hours >= METER.minKw;
+  const exported = sum(run) + sum([first, last].filter(dark));
+  const after = Array.from({length: Math.floor(120 / minutes)}, (_, i) => last + step * (i + 1)).filter(t => data.has(t));
+  const house = median(after.map(t => data.get(t)[0] / hours)), peak = Math.max(...run.map(out)) / hours;
+  const estimate = exported + house * exported / peak, expected = quoted * (1 - reserve / 100), ratio = estimate / expected;
+  const actual = ![...run, last, ...after].some(t => notActual.has(t - t % DAY_MS));
+  const notes = [early && "The discharge began before 8 pm AEST, so part of it was not counted.",
+    house < METER.emptyKw && "The house did not go back to grid power afterwards, so the battery may not have been empty.",
+    !actual && "Some readings that night are not marked as actual reads."].filter(Boolean);
+  const verdict = actual && exported / expected >= METER.meets ? "meets" : notes.length ? "unclear" : ratio >= METER.meets ? "meets" : ratio < METER.short ? "short" : "unclear";
+  return {start: run[0], end: last, exported, house, estimate, expected, ratio, verdict, notes};
+}
+const TEST = {text: null, name: ""};
+const VERDICT = {
+  meets: ["check", "", "Holds what was quoted", "The meter supports the quoted capacity."],
+  short: ["warn", "bad", "Looks short", "Well below the quote. Repeat the test once, then take both results to the installer."],
+  unclear: ["info", "info", "Not clear yet", "Close to the quote, or the test was incomplete. Inverter losses alone can explain a small gap. Repeat it with most appliances off."],
+};
+function renderTest() {
+  $("#test-body").innerHTML = `<div class="grid g2">
+    <div class="card"><h3>1. Run the test</h3><ol class="steps-list">
+      <li>Charge the battery to 100% on a sunny day.</li>
+      <li>After 8 pm AEST (9 pm daylight time), use the battery app to discharge to the grid until it stops.</li>
+      <li>Leave the battery off for two hours, so the meter shows what the house uses.</li>
+      <li>Once the readings appear, download the detailed (NEM12) file from your electricity distributor or retailer.</li></ol>
+      <p class="small muted mt">Skip this if your plan bars exporting from the battery, if you are on life support, or if a blackout is likely. If a virtual power plant runs your battery, ask it first. The battery starts the night empty.</p></div>
+    <div class="card"><h3>2. Load the file</h3><form id="test-form" class="test-form">
+      <label>Usable kWh on the quote<input id="test-quoted" type="number" min="1" max="200" step="0.1" value="13.5" required></label>
+      <label>Reserve the battery kept, %<input id="test-reserve" type="number" min="0" max="90" step="1" value="0" required></label>
+      <label class="wide">Smart meter file<input id="test-file" type="file" accept=".csv,.txt,text/csv"></label>
+      <button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button></form>
+      <p class="small muted mt">The file is read in this browser and never uploaded.</p></div></div>
+    <div id="test-result" aria-live="polite"></div>
+    ${more("Show the method and its limits", `<ul class="small"><li><b>At least:</b> kWh exported after dark. This part is measured, not estimated.</li><li><b>Estimate:</b> adds what the house used during the test, taken from the two hours after the battery emptied.</li><li><b>Verdict:</b> 95% or more of the quote holds up; under 85% looks short; between them is not clear, because inverter losses count against the battery. These limits are provisional until tested on real homes.</li><li><b>Not proven:</b> why a battery is short, or whether the install is safe. A quote may also use a different definition of usable kWh.</li></ul>`, "block")}`;
+  const run = () => { if (TEST.text) showTest(); };
+  $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
+  $("#test-quoted").oninput = $("#test-reserve").oninput = run;
+  $("#test-sample").onclick = () => { TEST.text = DATA.meter_sample; TEST.name = "Sample file (made-up home)"; $("#test-file").value = ""; run(); };
+  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; TEST.text = await f.text(); TEST.name = f.name; run(); };
+  run();
+}
+function showTest() {
+  const box = $("#test-result"), quoted = +$("#test-quoted").value, reserve = +$("#test-reserve").value;
+  if (!(quoted > 0) || !(reserve >= 0 && reserve <= 90)) { box.innerHTML = `<p class="card mt-l">Enter the usable kWh on the quote and a reserve from 0 to 90%.</p>`; return; }
+  try {
+    const r = assessMeter(TEST.text, quoted, reserve), [icon, tone, word, why] = VERDICT[r.verdict];
+    const clock = t => new Date(t).toLocaleTimeString("en-AU", {timeZone: "UTC", hour: "numeric", minute: "2-digit"});
+    const day = new Date(r.start).toLocaleDateString("en-AU", {timeZone: "UTC", day: "numeric", month: "short", year: "numeric"});
+    box.innerHTML = `<div class="card mt-l"><div class="verdict"><span class="tile ${tone}">${ico(icon)}</span><div><p class="word">${word}</p><p class="why">${why}</p></div></div>
+      ${r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("")}<p class="small muted">${esc(TEST.name)} · ${day}, ${clock(r.start)} to ${clock(r.end)} AEST</p></div>
+      <div class="mt">${keys([{label: "Measured at the meter", icon: "meter", accent: true, value: `${r.exported.toFixed(1)} kWh`, note: "At least this much came from the battery"},
+        {label: "Estimate with house use", icon: "home", value: `${r.estimate.toFixed(1)} kWh`, note: `House drew about ${r.house.toFixed(2)} kW`},
+        {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after reserve" : ""}`}])}</div>`;
+  } catch (e) { box.innerHTML = `<p class="card mt-l">${esc(e.message)}</p>`; }
 }
 
 /* ---------- shell: sidebar, search, configuration, export ---------- */
 const NOT_COMPLIANCE = "Performance evidence, not a compliance check: battery data can't see labels, wiring or safety switches.";
-const VIEWS = {owner: "Owner journey", installer: "Fleet triage", insurer: "Certificates (Phase 2)", how: "How it works", why: "Why SunLedger"};
+const VIEWS = {owner: "Owner journey", test: "Test a battery", installer: "Fleet triage", insurer: "Certificates (Phase 2)", how: "How it works", why: "Why SunLedger"};
 const PERSONAS = {
   owner: () => ({name: hero.owner, role: `Homeowner · ${hero.suburb}`, plan: "Free"}),
   installer: () => ({name: "Jordan K.", role: `Ops (demo) · ${installerName[state.installer]}`, plan: "Pilot"}),
@@ -1491,7 +1609,7 @@ $("#config-btn").onclick = () => toggleConfig();
 document.addEventListener("click", e => { if (!$("#config-pop").hidden && e.target.isConnected && !e.target.closest(".pop-wrap")) toggleConfig(false); });
 document.addEventListener("keydown", e => { if (e.key !== "Escape") return; if (!$("#config-pop").hidden) { toggleConfig(false); $("#config-btn").focus(); } closeDrawer(); });
 function rerender() {
-  ({owner: () => renderOwner(), installer: renderInstaller, insurer: () => verifyCert(state.certId), how: renderHow, why: () => {}})[state.view]();
+  ({owner: () => renderOwner(), installer: renderInstaller, insurer: () => verifyCert(state.certId), test: () => {}, how: renderHow, why: () => {}})[state.view]();
   renderSide();
 }
 $("#export-btn").onclick = () => {
@@ -1500,10 +1618,10 @@ $("#export-btn").onclick = () => {
 };
 
 /* ---------- navigation ---------- */
-const RENDER = {owner: renderOwner, installer: renderInstaller, insurer: renderInsurer, how: renderHow, why: renderWhy};
+const RENDER = {owner: renderOwner, installer: renderInstaller, insurer: renderInsurer, test: renderTest, how: renderHow, why: renderWhy};
 const rendered = new Set();
 function show(view, moveFocus) {
-  hideToast(); state.view = view; if (PERSONAS[view]) state.persona = view;
+  hideToast(); state.view = view; if (PERSONAS[view]) state.persona = view; else if (view === "test") state.persona = "owner";
   $$(".view").forEach(v => v.hidden = v.id !== "view-" + view);
   if (view !== "how" && view !== "why" || !rendered.has(view)) { RENDER[view](); rendered.add(view); } // persona views follow live state
   renderSide();

@@ -1,4 +1,4 @@
-"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate, connect, pull-live."""
+"""`sunledger` command line: build, export-demo, serve, evidence-pack, certificate, meter-test, connect, pull-live."""
 
 from __future__ import annotations
 
@@ -82,6 +82,20 @@ def _certificate(args: argparse.Namespace) -> None:
     print(json.dumps(result, indent=2, default=str))
 
 
+def _meter_test(args: argparse.Namespace) -> None:
+    from sunledger.meter_test import assess
+
+    try:
+        with Path(args.file).open(encoding="utf-8-sig", newline="") as lines:
+            r = assess(lines, args.quoted, args.reserve)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
+    print(f"Test window   {r.start:%d %b %Y %H:%M} to {r.end:%H:%M} AEST")
+    print(f"At the meter  at least {r.exported_kwh:.1f} kWh came from the battery")
+    print(f"Estimate      {r.estimated_kwh:.1f} of {r.expected_kwh:.1f} kWh expected ({r.ratio:.0%})")
+    print("\n              ".join([f"Verdict       {r.verdict}", *r.notes]))
+
+
 def _live_env() -> None:
     os.environ["SUNLEDGER_LIVE"] = "1"  # data/live, real platform names, as-of yesterday (see config)
 
@@ -130,6 +144,12 @@ def main() -> None:
     p.add_argument("target", help="site ID (issue) or certificate ID (verify)")
     p.add_argument("--to", help="recipient named in the owner's consent (issue)")
     p.set_defaults(func=_certificate)
+
+    p = sub.add_parser("meter-test", help="capacity test from an owner's smart meter file (NEM12), no API needed")
+    p.add_argument("file")
+    p.add_argument("--quoted", type=float, required=True, help="usable kWh on the quote")
+    p.add_argument("--reserve", type=float, default=0, help="percent the battery keeps in reserve")
+    p.set_defaults(func=_meter_test)
 
     p = sub.add_parser("connect", help="owner OAuth consent for a live API (see docs/REAL_DATA.md)")
     p.add_argument("source", choices=["solaredge", "enphase", "tesla", "sma"])
