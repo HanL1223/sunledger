@@ -31,6 +31,7 @@ NOTE_READS = "Some readings that night are missing or are not actual reads."
 NOTE_LOAD = "Power use moved too much around the test to judge the battery."
 NOTE_OVER = "The result is well over the quote, so something else must have changed during the test."
 NOTE_NIGHTS = "This needs a second night that agrees."
+NOTE_MAYBE = "It looks under 85% of the quote, but power use moved too much to be sure."
 NOTE_FULL = "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."
 
 
@@ -185,7 +186,9 @@ def assess(
         return Result(best, expected, ratio, "meets", (), repeats)
     if not started_full:
         notes.append(NOTE_FULL)
-    verdict = "unclear" if notes else "short" if high < SHORT else "close"
+    if not notes and ratio < SHORT <= high:
+        notes.append(NOTE_MAYBE)
+    verdict = "unclear" if notes else "short" if ratio < SHORT else "close"
     return Result(best, expected, ratio, verdict, tuple(notes), repeats)
 
 

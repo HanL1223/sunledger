@@ -69,7 +69,7 @@ The installer's own time is not in our cost. It sets the battery from the maker'
 | 20% of tests are refunded | 2,265 tests, 1.0% | 5,661 tests, 2.6% |
 | 40% of tests are refunded | 3,637 tests, 1.7% | 9,091 tests, 4.2% |
 
-Refund rows replace the A$8 line with the lost price, and count every test run. Only an "unclear" result is refunded or repeated free. The other three are answers: "meets" (95% or more of the quote), "close" (under, but not clearly short) and "short" (clearly under 85%).
+Refund rows replace the A$8 line with the lost price, and count every test run. Only an "unclear" result is refunded or repeated free. The other three are answers: "meets" (95% or more of the quote), "close" (85% to under 95%) and "short" (clearly under 85%).
 
 The insurance is professional indemnity: cover in case someone relies on a wrong report. Get a real quote first.
 

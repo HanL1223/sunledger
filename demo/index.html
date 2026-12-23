@@ -1425,7 +1425,7 @@ const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, agree: 0.05, idleMs: 72e5
 const DAY_MS = 864e5;
 const NOTE = {light: "Part of the test was in daylight, so solar could change the result.", reads: "Some readings that night are missing or are not actual reads.",
   load: "Power use moved too much around the test to judge the battery.", over: "The result is well over the quote, so something else must have changed during the test.",
-  nights: "This needs a second night that agrees.", full: "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."};
+  nights: "This needs a second night that agrees.", maybe: "It looks under 85% of the quote, but power use moved too much to be sure.", full: "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."};
 function readNem12(text, mainOnly) {
   const data = new Map(), meters = new Set();
   const notActual = new Set();
@@ -1495,12 +1495,13 @@ function assessTest(text, quoted, reserve, full, windows) { // no windows means 
   if (!repeats) notes.push(NOTE.nights);
   if (!notes.length && ratio >= METER.meets && (best.estimate - best.margin) / expected >= METER.short) return result("meets");
   if (!full) notes.push(NOTE.full);
-  return result(notes.length ? "unclear" : (best.estimate + best.margin) / expected < METER.short ? "short" : "close");
+  if (!notes.length && ratio < METER.short && (best.estimate + best.margin) / expected >= METER.short) notes.push(NOTE.maybe);
+  return result(notes.length ? "unclear" : ratio < METER.short ? "short" : "close");
 }
 const TEST = {text: null, name: "", site: "home"};
 const VERDICT = {
   meets: ["check", "", "Holds what was quoted", "The meter shows the battery gave about as much energy as promised."],
-  close: ["check", "", "Under the quote, but not clearly short", "Two nights agree. Energy is always lost as heat, which can explain a small gap."],
+  close: ["check", "", "A little under the quote", "Two nights agree. Energy is always lost as heat, which can explain a small gap."],
   short: ["warn", "bad", "Looks short", "Well below the quote, on two nights that agree. Take this to the installer."],
   unclear: ["info", "info", "Not clear yet", "We cannot say yet. The reason is below. If you paid, we test again free or refund you."],
 };
@@ -1526,7 +1527,7 @@ function renderTest() {
       <button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button></form>
       <p class="small muted mt">The file is read in this browser and never uploaded.</p></div></div>
     <div id="test-result" aria-live="polite"></div>
-    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we say "not clear yet".</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is under the quote, but not clearly short. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on both nights. That is why two nights must agree. It can still happen: in a computer test, a 30 kWh battery passed as 40.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
+    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we say "not clear yet".</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is a little under the quote, which heat loss can explain. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on both nights. That is why two nights must agree. It can still happen: in a computer test, a 30 kWh battery passed as 40.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
   const run = () => { if (TEST.text) showTest(); };
   $("#test-body").querySelectorAll("[data-kind]").forEach(b => { b.onclick = () => { Object.assign(TEST, {site: b.dataset.kind, text: null}); renderTest(); $(`[data-kind="${TEST.site}"]`).focus(); }; });
   $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
