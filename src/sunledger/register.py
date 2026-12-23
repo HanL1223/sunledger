@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import median
 
-CONSENT_VERSION = "2026-12-24b"
+CONSENT_VERSION = "2026-12-24c"
 MIN_OWNERS = 10  # smallest number of different owners in a group that may leave the register
 OUTCOMES = ("none", "fixed", "replaced", "refunded", "refused", "open")
 BANDS = ((10, "under 10 kWh"), (20, "10-20 kWh"), (50, "20-50 kWh"), (100, "50-100 kWh"))

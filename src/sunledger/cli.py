@@ -270,7 +270,7 @@ def main() -> None:
     a = actions.add_parser("add", help="add consented tests from a CSV and print each owner's receipt")
     a.add_argument("tests")
     a.set_defaults(func=_register_add)
-    a = actions.add_parser("withdraw", help="delete one test at the owner's request")
+    a = actions.add_parser("withdraw", help="delete every test of one site at the owner's request")
     a.add_argument("receipt")
     a.set_defaults(func=_register_withdraw)
     a = actions.add_parser("outcome", help="record what happened after the test")

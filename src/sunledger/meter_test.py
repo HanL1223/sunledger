@@ -200,7 +200,7 @@ def trace(lines: Iterable[str], night: Night, home: bool) -> list[tuple[int, flo
 
 @dataclass(frozen=True)
 class Study:
-    """Tally for the free home tests. The rule is in docs/BUSINESS_REVIEW.md."""
+    """Tally for the first home tests. The rule is in docs/BUSINESS_REVIEW.md."""
 
     homes: int
     usable: int
