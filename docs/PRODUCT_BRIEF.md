@@ -3,7 +3,7 @@
 *"Carfax for Australia's home batteries."* Independent, retailer-neutral health records for home solar + battery systems.
 Status: pre-pilot concept, 20 Nov 2026 (market facts refreshed 25 Nov 2026; data sources and owned-data strategy 22 Dec 2026). Everything in the demo runs on **synthetic data**, and battery brands and models in it are fictional; items marked **[assumption]** are hypotheses to validate in the pilot.
 
-> **Plan change, 23 Dec 2026.** After a [business review](BUSINESS_REVIEW.md), the first product is a capacity test from the owner's own smart meter file (`meter_test.py`, built). It needs no API and no hardware. The meter kit, handover app and API connections described below are later options, not the starting point, and nothing more is built until the review's six-week test passes. Where this brief and the review differ, the review is current.
+> **Plan change, 24 Dec 2026.** After a [business review](BUSINESS_REVIEW.md), the first paying customer to try is a business with a 20–200 kWh battery, using a capacity test from the site's own smart meter file (`meter_test.py`, built). Homes test for free. Consented results build a [test register](DATA_PLAN.md). The meter kit, handover app and API connections described below are later options, and nothing more is built until businesses pay for tests. Where this brief and the review differ, the review is current.
 
 ## Background: why this exists
 
@@ -109,9 +109,9 @@ flowchart LR
 - **Installer:** one fleet view across OEM portals; fewer and cheaper callbacks; a handover record showing each system delivered its quoted capacity and expected output (useful in disputes; it does not cover the wiring and labelling items CER inspects); peer benchmark as a marketing asset. *vs Solar Analytics:* battery-health and warranty-evidence focus, independent of any device maker.
 - **Insurer / lender (underwriter):** an independent, verifiable condition record for an asset that is currently priced blind; portfolio concentration by brand/age; owner-consented and auditable. *vs OEM data:* cross-brand, not self-reported by the manufacturer; corroborated by the smart meter where CDR is connected.
 
-## 8. First test (six weeks), then the pilot
+## 8. First tests, then the pilot
 
-First, the test in the [business review](BUSINESS_REVIEW.md#the-test-six-weeks-under-a500): 30 homes, 25 usable results, 3 or more that look short, and 3 installers who pay up front. If it fails, stop. The table below applies only after it passes and only if customers ask for continuous monitoring.
+First, the steps in the [business review](BUSINESS_REVIEW.md#go-or-stop): ten calls with 2 paid bookings, then 10 paid business tests. If either fails, stop. The table below applies only after they pass and only if customers ask for continuous monitoring.
 
 ### Later pilot (12 weeks, one VIC installer)
 

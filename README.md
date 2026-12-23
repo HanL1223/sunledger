@@ -1,24 +1,26 @@
 # SunLedger
 
-**An independent health record for home batteries in Australia.**
+**An independent test of how much a battery really holds, for Australian businesses and homes.**
 
 > Early concept with a working demo; no customers yet. All demo data is synthetic, and every person, company and battery brand in it is fictional ([details](#what-is-real-vs-simulated)).
 
 ## At a glance
 
-**What it does first.** Checks whether a home battery holds the capacity on the quote, using the smart meter already on the house. The owner empties the battery to the grid after dark and loads their meter file. No battery account, no extra hardware.
+**What it does.** Checks whether a battery holds the capacity on the quote, using the smart meter already on the site. The battery is emptied one night, and the meter file shows what it supplied. No battery account and no extra hardware.
 
-**Business model.** The self-test is free. A reviewed report for a dispute costs A$99, and installers pay A$20 for each job they test. Fleet monitoring (A$1–3 per site a month) and certificates for insurers and lenders (A$20–50 each) come later. All prices are untested.
+**Business model.** Businesses with larger batteries (20–200 kWh) pay A$290 for a test when the battery is handed over. Homes test for free, which helps check the method. Prices are untested.
 
-**How we use APIs.** The first test needs none. APIs come later, to track a battery's health every day. We never sell API data or put it in a dataset.
+**What becomes ours.** With consent, each test adds to a register of measured results that nobody else holds. See the [data plan](docs/DATA_PLAN.md).
 
-**Is it working?** The meter test works today, on a sample file; it has not been run on a real home yet. The rest of the demo uses made-up data. The code for four APIs is written and tested against sample responses, but **no API has been called with a real account yet**.
+**How we use APIs.** The test needs none. Battery makers' APIs could later track health every day, but that data is borrowed, so it never goes in the register.
 
-**Is it worth doing?** As a six-week, low-cost test, yes. Demand is not proven. See the [business review](docs/BUSINESS_REVIEW.md) for the evidence, the sums and when to stop.
+**Is it working?** Both tests and the register work on sample files. Neither test has been run on a real site yet. The rest of the demo uses made-up data. The code for four APIs is written and tested against sample responses, but **no API has been called with a real account yet**.
+
+**Is it a good business?** Not proven. Home testing alone is too small. The next step is ten calls to see if businesses will pay. See the [business review](docs/BUSINESS_REVIEW.md).
 
 | Source | What we use it for | Can we use it today? | ABN needed? | Our code |
 |---|---|---|---|---|
-| **Owner's smart meter file** | The capacity test | **Yes.** The owner downloads it and gives it to us; nothing to register | No | **Built** |
+| **Customer's smart meter file** | The capacity test, home and business | **Yes.** The customer downloads it and gives it to us; nothing to register | No | **Built** |
 | Open-Meteo | Sunlight, to work out expected solar output | **Yes, no account needed.** Free for non-commercial use only | No | Built |
 | Enphase | Solar, battery and home energy use | **Yes, self-serve.** Battery data may need a paid plan | Not asked for in the docs | Built |
 | SolarEdge | Battery capacity, charge and energy | **Yes, self-serve.** Left Australia in Nov 2026, so existing systems only | No: your own name is accepted as the company name (user guides) | Built |
@@ -36,7 +38,7 @@
 
 Sign-up rules checked 22 Dec 2026 from public docs and user guides; we have not submitted any application. Steps and links: [docs/REAL_DATA.md](docs/REAL_DATA.md#registration-and-abn).
 
-**Try it:** open [demo/index.html](demo/index.html) and choose *Test a battery*, or run `uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5 --started-full`.
+**Try it:** open [demo/index.html](demo/index.html) and choose *Test a battery*, or run `uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5 --started-full`. For a business site, choose *Business* on the same page.
 
 **Contents:** [At a glance](#at-a-glance) · [In 60 seconds](#in-60-seconds) · [Problem](#the-problem) · [Solution](#the-solution) · [Why now](#why-now) · [Insight and moat](#insight-and-moat) · [Demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart)
 
@@ -44,20 +46,24 @@ Sign-up rules checked 22 Dec 2026 from public docs and user guides; we have not 
 
 ## In 60 seconds
 
-- **What it is.** An independent check on home batteries. It starts with one question: does the battery hold the usable kWh on the quote? If owners and installers want it, SunLedger then tracks health against the warranty and writes evidence for a dispute.
-- **Who it helps.** Owners get proof, not a feeling. Installers see problems before the customer calls and can prove a good handover. Later, insurers and lenders can check a battery's condition.
-- **What it never does.** It never sells raw data and never controls the battery. It sells tests and reports made at the owner's direction, installer tools and, later, de-identified comparisons built from owners' own tests.
+- **What it is.** An independent check on batteries. It answers one question: does the battery hold the usable kWh on the quote?
+- **Who it helps.** A business gets proof before it accepts or pays for a battery. A good installer can show the job was done right. A homeowner gets a free answer.
+- **What it never does.** It never sells raw data and never controls the battery. It sells tests and, much later, totals that identify nobody.
 
 ```mermaid
 flowchart LR
-  FILE["Owner's smart meter file<br/>after a night discharge"] -- "now" --> SL["SunLedger<br/>measured vs quoted kWh"]
-  API["Battery maker's API,<br/>owner consents, read-only"] -. "later" .-> SL
-  SL --> SELF["<b>Self-test result</b><br/>for the owner<br/>Free"]
-  SL --> TEST["<b>Capacity test per job</b><br/>for the installer<br/>A$20 each"]
-  SL -.-> LATER["<b>Daily health, evidence packs,<br/>certificates</b><br/>later"]
+  FIND["Business about to<br/>accept a battery"] --> PAY["Books a test<br/>A$290"]
+  PAY --> OK["Owner agrees<br/>in writing"]
+  HOME["Homeowner<br/>free test"] --> OK
+  OK --> RUN["Battery emptied one night<br/>meter file loaded"]
+  RUN --> REP["<b>Report</b><br/>measured vs quoted kWh"]
+  REP --> AGAIN["Test again<br/>each year"]
+  AGAIN --> RUN
+  REP -- "only if they opt in" --> REG["<b>Test register</b><br/>results nobody else holds"]
+  REG -.-> TOT["Shared totals<br/>groups of 10 or more"]
 ```
 
-Solid line: works now. Dotted line: later, only if the first test shows demand. Prices are hypotheses. Raw data is never sold.
+Solid lines work now on sample files. The dotted line waits for enough tests. Prices are guesses to test. Raw data is never sold.
 
 ## The problem
 
@@ -73,7 +79,8 @@ Solid line: works now. Dotted line: later, only if the first test shows demand. 
 
 SunLedger builds one read-only health record per home, across brands.
 
-- **Meter test (works now).** The owner charges the battery full, discharges it to the grid after dark, then loads the smart meter file. With no solar, every kWh exported came from the battery: a measured minimum. Adding what the house used gives an estimate to compare with the quote: 95% or more holds up, under 85% looks short, and between them is not clear, because inverter losses count against the battery. These limits are provisional. A low result only counts if the battery started at 100%, and a second night that agrees makes it much stronger.
+- **Business test (works now).** For sites that cannot export. The battery stays idle for two hours, is run until it stops, then stays idle for two more. What it supplied is the site's usual load minus what the meter recorded. The report states a margin of error, and says "not clear yet" if the site's load moved too much.
+- **Home test (works now).** The owner charges the battery full, discharges it to the grid after dark, then loads the smart meter file. With no solar, every kWh exported came from the battery: a measured minimum. Adding what the house used gives an estimate to compare with the quote: 95% or more holds up, under 85% looks short, and between them is not clear, because inverter losses count against the battery. These limits are provisional. A low result only counts if the battery started at 100%, and a second night that agrees makes it much stronger.
 - **Handover check from daily data (demo).** With a maker's API connected, the first 60 days of data are compared with the quote. Below 95% is a *handover shortfall*: an install issue that goes to the installer, not the manufacturer.
 - **Health over time.** Capacity against the warranty curve (70% at 10 years), round-trip efficiency, and solar output against the weather. A 0 to 100 health score with every component shown.
 - **Alerts and evidence packs.** Each finding says what it means and who should act. A printable report for a warranty or Australian Consumer Law claim, addressed to the right party. AI writes only the summary paragraph; every number comes from the data. It is not legal advice.
@@ -95,9 +102,9 @@ SunLedger builds one read-only health record per home, across brands.
 
 **Insight.** Almost every home with a new battery already has a smart meter that belongs to neither the battery maker nor the installer. After dark, that meter can measure the battery. So the first check needs no permission from the battery maker and no new device.
 
-**Moat: the results.** Each test adds a measured capacity by brand, size and age, given to us by the owner under our own terms. We have not found anyone publishing this for Australian homes. Repeat tests show ageing, and asking what happened after a report shows which claims succeed.
+**Moat: the register.** Each consented test adds a measured result against the quote, the shape of the test, and what happened next. Battery makers do not see the quote, and each sees only its own brand. We have not found anyone publishing this for Australian sites.
 
-**Honest limits.** The method is easy to copy; only the results build a lead, and they matter only at scale (we assume about 1,000 tested homes before any data product). It is also not proven that many batteries fall short. If they do not, there is no business here.
+**Honest limits.** The method is easy to copy. Customers stay free to share their own data, so only our collection is exclusive, and it takes years to matter. It is also not proven that many batteries fall short. If they do not, there is no business here.
 
 ## See it in the demo
 
@@ -189,37 +196,37 @@ The **Consumer Data Right (CDR)** is a government scheme that lets people share 
 
 **What is sold, and what is not.** An owner's consent does **not** give SunLedger the right to resell data, and platform terms restrict onward sharing: the [Tesla Fleet API Agreement][tesla-agreement] §5.6.7 bars making user data available "to any third party other than to Users in the Application, without a valid legal basis". SunLedger never sells raw data, and never puts API or CDR data in a dataset or de-identified product. Reports and installer tools for a consenting site may use API readings where the maker's terms allow. It sells:
 
-- **Tests and reports at the owner's direction:** the capacity test, evidence packs, and later certificates to one named insurer or lender.
-- **Installer tools:** tests per job, and later fleet triage.
-- **Later, de-identified comparisons from owners' own tests:** how often batteries fall short, by brand, size and age, from owners who opted in, in groups of 10 or more, after a de-identification check. Battery data tied to a home is likely personal information, so SunLedger follows the Privacy Act from day one.
+- **Tests:** a measured result and report for one site.
+- **Later, shared totals:** how often batteries fall short, by brand and size, from customers who opted in, in groups of 10 or more. SunLedger follows the Privacy Act from day one.
 
 | Who pays | For what | Price (hypothesis) | When |
 |---|---|---|---|
-| Owner | Self-test | Free | Now |
-| Owner | Reviewed report for a dispute or home sale | A$99, once | After the first 30 homes |
-| Installer | Capacity test per job | A$20 per test | After the first 30 homes |
+| Business with a 20–200 kWh battery | Capacity test at handover | A$290 per site | Now, after ten calls |
+| Same business | Repeat test before a warranty anniversary | A$190 | A year later |
+| Homeowner | Self-test | Free | Now |
+| Homeowner | Reviewed report for a dispute | A$99 | Only if asked |
 | Installer | Fleet triage | A$1–3 per site per month | Later, needs API access |
-| Insurer or lender | A verifiable health certificate | A$20–50 per certificate | Phase 2, one partner |
+| Insurer or lender | A verifiable health certificate | A$20–50 per certificate | Later, with one partner |
 
-**How big is it?** Testing alone is small: 30% of 20,000 installs a month at A$20 is about A$1.4 million a year. It gets big only if a measured test becomes a normal step for rebates, warranties or virtual power plants. The sums are in the [business review](docs/BUSINESS_REVIEW.md#the-numbers).
+**How big is it?** Unknown. It takes about 1,030 business tests a year to cover A$300,000 of costs, or about 3,030 home reports. We do not know how many business batteries are installed. The evidence is in the [business review](docs/BUSINESS_REVIEW.md#the-numbers).
 
-**Meter kit: later, if at all.** A SunLedger meter fitted at install would give minute-by-minute data, but costs about A$250–600 a home by our estimate. We would only offer it to customers who ask for continuous monitoring. The earlier design is kept in the [data access review](docs/DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data).
+**Not being built.** A SunLedger meter kit, more battery APIs and data products all wait until businesses pay for tests. The kit's design is kept in the [data access review](docs/DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data).
 
 ## Go-to-market
 
-1. **30 battery owners, Victoria first,** where every electricity distributor offers a free meter data download.
-2. **Installers who sell on quality,** or who already have an unhappy customer.
-3. **Rebate apps** (Formbay, GreenDeal and similar) that installers already use for every job, as a channel for the test.
-4. **Insurers, lenders and virtual power plants** only once there are enough results to show them.
+1. **Ten calls:** five commercial battery installers and five businesses that bought a battery.
+2. **Handovers in NSW,** where rebates for business batteries opened in September 2026.
+3. **Free home tests, Victoria first,** where every distributor offers a meter data download.
+4. **Lenders, insurers and virtual power plants** only once there are enough results to show them.
 
 ## Risks: what has to be true
 
 | Assumption | Why it might fail | How we test it |
 |---|---|---|
-| Batteries fall short often enough to matter | The regulator's chair says no battery has failed in 600,000+ installs; reported defects are wiring and labels | 30 real homes: 3 or more must look short, or we stop |
+| Businesses will pay for an independent test | None has been asked. The NSW rebate does not need one, and engineering firms could offer it | 2 of 10 pay A$290 up front, or we stop |
+| Batteries fall short often enough to matter | The regulator's chair says no battery has failed in 600,000+ installs; reported defects are wiring and labels | 10 paid business tests: at least 1 finds a real problem |
 | Owners can run the test | Some plans, export limits and virtual power plants block it; the file arrives a day or more later | 25 of 30 homes give a usable result |
-| Installers will pay for a test that can show their own mistake | Many will not want to know | 3 of 10 pay up front for 20 tests at A$20 |
-| The result is accurate enough for a dispute | 30-minute data, inverter losses, an estimated house load | Repeat tests on the same home; report only the measured minimum as fact |
+| The result is accurate enough for a dispute | 30-minute data, inverter losses, and a site load that moves | Check the method on public data from 21 real batteries; state a margin of error |
 | Free or built-in checks do not win | At least one free battery health check exists; makers can show their own health figure | Ask owners why they would or would not pay |
 | API access holds, for later features | Approvals, unpublished terms; two built brands left Australia in 2026 | No more API work until the first test passes |
 | Data products find buyers | The value of energy data is "not widely understood" (Wattwatchers' ARENA project); the dataset will start small and skewed to people with a problem | No data product before about 1,000 tested homes |
@@ -230,12 +237,12 @@ Rules that do not change: separate consent for each purpose, recorded as an appe
 
 ## Next steps
 
-Six weeks, under A$500. The rules are in the [business review](docs/BUSINESS_REVIEW.md#the-test-six-weeks-under-a500), and the messages, consent wording and steps are in the [field test kit](docs/FIELD_TEST.md).
+The rules are in the [business review](docs/BUSINESS_REVIEW.md#go-or-stop). The questions, consent wording and steps are in the [field test kit](docs/FIELD_TEST.md).
 
-1. **Test 30 real homes** with the meter test, starting with friends and Victorian owner groups.
-2. **Ask 10 installers to pay** for 20 tests up front at A$20 each.
-3. **Ask one rebate app** whether a capacity test would fit in its workflow.
-4. **Decide.** Go on only if 25 homes give a usable result, 3 or more look short, and 3 installers pay. If not, stop.
+1. **Make ten calls.** Go on if 2 businesses or installers pay A$290 up front. If not, stop.
+2. **Check the method** on the public data from 21 real home batteries ([data plan](docs/DATA_PLAN.md#next)).
+3. **Have a privacy lawyer check** the consent wording.
+4. **Run 10 paid business tests,** with free home tests alongside.
 
 Do not build the meter kit, more API connections or data products before then.
 
@@ -243,6 +250,8 @@ Do not build the meter kit, more API connections or data products before then.
 
 - **Usable kWh:** the energy a battery can actually deliver. The price and the rebate are based on it.
 - **Meter test:** charge the battery full, discharge it to the grid after dark, and read what the smart meter recorded.
+- **Business test:** the same check for sites that cannot export, based on how the site's grid use drops while the battery runs.
+- **Test register:** SunLedger's own record of consented results. It holds no names, addresses, meter numbers or test dates.
 - **NEM12:** the standard file format for detailed smart meter readings in the eastern states. Times are in AEST.
 - **Handover shortfall (demo):** the battery held less than 95% of the quoted usable kWh over its first 60 days.
 - **Owned data:** data the owner gives SunLedger directly, under SunLedger's own terms, as opposed to data borrowed through a manufacturer's API.
@@ -290,8 +299,9 @@ git clone https://github.com/HanL1223/sunledger && cd sunledger && uv sync && uv
 | `uv run sunledger evidence-pack S0001 [--kind certificate_summary] [--out pack.html]` | Render an evidence pack to printable HTML |
 | `uv run sunledger certificate issue S0001 --to "Harbourline Home Insurance"` | Issue a certificate to the recipient named in the owner's consent |
 | `uv run sunledger certificate verify SLC-...` | Verify a certificate |
-| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10] [--started-full]` | Capacity test from an owner's smart meter file; needs no `build` and no account |
+| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10] [--started-full]` | Home test from a smart meter file; needs no `build` and no account. Add `--start` and `--end` for a business test |
 | `uv run sunledger meter-study <homes.csv>` | Tally many homes and print the go or stop decision |
+| `uv run sunledger register add <tests.csv>` | Keep consented results and print each owner's receipt. Also `withdraw`, `outcome` and `dataset` |
 | `uv run --env-file .env sunledger connect <source>` and `pull-live` | Real data for one home (see [Real data](#real-data)) |
 
 **Settings** (environment variables): `SUNLEDGER_SEED`, `SUNLEDGER_SITES`, `SUNLEDGER_AS_OF` (default `2026-11-19`), `SUNLEDGER_HISTORY_START` (default `2025-08-01`), `SUNLEDGER_SYNTHETIC` (default `1`), `SUNLEDGER_LIVE` (default `0`), `SUNLEDGER_LLM_MODEL` (Claude model for the optional narrator), `SUNLEDGER_HOME` (repo root override).
@@ -410,7 +420,8 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 | Capacity estimate uncertainty | Assumed about ±3 points, not yet validated |
 | Homes, owners, faults, weather, installers, insurers, lenders, consents | Synthetic and seeded (reproducible) |
 | OAuth sign-in, notifications, authentication | Mocked; the API returns real-format authorise URLs |
-| Meter test (*Test a battery*) | Real method, made-up sample file; not yet run on a real home |
+| Home and business tests (*Test a battery*) | Real methods, made-up sample files; not yet run on a real site |
+| Test register | Works; holds no real tests yet |
 | SunLedger meter kit, outcome logging | Later options; not built and not in the demo data |
 | Pricing, test targets, revenue sums | Hypotheses and estimates |
 
@@ -418,12 +429,13 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 
 ```
 docs/PRODUCT_BRIEF.md          background, problem, personas, requirements, consent model, data sources, metrics
-docs/BUSINESS_REVIEW.md        is it doable, valuable and worth doing; when to stop
-docs/FIELD_TEST.md             messages, consent wording and steps for the first 30 homes
+docs/BUSINESS_REVIEW.md        is it a good business; when to stop
+docs/DATA_PLAN.md              data to start with, what only we hold, and consent
+docs/FIELD_TEST.md             call questions, consent wording and test steps
 docs/DATA_ACCESS_REVIEW.md     who holds the data, brand coverage, access strategy, edge cases
 docs/REAL_DATA.md              live APIs: status, access steps, costs, limits, terms, commands
 docs/images/walkthrough/       demo screenshots used in this README
-examples/                      sample smart meter file and tally (made up)
+examples/                      sample smart meter files and test lists (made up)
 demo/index.html                generated single-file demo (inline CSS/JS/SVG, data embedded)
 src/sunledger/
   cli.py                       `sunledger` console script
@@ -434,7 +446,8 @@ src/sunledger/
   warehouse/                   DuckDB connection, raw landing, dbt runner
   live/                        live mode: OAuth, real-API adapters and mapping, Open-Meteo, pull-live
   evidence/                    narrators (template or Anthropic) and evidence-pack builder
-  meter_test.py                capacity test from a smart meter file (the demo page runs the same method)
+  meter_test.py                home and business tests from a smart meter file (the demo page runs the same methods)
+  register.py                  the test register: consent, receipts, withdrawal and safe totals
   certificates.py              issue and verify, canonical JSON, SHA-256 IDs
   api.py                       FastAPI service
   export.py                    marts -> demo/index.html

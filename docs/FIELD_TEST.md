@@ -1,52 +1,73 @@
 # SunLedger field test kit
 
-Everything needed to test 30 real homes in six weeks. The go or stop rules are in the [business review](BUSINESS_REVIEW.md#the-test-six-weeks-under-a500).
+For the first calls and tests. The go or stop rules are in the [business review](BUSINESS_REVIEW.md#go-or-stop).
 
-## 1. Who to ask
+## 1. Calls first (15 minutes each)
 
-- Homes with a battery, a smart meter and permission to export. Start in Victoria, where the meter download is easiest.
-- Mix brands and installers. **Do not only ask people who are already unhappy**, or the result will look worse than it is. Record how you found each home.
-- Leave out homes on life support, on a plan that bars battery exports, or in a virtual power plant that has not agreed.
+Five commercial battery installers and five businesses that bought a 20–200 kWh battery.
 
-## 2. Message to owners
+**Installer**
+
+1. How do you show the customer the battery holds what you quoted?
+2. When did a customer last question it? What did it cost you?
+3. Show the business result page. Who would want this: you or your customer?
+4. "A test is A$290, paid up front. Do you want one for your next handover?"
+
+**Business owner**
+
+1. What did you check before you made the last payment?
+2. How would you know if it held 20% less than the quote?
+3. "A test is A$290, paid up front. Do you want one?"
+
+Only a payment counts as a yes.
+
+## 2. Consent, before any file
+
+Plain wording to start from, not legal advice. Have a privacy lawyer check it first.
+
+> I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it.
+>
+> Optional. My result is the same either way:
+>
+> ☐ SunLedger may keep my test result, battery details, state and the shape of the test. It will not keep my name, address, meter number, test date or meter file with them.
+>
+> ☐ SunLedger may count my result in shared totals, only in groups of 10 or more tests.
+>
+> I can withdraw at any time with my receipt, and my record will be deleted. Totals already shared cannot be recalled. My own data stays mine to use anywhere.
+
+An installer cannot sign this for its customer.
+
+## 3. Business test
+
+1. Record the usable kWh on the quote, brand, model, year installed and any reserve setting.
+2. Pick a night when the site runs steadily. Do not test a battery that backs up anything critical.
+3. Charge to 100% and take a photo of the screen.
+4. From 8 pm AEST, keep the battery idle for two hours.
+5. The installer discharges it until it stops, and writes down the start and end times.
+6. Keep it idle for two more hours. Finish by 4 am AEST.
+7. Download the detailed (NEM12) file.
+
+```
+uv run sunledger meter-test site.csv --quoted 40 --start "2026-12-08 22:00" --end "2026-12-08 23:45" --started-full
+```
+
+## 4. Home test
+
+Free. Leave out homes on life support, on a plan that bars battery exports, or in a virtual power plant that has not agreed. **Do not only ask people who are already unhappy.**
 
 > Hi [name], I'm testing a simple way to check whether a home battery holds what was quoted. You charge it full, let it empty to the grid after dark on two nights, then send me your smart meter file. It takes about 20 minutes of your time, and you get your result free. The battery will be empty overnight on both nights. Would you like to try it?
 
-## 3. What the owner agrees to
+1. Charge to 100% and take a photo of the app.
+2. After 8 pm AEST, discharge to the grid until it stops, then leave the battery off for two hours.
+3. Repeat on a second night, then download the detailed (NEM12) file.
 
-Get a yes in writing before accepting a file. This is plain wording to start from, not legal advice.
+## 5. Keep the results
 
-> I agree that SunLedger may use my smart meter file and battery details to test my battery and send me the result. It may count my result, without my name, address or meter number, in totals across all homes. It will not sell my file or share it. I can ask for it to be deleted at any time.
-
-## 4. Steps for each home
-
-1. Record the brand, model, install date, **usable** kWh on the quote, any reserve setting, and how you found the home.
-2. The owner charges to 100% and takes a photo of the app.
-3. After 8 pm AEST, they discharge to the grid until it stops, then leave the battery off for two hours.
-4. They repeat it on a second night.
-5. They download the detailed (NEM12) file and send it.
-6. Send them the summary from *Test a battery* in the demo.
-
-## 5. Keep the tally
-
-Keep one row per home in `field-test/homes.csv`, next to the files:
-
-```csv
-home,file,quoted_kwh,reserve_pct,started_full
-Home 1,home-1.csv,13.5,0,yes
-```
+Keep one row per site in `field-test/tests.csv`. The columns are in the [data plan](DATA_PLAN.md#using-the-register).
 
 ```
-uv run sunledger meter-study field-test/homes.csv
+uv run sunledger meter-study field-test/tests.csv    # results; the go or stop tally is for home tests
+uv run sunledger register add field-test/tests.csv   # keeps consented results and prints each receipt
 ```
 
-It prints each home, the totals and the decision. Try it with `examples/meter-study-sample.csv`. **Never commit real meter files:** they show when people are home. Git ignores the `field-test/` folder.
-
-## 6. Installer call (15 minutes)
-
-1. When did a customer last say their battery holds less than promised? What did it cost you?
-2. How did you settle it? What proof did you have?
-3. Show the result page. What would you do with this?
-4. "Twenty tests are A$20 each, paid up front. Do you want them?"
-
-Only a payment counts as a yes.
+**Never commit real meter files:** they show when people are home. Git ignores the `field-test/` folder.

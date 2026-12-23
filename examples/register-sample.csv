@@ -1,0 +1,4 @@
+home,file,quoted_kwh,reserve_pct,started_full,start,end,state,brand,model,install_year,found_via,consent_test,consent_dataset
+Home A,meter-test-sample.csv,13.5,0,yes,,,VIC,Ondelle,Ondelle 14,2026,owner group,yes,yes
+Shop B,business-test-sample.csv,40,0,yes,2026-12-08 22:00,2026-12-08 23:45,NSW,Halvora,Halvora 40,2026,installer,yes,yes
+Home C,meter-test-sample.csv,10,0,yes,,,VIC,Ondelle,Ondelle 10,2026,owner group,no,no

@@ -1,93 +1,88 @@
 # SunLedger business review
 
-A sceptical outsider's review, in the style of a startup accelerator application, from public sources on 23 December 2026. No customer has been interviewed. Prices, volumes and thresholds marked *assumed* are guesses to test.
+A sceptical outsider's review from public sources, updated 24 December 2026. It replaces the 23 December version. No customer has been interviewed. Figures marked *assumed* are guesses to test.
 
 ## Verdict
 
-**Doable: yes. Valuable: not proven. Worth doing: yes, as a six-week test that costs almost nothing.** The earlier plan (a meter kit on every install) was too heavy to start with, so it moves to later.
+**Not a good business yet as a home testing service. The better customer to try is a business with a larger battery.** Do ten calls before building anything else.
 
 | Question | Answer |
 |---|---|
-| Can we build it? | Yes. The first check now needs only the owner's smart meter file: no battery account, no hardware. It is built and works on a sample file. It has not been run on a real home yet. |
-| Does anyone need it? | Unclear. Complaints are up, but nobody has shown that batteries often fall short of the quoted capacity. |
-| Will anyone pay? | Unclear. A similar independent battery check sells for electric cars. |
-| Is it a big company? | Not as a testing service. Only if a measured capacity test becomes a normal, or required, step for rebates, warranties or virtual power plants. |
+| Can we build it? | Yes. Home and business tests work on sample files. Neither has been run on a real site. |
+| Will homeowners pay? | Probably not enough of them. |
+| Will businesses pay? | Unknown. More money is at stake on each site, and buyers are advised to ask for an independent capacity test. |
+| Can we build a dataset nobody else has? | Yes, slowly, and only with consent. See the [data plan](DATA_PLAN.md). |
 
 ## What the evidence says
 
-**For**
+**Independent battery testing is a real business, for used cars.** Aviloo has [more than 750 customers and raised €30 million][aviloo] in February 2026. In Australia, Pickles found that a battery certificate [added about 6%][pickles] to a used electric car's price. People pay because a car is being sold.
 
-- The market is large: more than 640,000 batteries since July 2025, and almost 60% of inspected installs were substandard ([ABC, Dec 2026][abc-fraud]).
-- Consumer reports about batteries and new energy services rose 107% in a year (ACCC, July 2026).
-- Paying for an independent battery check is normal elsewhere: [EV360][ev360] sells electric car battery certificates from A$199.
-- Grid planners already discount batteries. Western Australia's 2026 outlook reportedly counts only half of the capacity of some household batteries ([Uptick, Nov 2026][uptick]).
+**Homes have no moment like that.**
 
-**Against**
+- A battery bought with the federal discount [must stay at the house][retain] until after 2030, or the end of its warranty if that is later.
+- The closest local comparison, Solar Analytics, [costs A$6 a month][sa] and was bought by Catch Power in 2024.
+- [Solarsafe][solarsafe] already sells independent home inspections for A$249.
+- The federal program now [closes on 31 December 2029][close], a year early.
+- The regulator's chair says [no battery system has failed][abc] in more than 600,000 installs.
 
-- The regulator's chair says no battery system has failed in more than 600,000 installs ([ABC][abc-fraud]). The reported defects are wiring, labels and sales conduct, not missing capacity.
-- Installs fell from a record 68,598 in April 2026 to just over 20,000 in May ([ABC, Jul 2026][abc-fall]). A business that needs new installs is exposed to rebate changes.
-- Rebate apps such as [Formbay][formbay] and GreenDeal already collect serial numbers, photos and checklists. A second handover app would duplicate them.
-- A free service already offers [independent battery health checks][hbh] to homeowners. We could not see how it works or earns money.
+**Businesses may be different.**
 
-## What changes
+- NSW opened rebates for [20–200 kWh business batteries][bess4] in September 2026.
+- Buying guides tell businesses to ask whether [an independent party will test capacity][pvb].
+- **Against:** the NSW rebate sets usable capacity from a list, so it does not need a test. Engineering firms already test large grid batteries. We do not know how many business batteries are installed, or whether anyone would pay.
 
-| Before | Now | Why |
-|---|---|---|
-| Installer fits a meter kit (A$250–600) on every job | Use the smart meter already on the house | No kit cost, no electrician and no change to the job |
-| Battery makers' APIs to start | No API needed for the first check | Access can be refused or withdrawn |
-| Our own handover app with photos | Only the capacity result; later, offer it through rebate apps | Those apps already collect the rest |
-| Installer pays A$100 per handover | A$20 per test (*assumed*) | Cheap enough to try, and close to no work to deliver |
+**In favour of testing at all:** in a Canberra lab program, only [3 of 18 batteries][canberra] in one report finished without a problem. Most were mid-2010s models, so today's may do better.
 
-## How the test works
+## The business flow
 
-1. The owner charges the battery to 100%.
-2. After dark, the owner uses the battery app to discharge to the grid until it stops, then leaves the battery off for two hours. Ideally they repeat it on a second night.
-3. The owner downloads the detailed smart meter file and loads it into SunLedger.
+1. **Find.** A commercial installer or a business owner about to accept a new battery.
+2. **Book.** A$290 per site (*assumed*), paid up front.
+3. **Agree.** The battery's owner signs the test consent. Keeping the result is a separate choice.
+4. **Test.** The installer runs the battery empty one night. The site needs no export and no new equipment.
+5. **Report.** Measured kWh against the quote, with a stated margin of error.
+6. **Resolve.** If it is short, the business takes the report to the installer. We record what happened, if the owner agrees.
+7. **Repeat.** Test again before each warranty anniversary (*assumed* A$190).
 
-There is no solar after dark, so every kWh exported came from the battery. That is a measured minimum. Adding what the house used at the same time gives an estimate, which is compared with the quote.
-
-**Guards against a wrong answer.** A low result counts only if the owner confirms the battery started at 100%. If the battery may not have been emptied, or the readings are not actual reads, the result is "not clear yet". Two nights within 5% of each other count as a repeat.
-
-**Limits.** The file is often in 30-minute steps and arrives a day or more later. The meter sees AC energy after inverter losses, so 85–95% of the quote is reported as "not clear yet". Some retail plans, virtual power plants and export limits prevent the test. It shows that a battery is short, not why. Victoria is the easiest place to start: [every distributor offers a download][vic-data].
-
-**The data is ours to use, with consent.** The owner gives us their own file directly, under our terms. No maker's API terms apply. The Privacy Act still matters, and we never sell a home's data.
+Homes can still test for free. They help check the method and add to the register, but they are not the income.
 
 ## The numbers
 
-These are rough upper limits, not forecasts.
+To cover A$300,000 a year (*assumed*, about two people):
 
-| Line | Sum | A year |
+| Product | Sales needed each year |
+|---|---|
+| Business test at A$290 | about 1,030 |
+| Home report at A$99 | about 3,030 |
+| Installer home test at A$20 | 15,000 |
+
+The business test needs the fewest customers. That does not prove those customers exist.
+
+## Go or stop
+
+| Step | Go on if | Otherwise |
 |---|---|---|
-| Installer tests | 20,000 installs a month × 12 × 30% share × A$20 | A$1.4 million |
-| Owner reports | 1% of 640,000 owners × A$99, once | A$0.6 million, once |
+| 1. Call 5 commercial installers and 5 business owners | 2 pay A$290 up front | Stop |
+| 2. Run 10 paid business tests | 8 give a clear result, and 1 or more finds a real problem | Fix the method once, then stop |
+| 3. Meanwhile, 30 free home tests | 25 are usable | Keep to business sites only |
 
-So testing alone is a small business. It is worth starting because it is cheap and it answers the question that matters: **how often do batteries hold less than the quote?** Nobody appears to have published that for Australian homes. If the answer is "often", insurers, retailers and regulators have a reason to care. If it is "rarely", we stop.
+**Do not build** the meter kit, more battery APIs, certificates or data products before step 2 passes.
 
-## The test: six weeks, under A$500
-
-| Step | Pass | If it fails |
-|---|---|---|
-| 30 real homes run the test, Victoria first | 25 give a usable result | Fix the instructions once, then stop |
-| Count the short ones (under 85% of the quote) | 3 or more of 30 | Demand is not there: stop |
-| Ask 10 installers to buy 20 tests up front at A$20 | 3 pay | Try one rebate app as a partner, then stop |
-
-Thirty homes cannot give an accurate national rate. It is enough to tell "common" from "almost never".
-
-**Do not build** the meter kit, more API connections, certificates or data products until all three pass.
-
-Use the [field test kit](FIELD_TEST.md) to run it. `sunledger meter-study` keeps the tally and prints the decision.
+Use the [field test kit](FIELD_TEST.md) for the calls and consent.
 
 ## Hard questions
 
-- **Why would an installer pay for a test that might show their own mistake?** Many will not. The ones who will are those competing on quality or already in a dispute.
-- **Why won't battery makers do this?** They can show a health figure, but an owner in a dispute with them needs someone else's number.
-- **What stops a copy?** Nothing at first; the method is simple. The lead is the set of results, by brand and age, that builds up with consent.
-- **What is the way to a big company?** Becoming the accepted test: for a rebate audit, a warranty claim or a virtual power plant that needs to know what its batteries can really deliver. None of these is agreed or promised.
+- **Why would an installer pay for a test that may show its own mistake?** Many will not. The buyer may need to be the business that owns the battery.
+- **Why not trust the battery's own screen?** It is the maker's number. In a dispute, the owner needs someone else's.
+- **What stops a copy?** The method is simple to copy. The register is not, once it has years of results.
+- **How does this become big?** Only if a measured test becomes normal when a battery is handed over, financed, insured or sold. Nobody has agreed to that.
 
-[abc-fraud]: https://www.abc.net.au/news/2026-12-10/fraud-claims-solar-home-batter-program/107470154
-[abc-fall]: https://www.abc.net.au/news/2026-07-18/battery-installation-rates-collapse-solar-coaster-strikes-back/106909726
-[ev360]: https://ev360.com.au/
-[uptick]: https://blog.uptickproject.com/australias-home-battery-vpps-the-second-half-from-installations-to-entitlements-e901aae4113c
-[formbay]: https://formbay.com.au/what-we-do
-[hbh]: https://homebatteryhealth.com.au/
-[vic-data]: https://energysorted.com.au/resources/how-to-get-smart-meter-data
+[aviloo]: https://www.electrive.com/2026/02/11/battery-diagnostics-specialist-aviloo-secures-e30-million/
+[pickles]: https://www.globalfleet.com/en/fleet-strategy/global/features/battery-health-starts-factor-fleet-ev-values
+[retain]: https://www.futurepowersolarandelectrical.com.au/post/selling-house-with-solar-and-battery
+[sa]: https://www.solarcobber.com/blog/solar-analytics-review
+[solarsafe]: https://www.solarsafe.au/
+[close]: https://mediarelease.co/au/mr03738-changes-announced-to-the-cheaper-home-batteries-program-11122026.html
+[abc]: https://www.abc.net.au/news/2026-12-10/fraud-claims-solar-home-batter-program/107470154
+[bess4]: https://solargalaxy.com.au/solar-guides/nsw-business-battery-rebate/
+[pvb]: https://www.pvb.com/blog/bess-warranty-and-performance-guarantees-what-ci-buyers-should-check-before-buying/
+[canberra]: https://www.energymatters.com.au/renewable-news/solar-battery-degradation-australia/
