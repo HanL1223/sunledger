@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SunLedger — independent health records for home batteries (demo)</title>
+<title>SunLedger — health records for home batteries (demo)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
@@ -671,7 +671,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <span class="tile"><svg class="ico"><use href="#i-flow"/></svg></span>
           <p class="kicker">How it works</p>
           <h1 tabindex="-1"><span class="l1">You say yes. We test.</span> <span class="l2">You get a <em>report</em></span></h1>
-          <p class="inshort"><span class="tag">In short:</span>we check a battery with the owner's own power meter. It works on sample files today, not yet on a real battery. <mark class="hi">We never sell your raw data</mark>.</p>
+          <p class="inshort"><span class="tag">In short:</span>we check a battery with the owner's own power meter. It works on sample files today, not yet on a real battery. <mark class="hi">We never sell raw data</mark>. A result goes only to the owner, and to the installer that paid if the owner agrees.</p>
         </header>
         <div id="how-body"></div>
       </section>
@@ -682,7 +682,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <span class="tile"><svg class="ico"><use href="#i-spark"/></svg></span>
           <p class="kicker">Why SunLedger</p>
           <h1 tabindex="-1"><span class="l1">Many new batteries.</span> <span class="l2">Who <em>checks</em> them?</span></h1>
-          <p class="inshort"><span class="tag">In short:</span>Australia added over 569,000 batteries in 15 months, nearly all in homes. Reports to the consumer regulator more than doubled. <mark class="hi">We have not found anyone independent who measures how much energy they really store</mark>.</p>
+          <p class="inshort"><span class="tag">In short:</span>Australia added over 569,000 batteries in 15 months, nearly all in homes. Reports to the consumer regulator more than doubled. <mark class="hi">We have not found an outside check of how much energy they really store</mark>.</p>
         </header>
         <div id="why-body"></div>
       </section>
@@ -1360,7 +1360,7 @@ function renderHow() {
     <div class="grid g2">${steps.map(([i, t, d]) => `<div class="card"><span class="tile sm">${ico(i)}</span><h3 class="mt">${t}</h3><p class="small mt">${d}</p></div>`).join("")}</div>
     ${more("Show what we sell, and what we never sell", `<div class="card"><p class="small">Our reports are made from data the owner chose to give us. Saying yes to a test does not let us sell that data.</p>
       <div class="grid g2 mt"><div><h3>We sell</h3><ul class="small mt"><li>Tests of a battery, with a report for its owner</li><li>Later: group results. We may be paid for these. Only from owners who agreed, 10 or more owners at a time</li><li>Later: daily checks and health certificates, sent only where the owner asks</li></ul></div>
-      <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery or meter data</li><li>One person's result</li><li>Data from a battery maker's system</li><li>Control of the battery. We can only read</li></ul></div></div></div>`, "block")}
+      <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery or meter data</li><li>A result to anyone else. It goes only to the owner, and to the installer that paid if the owner agrees</li><li>Data from a battery maker's system</li><li>Control of the battery. We can only read</li></ul></div></div></div>`, "block")}
     ${more("Show how our list grows", `<ol class="loop">${loop.map(([t, s]) => `<li><b>${esc(t)}</b>${esc(s)}</li>`).join("")}</ol><p class="small muted">Then it starts again at step 1. The list has no real tests yet.</p>`, "block")}
     ${more("For engineers: data sources and system", `<div class="flow" role="group" aria-label="Architecture: sources to SunLedger to buyers">
       <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Data sources</h3><p class="small muted mt">The owner's meter file is the main one. Battery apps only help, if the owner says yes. Their data is never sold.</p>
@@ -1392,8 +1392,8 @@ function renderWhy() {
     <p class="label-row">${ico("spark")}Who pays, and for what</p>
     <div class="grid g3">
       ${buyer("truck", "First · installers · A$100 a test (our guess at a price)", "Show the battery you sold is good", ["Bought in packs of 10, one test for each new battery", "Energy measured against energy promised", "No visit: the battery is set from its app", "The owner sees every result, good or bad"])}
-      ${buyer("home", "Next · owners · A$150 a test (our guess)", "An answer you can check", ["Does the battery give as much energy as promised?", "A summary to send to the installer", "We do not work for the battery maker", "Our first 10 home tests are free"])}
-      ${buyer("bank", "Later · insurers and lenders", "How batteries really perform", ["Group results, from 10 or more owners who agreed", "Never one person's result", "Only after about 1,000 tests", "Nobody has agreed to buy this yet"])}
+      ${buyer("home", "Next · owners · A$150 in total (our guess)", "An answer you can check", ["Does the battery give as much energy as promised?", "A summary to send to the installer", "We do not work for the battery maker", "Our first 10 home tests are free"])}
+      ${buyer("bank", "Later · insurers and lenders", "How batteries really perform", ["Group results, from 10 or more owners who agreed", "No names, and no single results", "Only after about 1,000 tests", "Nobody has agreed to buy this yet"])}
     </div>
     <div class="card flat note-card mt"><span class="tile sm grey">${ico("shield")}</span><p class="small" style="padding-top:6px">${NOT_COMPLIANCE}</p></div>
     <div class="card note-card mt"><span class="tile sm grey">${ico("info")}</span><div><h3>What is real and what is made up</h3><ul class="facts">
@@ -1403,7 +1403,7 @@ function renderWhy() {
       <li><b>For show:</b> the percentages show how it would look, not real results.</li></ul></div></div>
     ${more("Show where SunLedger fits", `<div class="card"><p class="sub" style="margin-bottom:12px">From what each one says in public. The SunLedger column includes features that are only in this demo.</p>
       <p class="small muted swipe">Swipe sideways to see all columns.</p><div class="table-wrap"><table class="data cmp" id="tbl-cmp" data-limit="5"><thead><tr><th>Capability</th><th>SunLedger</th><th>Manufacturer apps</th><th>Solar Analytics</th><th>Amber / optimisers</th></tr></thead><tbody>
-        <tr><td>Independent of retailer and manufacturer</td><td>${yes}</td><td>${no}</td><td>${part("owned by device maker Catch Power")}</td><td>${part("retailer")}</td></tr>
+        <tr><td>Not owned by a retailer or manufacturer</td><td>${yes}</td><td>${no}</td><td>${part("owned by device maker Catch Power")}</td><td>${part("retailer")}</td></tr>
         <tr><td>Works across battery brands</td><td>${yes}</td><td>${no}</td><td>${yes}</td><td>${part("supported list")}</td></tr>
         <tr><td>Battery capacity vs warranty curve</td><td>${yes}</td><td>${no}</td><td>${no}</td><td>${no}</td></tr>
         <tr><td>Warranty / ACL evidence pack</td><td>${yes}</td><td>${no}</td><td>${no}</td><td>${no}</td></tr>
@@ -1415,8 +1415,8 @@ function renderWhy() {
     ${more("Show more market context", `<div class="card kpi"><div class="kpi-label">Battery owners in a VPP (NEM)</div><div class="kpi-value">~24%</div><div class="kpi-note">ACCC estimate; ECA survey (Jul 2026): 4–10%</div></div>`, "block")}
     <div class="card mt"><h3>What only SunLedger will hold</h3><p class="small mt">If the owner says yes, we add the result to our own list: energy promised, energy measured, and what happened next. Battery makers do not see the quote, and each sees only its own brand.</p>
       <p class="small mt">The list is ours. Each person's data is still theirs, to share with anyone. The list has no real tests yet.</p></div>
-    ${more("Show if this can make money", `<div class="card"><p class="small">Nobody has paid us yet. These are guesses, before GST (sales tax).</p><ul class="small mt"><li>A test sells for A$100 and costs us A$35. That leaves A$65.</li><li><b>One founder</b> needs 1,847 tests a year. That is 7 installers sending 25 a month each.</li><li><b>Two people</b> need 4,616 tests a year. That is 16 installers, or about 1 in 100 new batteries.</li></ul></div>`, "block")}
-    ${more("Show what happens next", `<div class="card"><ul><li>Test one battery whose real size is already known. Our answer must be within 5% on two nights.</li><li>Call five installers and five owners. Go on if 2 installers buy a pack of 10, or 2 owners pay for a test. If only one in a group pays, call ten more people.</li><li>Then test 30 homes: 20 paid by installers and 10 free. Go on if 25 give a usable answer and an installer buys a second pack.</li></ul><p class="small muted mt">If a step fails, we stop.</p></div>`, "block")}`;
+    ${more("Show if this can make money", `<div class="card"><p class="small">Nobody has paid us yet. These are guesses, before GST (sales tax).</p><ul class="small mt"><li>A test sells for A$100 and costs us A$35. That leaves A$65.</li><li><b>One founder</b> needs 1,847 tests a year. That is 16 installers sending 10 a month each.</li><li><b>Two people</b> need 4,616 tests a year. That is 39 installers, or about 1 in 100 new batteries.</li><li>To send 10, an installer must fit at least 20 batteries a month, because only about half can be tested. That is if every owner agrees.</li><li>Installers pay and run the test, so it is not fully independent. We work out the result, and the owner always sees it.</li></ul></div>`, "block")}
+    ${more("Show what happens next", `<div class="card"><ul><li>Test one battery whose real size is already known. Go on if our answer is within 5% on two nights. If not, fix it once, then stop.</li><li>Call five installers and five owners. Go on if 2 installers buy a pack of 10, or 2 owners pay for a test. If a group has only one sale, make ten more calls, once. If nobody pays, stop.</li><li>Then test 30 homes: 20 paid by installers and 10 free. Go on if 25 are usable and an installer buys a second pack. If not, stop. If only owners pay, use 20 owner-paid tests, with no second pack.</li></ul></div>`, "block")}`;
   applyLimits($("#why-body"));
 }
 
@@ -1490,26 +1490,26 @@ function assessTest(text, quoted, reserve, full, windows) { // no windows means 
   const best = nights.reduce((x, n) => clean(n) > clean(x) || clean(n) === clean(x) && n.estimate > x.estimate ? n : x);
   const repeats = nights.filter(n => n !== best && clean(n) && Math.abs(n.estimate / best.estimate - 1) <= METER.agree).length;
   const ratio = best.estimate / expected, notes = [...best.notes], result = verdict => ({...best, expected, ratio, verdict, notes, repeats});
-  if (!notes.length && best.exported / expected >= METER.meets) return result("meets"); // the export alone shows it
   if (best.margin / expected > METER.maxMargin) notes.push(NOTE.load);
   if (ratio > METER.maxRatio) notes.push(NOTE.over);
   if (!repeats) notes.push(NOTE.nights);
   if (!notes.length && ratio >= METER.meets && (best.estimate - best.margin) / expected >= METER.short) return result("meets");
   if (!full) notes.push(NOTE.full);
-  return result(!notes.length && (best.estimate + best.margin) / expected < METER.short ? "short" : "unclear");
+  return result(notes.length ? "unclear" : (best.estimate + best.margin) / expected < METER.short ? "short" : "close");
 }
 const TEST = {text: null, name: "", site: "home"};
 const VERDICT = {
   meets: ["check", "", "Holds what was quoted", "The meter shows the battery gave about as much energy as promised."],
+  close: ["check", "", "Under the quote, but not clearly short", "Two nights agree. Energy is always lost as heat, which can explain a small gap."],
   short: ["warn", "bad", "Looks short", "Well below the quote, on two nights that agree. Take this to the installer."],
-  unclear: ["info", "info", "Not clear yet", "We cannot say yet. Some energy is always lost as heat, which can explain a small gap."],
+  unclear: ["info", "info", "Not clear yet", "We cannot say yet. The reason is below. If you paid, we test again free or refund you."],
 };
 const TEST_STEPS = {
   home: ["Charge the battery to 100%. Set the app so it does not power the house.", "From 8 pm (9 pm in summer time), leave the battery idle for two hours.",
-    "At 10 pm (11 pm in summer time), take a photo showing 100%. Then use the app to send the battery's power to the street until it stops.", "Leave it idle for two more hours. Do not run big appliances or charge a car that night. Write down anything big that switched on or off.",
-    "Do the same on a second night. One night is not enough to call a battery short."],
+    "At 10 pm (11 pm in summer time), take a photo showing 100%. Then use the app to send the battery's power to the street until it stops. It must stop by 2 am (3 am in summer time).", "Leave it idle for two more hours. Do not run big appliances or charge a car that night. Write down anything big that switched on or off.",
+    "Do the same on a second night. One night is not enough for an answer."],
   business: ["Pick two nights when power use stays about the same. Charge the battery to 100% each time.", "From 8 pm (9 pm in summer time), leave the battery idle for two hours.",
-    "At 10 pm (11 pm in summer time), have the installer run it until it stops. Write down the start and stop times.", "Leave it idle for two more hours, finishing by 4 am (5 am in summer time).",
+    "At 10 pm (11 pm in summer time), have the installer run it until it stops, by 2 am (3 am in summer time). Write down the start and stop times.", "Leave it idle for two more hours, finishing by 4 am (5 am in summer time).",
     "Do not switch any large equipment on or off during the test. The meter cannot tell the difference. Keep a log of large equipment and sign it."]};
 function renderTest() {
   const biz = TEST.site === "business";
@@ -1526,7 +1526,7 @@ function renderTest() {
       <button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button></form>
       <p class="small muted mt">The file is read in this browser and never uploaded.</p></div></div>
     <div id="test-result" aria-live="polite"></div>
-    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we say "not clear yet".</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is not clear. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on both nights. That is why two nights must agree. It can still happen: in a computer test, a 30 kWh battery passed as 40.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
+    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we say "not clear yet".</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is under the quote, but not clearly short. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on both nights. That is why two nights must agree. It can still happen: in a computer test, a 30 kWh battery passed as 40.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
   const run = () => { if (TEST.text) showTest(); };
   $("#test-body").querySelectorAll("[data-kind]").forEach(b => { b.onclick = () => { Object.assign(TEST, {site: b.dataset.kind, text: null}); renderTest(); $(`[data-kind="${TEST.site}"]`).focus(); }; });
   $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
@@ -1544,14 +1544,16 @@ const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}
 `Worked out from the smart meter: the battery gave ${r.estimate.toFixed(1)} kWh, give or take ${r.margin.toFixed(1)}. That is ${pct(r.ratio, 0)} of the ${r.expected.toFixed(1)} kWh expected`,
   `Nights that agree within 5%: ${r.repeats + 1}`, `Result: ${VERDICT[r.verdict][2].toLowerCase()}`, ...r.notes,
   "This is a performance test, not a safety check. It does not show why a battery is short. Large equipment switched on or off during the test can change the result."].filter(Boolean).join("\n");
-const CONSENT = {
+const CONSENT = { // word for word the same as docs/FIELD_TEST.md
+  installer: "SunLedger may send a copy of my result to the installer that paid for the test.",
   keep: "SunLedger may keep my test result, battery details, state, how I heard about the test, the shape of the test, and what happened afterwards. It will not keep my name, address, meter number, test date or meter file with them.",
   share: "SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid."};
+const CONSENT_START = "I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it. If my installer paid for this test, SunLedger has told me so. My battery will be emptied on two nights. I will have no battery backup until it recharges, and refilling it may cost me a little.";
+const CONSENT_END = "I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.";
 function showConsent() {
-  const on = Object.keys(CONSENT).filter(k => $(`#consent-${k}`).checked);
-  $("#consent-share").disabled = !on.includes("keep"); if (!on.includes("keep")) $("#consent-share").checked = false;
-  $("#consent-text").value = on.includes("keep") ? ["I own this battery, or can speak for its owner. I agree that:", ...on.map(k => `- ${CONSENT[k]}`),
-    "I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. My own data stays mine to use anywhere."].join("\n") : "Nothing is kept.";
+  const keep = $("#consent-keep").checked, share = $("#consent-share");
+  share.disabled = !keep; if (!keep) share.checked = false;
+  $("#consent-text").value = [CONSENT_START, "Optional. My result is the same either way:", ...Object.keys(CONSENT).map(k => `${$(`#consent-${k}`).checked ? "☑" : "☐"} ${CONSENT[k]}`), CONSENT_END].join("\n\n");
 }
 function showTest() {
   const box = $("#test-result"), quoted = +$("#test-quoted").value, reserve = +$("#test-reserve").value;
@@ -1569,10 +1571,10 @@ function showTest() {
         {label: biz ? "Power the site normally uses" : "Power the house normally uses", icon: biz ? "meter" : "home", value: `${r.load.toFixed(1)} kW`, note: "With the battery idle"},
         {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after the part kept back" : ""}`}])}</div>
       ${more("Show a summary to send", `<label class="small muted" for="test-summary">Select and copy.</label><textarea id="test-summary" class="summary" rows="9" readonly>${esc(testSummary(r, day, quoted, reserve))}</textarea>`, "block mt")}
-      ${more("Let us keep this result", `<p class="small">Each result helps show how batteries really perform. Your result is the same either way. Both are off until you tick them.</p>
-        <div class="test-form"><label class="wide check"><input id="consent-keep" type="checkbox"> Keep my result, without my details</label><label class="wide check"><input id="consent-share" type="checkbox"> Count it in group results, which SunLedger may be paid for</label></div>
-        <label class="small muted" for="consent-text">What you agree to. Nothing is sent from this page: copy this and send it with your file.</label><textarea id="consent-text" class="summary" rows="7" readonly></textarea>`, "block mt")}`;
-    $("#consent-keep").onchange = $("#consent-share").onchange = showConsent; showConsent();
+      ${more("What you agree to", `<p class="small">The first part lets us test your battery. The three choices are up to you. Your result is the same either way.</p>
+        <div class="test-form"><label class="wide check"><input id="consent-installer" type="checkbox"> Send a copy to the installer that paid</label><label class="wide check"><input id="consent-keep" type="checkbox"> Keep my result, without my details</label><label class="wide check"><input id="consent-share" type="checkbox"> Count it in group results, which SunLedger may be paid for</label></div>
+        <label class="small muted" for="consent-text">Nothing is sent from this page. Copy this and send it to us before your meter file.</label><textarea id="consent-text" class="summary" rows="12" readonly></textarea>`, "block mt")}`;
+    $("#consent-installer").onchange = $("#consent-keep").onchange = $("#consent-share").onchange = showConsent; showConsent();
   } catch (e) { box.innerHTML = `<p class="card mt-l">${esc(e.message)}</p>`; }
 }
 

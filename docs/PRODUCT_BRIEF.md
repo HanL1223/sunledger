@@ -1,9 +1,9 @@
 # SunLedger — Product Brief (MVP / demo scope)
 
-*"Carfax for Australia's home batteries."* Independent, retailer-neutral health records for home solar + battery systems.
+*"Carfax for Australia's home batteries."* Retailer-neutral health records for home solar + battery systems.
 Status: pre-pilot concept, 20 Nov 2026 (market facts refreshed 25 Nov 2026; data sources and owned-data strategy 22 Dec 2026). Everything in the demo runs on **synthetic data**, and battery brands and models in it are fictional; items marked **[assumption]** are hypotheses to validate in the pilot.
 
-> **Current plan, 24 Dec 2026.** The first buyer to try is an **installer of home batteries**: A$100 a test (*assumed*, before GST) for each new battery, using the owner's own smart meter file. No meter kit, no API. Next come owners who ask directly (A$150), then paid group results from owners who agreed. Data given with consent is the main source; APIs only start and support. The meter kit, handover app, fleet view, certificates and API connections below are **later ideas, not in the plan or the sums**. Where this brief and the [business review](BUSINESS_REVIEW.md) differ, the review is current.
+> **Current plan, 24 Dec 2026.** The first buyer to try is an **installer of home batteries**: A$100 a test (*assumed*, before GST) for each new battery, using the owner's own smart meter file. No meter kit, no API. Installers pay and run the discharge, so it is not fully independent; the owner always sees the result. Next come owners who ask directly (A$150 in total), then paid group results from owners who agreed. Data given with consent is the main source; APIs only start and support. The meter kit, handover app, fleet view, certificates and API connections below are **later ideas, not in the plan or the sums**. Where this brief and the [business review](BUSINESS_REVIEW.md) differ, the review is current.
 
 ## Background: why this exists
 
@@ -34,7 +34,7 @@ Full findings, brand shares and edge cases: [DATA_ACCESS_REVIEW.md](DATA_ACCESS_
 ## 1. Problem
 
 - **Volume is outrunning assurance.** 569,000+ solar batteries (16.44 GWh) installed from 1 Jul 2025 to 30 Sep 2026 [6], many by installers new to storage.
-- **Usable capacity is now the unit of money.** Since 1 May 2026 the rebate is paid per usable kWh in tiers (first 14 kWh at 100%, 14–28 kWh at 60%, 28–50 kWh at 15%), stepping down each Jan and Jul [7]; in Dec 2026 the government announced smaller rebates from Mar 2027 and an end on 31 Dec 2029, subject to regulations [8]. Price and rebate both rest on the quoted usable kWh, and we have not found anyone independent who checks this for homes or small businesses.
+- **Usable capacity is now the unit of money.** Since 1 May 2026 the rebate is paid per usable kWh in tiers (first 14 kWh at 100%, 14–28 kWh at 60%, 28–50 kWh at 15%), stepping down each Jan and Jul [7]; in Dec 2026 the government announced smaller rebates from Mar 2027 and an end on 31 Dec 2029, subject to regulations [8]. Price and rebate both rest on the quoted usable kWh, and we have not found an outside check of this for homes or small businesses.
 - **Consumer reports are rising and problems are hard to resolve.** ACCC (Jul 2026): consumer reports about household batteries and new energy services up 107% in 12 months — unsuitable systems, faulty installs, poor performance. The New Energy Tech Consumer Code has no independent dispute resolution, so owners need their *own* evidence.
 - **Quality and safety signals are real.** Of 4,322 CER inspections of rebated battery installs, 59.7% were substandard and 0.86% unsafe; the defects were workmanship (labels, wiring, RCDs), not the batteries [6] (telemetry cannot see these, so SunLedger does not claim to); earlier context [1]; a top-selling AU brand reportedly issued a limited fire-risk recall of some energy controllers in Nov 2025 [2].
 - **We found no neutral record.** OEM apps grade their own homework; Solar Analytics (A$6/mo inverter plan, no extra hardware [3]) has been owned by device maker Catch Power since 2024 [4]; Amber optimises trading. VPP participation among battery owners across the NEM is ~24% by ACCC estimate, and 4–10% in an Energy Consumers Australia survey [5]; many distrust ceding control.
@@ -97,7 +97,7 @@ flowchart LR
 
 ## 6. Customer journeys (trigger → value moment → paid moment)
 
-**Owner:** trigger: rebate install / bill shock / neighbour's story → on a new install, the installer fits the SunLedger meter and runs the handover test; on an existing system, the installer or owner connects the OEM account where the brand allows it; chooses purposes → *value:* health score + "your battery holds 88.7% of its rated capacity after 15 months; the warranty curve allows 96.2%" alert → one-click warranty/ACL evidence pack sent to installer → optional: share certificate with insurer for a premium credit. *Paid moment:* A$150 for a test they ask for directly **[assumption]**; nothing if the installer paid.
+**Owner:** trigger: rebate install / bill shock / neighbour's story → on a new install, the installer fits the SunLedger meter and runs the handover test; on an existing system, the installer or owner connects the OEM account where the brand allows it; chooses purposes → *value:* health score + "your battery holds 88.7% of its rated capacity after 15 months; the warranty curve allows 96.2%" alert → one-click warranty/ACL evidence pack sent to installer → optional: share certificate with insurer for a premium credit. *Paid moment:* A$150 in total for a test they ask for directly **[assumption]**; nothing if the installer paid.
 
 **Installer ops manager:** trigger: callback costs + CER inspection anxiety → the electrician fits the SunLedger meter during the install and starts the handover test; owners are invited to consent (installer-branded) → *value:* morning triage list ranks the 5 sites that need a truck, before customers call → handover capacity and performance record attached to each job file → benchmark vs anonymous peers. *Paid moment now:* A$100 per handover test from the owner's meter file, in packs of 10 **[assumption]**. *Later ideas, not in the sums:* meter kit at cost (est. A$250–600) and A$1–3 per site/month.
 
@@ -105,9 +105,9 @@ flowchart LR
 
 ## 7. Selling points per buyer
 
-- **Owner:** independent, read-only (never touches your battery); evidence that speaks the installer's and manufacturer's language; works across brands.
+- **Owner:** an outside check, read-only (never touches your battery); evidence that speaks the installer's and manufacturer's language; works across brands.
 - **Installer:** one fleet view across OEM portals; fewer and cheaper callbacks; a handover record showing each system delivered its quoted capacity and expected output (useful in disputes; it does not cover the wiring and labelling items CER inspects); peer benchmark as a marketing asset. *vs Solar Analytics:* battery-health and warranty-evidence focus, independent of any device maker.
-- **Insurer / lender (underwriter):** an independent, verifiable condition record for an asset that is currently priced blind; portfolio concentration by brand/age; owner-consented and auditable. *vs OEM data:* cross-brand, not self-reported by the manufacturer; corroborated by the smart meter where CDR is connected.
+- **Insurer / lender (underwriter):** a verifiable condition record from outside the maker for an asset that is currently priced blind; portfolio concentration by brand/age; owner-consented and auditable. *vs OEM data:* cross-brand, not self-reported by the manufacturer; corroborated by the smart meter where CDR is connected.
 
 ## 8. First tests, then the pilot
 

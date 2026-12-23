@@ -2,7 +2,7 @@
 
 The battery is held idle for two hours, run until it stops, then held idle for two more, all after dark. What it
 supplied is the site's usual load minus what the meter recorded. Homes that can export are found in the file by their
-export; for other sites the tester gives the times. An answer needs two nights that agree, because one night cannot
+export; for other sites the tester gives the times. An answer (meets, close or short) needs two nights that agree, because one night cannot
 show whether something else was switched on or off during the test. Times are AEST, as NEM12 requires.
 """
 
@@ -23,7 +23,7 @@ IDLE = timedelta(hours=2)  # quiet time measured on each side of the test
 MAX_MARGIN = 0.10  # above this the site's load moved too much to judge the battery
 MAX_RATIO = 1.10  # well over the quote means something else changed
 AGREE = 0.05  # two nights within 5% count as a repeat
-MEETS, SHORT = 0.95, 0.85  # provisional: the gap between them covers inverter losses
+MEETS, SHORT = 0.95, 0.85  # provisional: clean results in between are "close", as some energy is lost as heat
 SCALE = {"KWH": 1.0, "WH": 0.001, "MWH": 1000.0}
 
 NOTE_LIGHT = "Part of the test was in daylight, so solar could change the result."
@@ -50,13 +50,13 @@ class Result:
     night: Night
     expected_kwh: float
     ratio: float
-    verdict: str  # meets | short | unclear
+    verdict: str  # meets | close | short | unclear
     notes: tuple[str, ...]
     repeats: int  # other clean nights that agree with this one
 
     @property
     def complete(self) -> bool:
-        return self.verdict == "meets" or not self.notes
+        return self.verdict != "unclear"
 
 
 def read_nem12(lines: Iterable[str], main_only: bool = False) -> tuple[int, dict[datetime, list[float]], set[date]]:
@@ -174,9 +174,6 @@ def assess(
     best = max(nights, key=lambda n: (clean(n), n.estimated_kwh))
     ratio, notes = best.estimated_kwh / expected, list(best.notes)
     repeats = sum(n is not best and clean(n) and abs(n.estimated_kwh / best.estimated_kwh - 1) <= AGREE for n in nights)
-    if not notes and best.exported_kwh / expected >= MEETS:
-        return Result(best, expected, ratio, "meets", (), repeats)  # the export alone shows it
-
     if best.margin_kwh / expected > MAX_MARGIN:
         notes.append(NOTE_LOAD)
     if ratio > MAX_RATIO:
@@ -188,7 +185,8 @@ def assess(
         return Result(best, expected, ratio, "meets", (), repeats)
     if not started_full:
         notes.append(NOTE_FULL)
-    return Result(best, expected, ratio, "short" if not notes and high < SHORT else "unclear", tuple(notes), repeats)
+    verdict = "unclear" if notes else "short" if high < SHORT else "close"
+    return Result(best, expected, ratio, verdict, tuple(notes), repeats)
 
 
 def trace(lines: Iterable[str], night: Night, home: bool) -> list[tuple[int, float]]:

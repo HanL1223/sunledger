@@ -1,7 +1,7 @@
 [project]
 name = "sunledger"
 version = "0.1.0"
-description = "Independent, consent-based health records for Australian home solar and battery systems (demo reference implementation)"
+description = "Consent-based health records for Australian home solar and battery systems (demo reference implementation)"
 readme = "README.md"
 license = "LicenseRef-Proprietary"
 license-files = ["LICENSE"]

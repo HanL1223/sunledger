@@ -40,7 +40,7 @@ None of these is exclusive. The register below is the part others would not have
 - **So we protect it in practice:** keep the register confidential, share only totals, put no-copying and no-re-identification terms in every contract, and control who can open it.
 - **The real lead is time.** Repeat tests and outcomes take years to copy.
 
-**What we can truthfully say:** "An independent record of tested batteries that nobody else holds." That is not true yet. Say it only once there are enough tests to back it up.
+**What we can truthfully say:** "A record of tested batteries that nobody else holds." That is not true yet. Say it only once there are enough tests to back it up.
 
 ## Consent
 
@@ -49,7 +49,7 @@ The owner first agrees to the test. Then come two separate choices about the reg
 1. **Keep my result** without my details.
 2. **Count it in group results, which we may be paid for.** Only in groups of 10 or more different owners. This needs the first choice too.
 
-Each person gets a receipt. With it, `register withdraw` deletes every test of that site. We keep only a scrambled code for the site, so it cannot be added again by mistake. Group results already shared cannot be recalled, and we say so first.
+Each person gets a receipt. With it, `register withdraw` deletes every test of that site. We also remove its row from `field-test/tests.csv` ([steps](FIELD_TEST.md#5-keep-the-results)). We keep only a scrambled code for the site, so it cannot be added again by mistake. Group results already shared, and a copy already sent to an installer, cannot be taken back, and we say so first.
 
 The person agreeing must own the battery or be able to speak for its owner. An installer cannot agree for its customer.
 

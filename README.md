@@ -9,19 +9,19 @@
 1. Many homes and businesses buy big batteries to save power for later.
 2. The seller says how much energy the battery can store, counted in kilowatt-hours (kWh). Most buyers have no easy way to check.
 3. We fill the battery, empty it at night, and use the building's own power meter to see how much energy came out. We do this on two nights. The owner sends us the file from their smart meter, a power meter that records use every few minutes.
-4. The first buyer we will try is a company that installs home batteries. It pays about A$100 for each new battery, to show the customer it is good. Owners can also ask us directly for A$150. These prices are guesses, before GST (sales tax).
+4. The first buyer we will try is a company that installs home batteries. It pays about A$100 for each new battery, to show the customer it is good. Owners can also ask us directly for A$150 in total. These prices are guesses.
 5. We have not tested a real battery yet. Next we test one whose size is already known. Then we call five installers and five owners.
 
-**Will it work at my place?** The battery must empty in four hours, from 10 pm to 2 am Brisbane time (AEST). So its kWh must be less than about 4 times the power (kW) you can send to the street plus use at night. If you may send out 5 kW, that is about 22 kWh. This rules out about half of new batteries (our guess).
+**Will it work at my place?** The battery must empty in four hours, from 10 pm to 2 am Brisbane time (AEST). Add the power you may send out to the power you use at night (both in kW). Multiply by 4. Your battery must be smaller than that, in kWh. If you may send out 5 kW and use 0.5 kW, that is 22 kWh. This rules out about half of new batteries (our guess).
 
-**Can it make money?** Not proven. On our guesses each test leaves A$65. One founder needs 7 installers and 1,847 tests a year. Two people need 16 installers and 4,616 tests, about 1 in 100 new batteries. That is hard. See the [business review](docs/BUSINESS_REVIEW.md).
+**Can it make money?** Not proven. On our guesses each test leaves A$65. One founder needs 1,847 tests a year: 16 installers sending 10 a month each. Two people need 4,616 tests: 39 installers, and about 1 in 100 new batteries. That is hard. To send 10, an installer must fit at least 20 batteries a month, even if every owner agrees. See the [business review](docs/BUSINESS_REVIEW.md).
 
-**Whose data is it?** Yours. Every report we sell is made from data the owner chose to give us. If you also agree, we keep the result without your name, and may be paid for results from groups of 10 or more owners. We never sell raw data or one person's result. This list is empty today.
+**Whose data is it?** Yours. Every report we sell is made from data the owner chose to give us. We never sell raw data. A result goes only to the owner, and to the installer that paid if the owner agrees. If you also agree, we keep the result without your name, and may be paid for results from groups of 10 or more owners. This list is empty today.
 
 ```mermaid
 flowchart LR
   INST["Installer buys tests<br/>A$100 each"] --> OK["Owner says yes<br/>in writing"]
-  OWN["Owner asks directly<br/>A$150"] --> OK
+  OWN["Owner asks directly<br/>A$150 in total"] --> OK
   OK --> RUN["Battery emptied on two nights<br/>owner sends the meter file"]
   RUN --> REP["<b>Report to the owner</b><br/>energy measured vs promised"]
   REP -- "if the owner agrees" --> COPY["Copy to the installer"]
@@ -39,11 +39,11 @@ flowchart LR
 
 **Owners.** The manufacturer's app shows how full the battery is. It does not show whether the battery holds what was paid for, or whether it is wearing out faster than the warranty allows. When something looks wrong, the owner has no evidence that will stand up with the installer or the manufacturer.
 
-**Installers.** Installers hear about faults when the customer calls. Their data is spread across several manufacturer portals (we assume four to six; not yet confirmed). In a dispute there is no independent record that the job was done right. The CER inspected 4,322 rebated battery installs and rated **59.7% substandard** and **0.86% unsafe**. The defects were workmanship (labels, wiring, safety switches), not the batteries.
+**Installers.** Installers hear about faults when the customer calls. Their data is spread across several manufacturer portals (we assume four to six; not yet confirmed). In a dispute there is no outside record that the job was done right. The CER inspected 4,322 rebated battery installs and rated **59.7% substandard** and **0.86% unsafe**. The defects were workmanship (labels, wiring, safety switches), not the batteries.
 
 **Insurers and lenders (later).** They cover or finance an asset worth roughly A$10,000 or more (our assumption). They know the brand and install date, but not the battery's condition.
 
-**We have not found anyone independent who measures this for homes or small businesses.** Manufacturer apps grade their own products, and their data stays in their cloud. Solar monitoring services focus on solar output, and the best known is owned by a device maker. Retailers and optimisers want control of the battery. Industry checklists ask the installer to confirm the battery charges and discharges, but not to measure how much it holds.
+**We have not found an outside check of this for homes or small businesses.** Manufacturer apps grade their own products, and their data stays in their cloud. Solar monitoring services focus on solar output, and the best known is owned by a device maker. Retailers and optimisers want control of the battery. Industry checklists ask the installer to confirm the battery charges and discharges, but not to measure how much it holds.
 
 ## Where APIs fit
 
@@ -73,7 +73,7 @@ Sign-up rules checked 22 Dec 2026 from public docs and user guides; we have not 
 
 One test, from the owner's own meter file. Everything after the first three bullets is a later idea, most of it shown in the demo.
 
-- **Home test (works on sample files).** After two idle hours from 8 pm AEST, the full battery empties to the street from 10 pm until it stops, then stays idle for two more. We take what the home usually uses and compare it with what the meter recorded. The difference came from the battery. Two nights must agree. 95% or more of the quote holds up, under 85% looks short, and in between is not clear, because some energy is lost as heat. These limits may change. If the hot water has its own meter channel, we leave it out.
+- **Home test (works on sample files).** After two idle hours from 8 pm AEST, the full battery empties to the street from 10 pm until it stops, then stays idle for two more. We take what the home usually uses and compare it with what the meter recorded. The difference came from the battery. Two nights must agree. 95% or more of the quote holds up, under 85% looks short, and in between is "close": under the quote, but not clearly short. Heat loss can explain a small gap. If something went wrong, or only one night worked, the result is "unclear" and we repeat it free or refund it. These limits may change. If the hot water has its own meter channel, we leave it out.
 - **Business test (works on sample files, on request).** The same method for sites that cannot send power out. The tester writes down the times.
 - **What can fool it.** Large equipment switched off only during the test, on both nights. In a simulation, a 30 kWh battery passed as 40 this way. So the site signs a log.
 - **Handover check from daily data (demo only).** With a maker's API connected, the first 60 days of data are compared with the quote. Below 95% is a *handover shortfall*: an install issue that goes to the installer, not the manufacturer.
@@ -194,17 +194,21 @@ The **Consumer Data Right (CDR)** is a government scheme that lets people share 
 | Step | Who pays | For what | Price (*assumed*, before GST) | Starts |
 |---|---|---|---|---|
 | 1 | Home battery installer | A test for each new battery | A$100, in packs of 10 | After ten calls |
-| 2 | Owner | The same test, asked for directly | A$150 (business site A$290) | After ten calls |
+| 2 | Owner | The same test, asked for directly | A$150 in total (business site A$290) | After ten calls |
 | 3 | Insurers, lenders, large installers | Group results, 10 or more owners who agreed | A$5,000 a report | After about 1,000 tests |
 
 **One installer test (*all assumed*):** price A$100, cost A$35, left over A$65. The cost covers paid help, finding installers, repeats and refunds, payment fees and storage. Step 3 is not counted in these sums.
 
-| To cover | Yearly costs (*assumed*) | Tests a year | Installers at 25 tests a month | Share of new batteries |
-|---|---|---|---|---|
-| Founder alone | A$120,000 | 1,847 | 7 | 0.4% |
-| Two people | A$300,000 | 4,616 | 16 | 1.1% |
+| To cover | Yearly costs (*assumed*) | Tests a year | Installers at 10 tests a month | At 25 a month | Share of new batteries |
+|---|---|---|---|---|---|
+| Founder alone | A$120,000 | 1,847 | 16 | 7 | 0.4% |
+| Two people | A$300,000 | 4,616 | 39 | 16 | 1.1% |
 
-**How big is it?** More than [438,000 batteries][cer-q2] went in during the program's first year, and [over 98%][cer-q4] of program batteries go to homes. We guess half fit the four-hour limit, so those shares double to 0.8% and 2.1%. At A$70 a test, two people would need 8,572 tests, which we do not think is believable. The working is in the [business review](docs/BUSINESS_REVIEW.md#the-numbers).
+**How big must an installer be?** We guess half of batteries fit. So 10 tests a month means fitting at least 20 batteries a month, and 25 means at least 50 (40 and 100 if a quarter fit), even if every owner agrees.
+
+**GST.** We charge none until we are registered. After that, installers pay GST on top and owners see one total price, A$165.
+
+**How big is it?** More than [438,000 batteries][cer-q2] went in during the program's first year, and [over 98%][cer-q4] of program batteries go to homes. We guess half fit the four-hour limit, so the shares of those are 0.8% and 2.1%. At A$70 a test, two people would need 8,572 tests, which we do not think is believable. The working is in the [business review](docs/BUSINESS_REVIEW.md#the-numbers).
 
 **Not in the plan.** The meter kit, more battery APIs, daily tracking, fleet view and certificates are demo ideas. They are not built further or counted.
 
@@ -219,12 +223,12 @@ The **Consumer Data Right (CDR)** is a government scheme that lets people share 
 
 | Assumption | Why it might fail | How we test it |
 |---|---|---|
-| Installers will pay for an independent test | None has been asked. It may show their own mistake, and they are busy | 2 of 5 buy a pack of 10 for A$1,000, or 2 of 5 owners pay A$150 |
+| Installers will pay for an outside check | None has been asked. They pay and run the discharge, so it is not fully independent. It may show their own mistake, and they are busy | 2 of 5 buy a pack of 10 for A$1,000, or 2 of 5 owners pay A$150 |
 | Batteries fall short often enough to matter | The regulator's chair says no battery has failed in 600,000+ installs; reported defects are wiring and labels | Count real problems only when the installer or maker confirms |
 | Owners can run the test | Large batteries, some plans, export limits and virtual power plants block it; the file can take 10 business days | 25 of the first 30 homes give a usable result |
 | The result is accurate enough for a dispute | 30-minute data, heat losses, and power use that moves or is changed on purpose | Test a battery of known capacity first; two nights; a signed log; professional indemnity insurance |
 | Installers send every job, not just good ones | They choose which batteries to test | Ask for every job that fits; never quote these results as a national rate |
-| The boom lasts | Rebates shrink from March 2027 and end on 31 December 2029 | Watch the regulator's figures each quarter |
+| The boom lasts | Rebates shrink from March 2027 and end on 31 December 2029, as announced and subject to regulations | Watch the regulator's figures each quarter |
 | Free or built-in checks do not win | At least one free battery health check exists; makers can show their own health figure | Ask owners why they would or would not pay |
 | API access holds, for later features | Approvals, unpublished terms; two built brands left Australia in 2026 | No more API work until the first 30 tests pass |
 | Data products find buyers | The value of energy data is "not widely understood" (Wattwatchers' ARENA project); the dataset will start small and skewed to people with a problem | No group results sold before about 1,000 tests |
@@ -240,7 +244,7 @@ The rules are in the [business review](docs/BUSINESS_REVIEW.md#go-or-stop). The 
 1. **Get ready.** Get an ABN, a quote for professional indemnity insurance, and a lawyer's check of the consent wording.
 2. **Test one battery whose real capacity is known.** Go on if two nights are within 5%. Otherwise fix it once, then stop.
 3. **Make ten calls.** Go on if 2 installers buy a pack, or 2 owners pay. If a group has only one sale, make ten more calls, once. If nobody pays, stop.
-4. **Test 30 homes:** 20 paid by installers and 10 free. Go on if 25 are usable and an installer buys a second pack. If not, stop.
+4. **Test 30 homes:** 20 paid by installers and 10 free. Go on if 25 are usable (any answer except "unclear") and an installer buys a second pack. If not, stop. If only owners pay, use 20 owner-paid tests, with no second pack.
 
 Do not build the meter kit, more API connections or data products before then.
 
