@@ -16,7 +16,9 @@
 
 **Can it make money?** Not proven. On our guesses each test leaves A$65. One founder needs 1,847 tests a year: 16 installers sending 10 a month each. Two people need 4,616 tests: 39 installers, and about 1 in 100 new batteries. That is hard. To send 10, an installer must fit at least 20 batteries a month, even if every owner agrees. See the [business review](docs/BUSINESS_REVIEW.md).
 
-**Whose data is it?** Yours. Every report we sell is made from data the owner chose to give us. We never sell raw data. A result goes only to the owner, and to the installer that paid if the owner agrees. If you also agree, we keep the result without your name, and may be paid for results from groups of 10 or more owners. This list is empty today.
+**Whose data is it?** Yours. Every report we sell is made from data the owner chose to give us. We never sell raw data. A result goes only to the owner, and to the installer that paid if the owner agrees. If you also agree, we keep the result without your name, and may be paid for results from groups of 10 or more owners. This list is empty today. See [how we collect it](#how-we-collect-data-with-consent).
+
+**What are APIs for?** Only to help. The test does not need one. Later, battery makers' APIs could give a second check. See [what each API is used for](#what-each-api-is-used-for).
 
 ```mermaid
 flowchart LR
@@ -31,7 +33,7 @@ flowchart LR
 
 **Try it:** open [demo/index.html](demo/index.html) and choose *Test a battery*, or run `uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5 --started-full`. For a business site, choose *Business* on the same page.
 
-**Contents:** [At a glance](#at-a-glance) · [Problem](#the-problem) · [Where APIs fit](#where-apis-fit) · [Solution](#the-solution) · [Why now](#why-now) · [Insight and moat](#insight-and-moat) · [Demo](#see-it-in-the-demo) · [Data](#where-the-data-comes-from) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart)
+**Contents:** [At a glance](#at-a-glance) · [Problem](#the-problem) · [Data and APIs](#data-and-apis) · [Solution](#the-solution) · [Why now](#why-now) · [Why it could last](#why-it-could-last) · [Demo](#see-it-in-the-demo) · [Business model](#business-model) · [Go-to-market](#go-to-market) · [Risks](#risks-what-has-to-be-true) · [Next steps](#next-steps) · [Glossary](#glossary) · [Quickstart](#quickstart)
 
 ---
 
@@ -45,29 +47,68 @@ flowchart LR
 
 **We have not found an outside check of this for homes or small businesses.** Manufacturer apps grade their own products, and their data stays in their cloud. Solar monitoring services focus on solar output, and the best known is owned by a device maker. Retailers and optimisers want control of the battery. Industry checklists ask the installer to confirm the battery charges and discharges, but not to measure how much it holds.
 
-## Where APIs fit
+## Data and APIs
 
-An API is a way for two computer systems to share data. **APIs and open data only help us start and check. Data the owner gives us is the main source, and what we earn from.** Data from battery makers' systems never goes in our list and is never sold. The code for four APIs is written, but **none has been called with a real account yet**.
+| | Data the owner gives us | Data from APIs |
+|---|---|---|
+| **What it is** | Their smart meter file, their quote, and what happened after the test | Readings from battery makers' systems, and weather data |
+| **What it is for** | **The test itself, and what we earn from** | Help only: a second check, and daily tracking later |
+| **Who controls it** | The owner, who chooses to share it | The battery maker, who can switch it off |
+| **Do we keep it?** | Only the result, and only if the owner says yes | Never in our list of results |
+| **Do we sell it?** | Never the raw file. We sell the report, and later group results | Never |
 
-| Source | What we use it for | Can we use it today? | ABN needed? | Our code |
+### What each API is used for
+
+An API is a way for two computer systems to share data. **The battery test needs no API.** We have written code for the ones marked *built* and tried it on sample data, but **we have not connected a real account to any of them yet**.
+
+| API | What we would use it for | Can we sign up today? | ABN needed? | Our code |
 |---|---|---|---|---|
-| **Owner's smart meter file** | The capacity test. **Our main data** | **Yes.** The owner asks for it and gives it to us. It can take [10 business days][ausgrid] | Yes, before the first paid test | **Built** |
-| Open-Meteo | Sunlight, to work out expected solar output | **Not for paid work.** The free plan is for non-commercial use only, and past weather needs a [paid plan][open-meteo] (price not shown). The battery test does not use it, so it costs us nothing | No | Built |
-| Enphase | Solar, battery and home energy use | **Yes, sign up online.** Battery data may need a paid plan | Not asked for in the docs | Built |
-| SolarEdge | Battery capacity, charge and energy | **Yes, sign up online.** Left Australia in Nov 2026, so existing systems only | No: your own name is accepted as the company name (user guides) | Built |
-| Tesla | Powerwall charge, capacity and energy | **Apply, Tesla reviews.** Also needs a web domain and a payment method | **Have one ready.** Asks for legal business details, and users report a tax-number field | Built |
-| Alpha ESS | Battery capacity, charge and energy | **Yes, with an email.** Each system is added by serial number and check code | Not asked for in user guides | Not built |
-| Fox ESS | Battery charge and energy | **Yes, but the owner does it.** They create a key in their own account | No | Not built |
-| Sungrow | Battery charge, health on some models | **Apply.** App review, reported as 1–2 business days | No: the portal's terms allow individuals. The form has a company name field | Not built |
-| Sigenergy (top brand) | Battery charge and energy | **Not on our own.** Needs an invitation code from Sigenergy (reported 3–5 days) | Unknown | Not built |
-| GoodWe (joint top brand) | Battery charge and energy | **Not on our own.** Needs a secrecy agreement with GoodWe | Unknown; expect to need a business | Not built |
-| Smart meter feed (Consumer Data Right) | The same meter data, collected automatically | **No.** Needs a contract with a government-approved provider | Expect yes | Client only |
+| Enphase | Second check: solar, battery and home energy use each day | **Yes, online.** Battery data may need a paid plan | Not asked for in the docs | Built |
+| SolarEdge | Second check: the size the battery itself reports | **Yes, online.** Older systems only: it left Australia in Nov 2026 | No, your own name is accepted (user guides) | Built |
+| Tesla | Second check: Powerwall charge and size | **Apply.** Needs a web domain and a payment method | Have one ready | Built |
+| Open-Meteo (weather) | Works out how much solar power to expect. Demo only | Free for non-commercial use only. Paid work needs a [paid plan][open-meteo] | No | Built |
+| Consumer Data Right (government data-sharing scheme) | Could fetch the same meter readings without the owner downloading a file | **No.** Needs a contract with an approved company | Expect yes | Partly built |
+| Alpha ESS, Fox ESS | Daily battery charge and energy | **Yes.** Fox ESS owners must create their own key | Not asked for (user guides) | Not built |
+| Sungrow | Daily charge, and battery health on some models | **Apply.** Reported as 1–2 business days | No, individuals are allowed | Not built |
+| Sigenergy, GoodWe (the two biggest brands) | Daily battery charge and energy | **Not on our own.** One needs an invitation code, the other a secrecy agreement | Unknown | Not built |
 
-- **An account is not enough.** Every battery API also needs a real owner (or their installer) to give access to their system.
-- **ABN and GST.** An ABN is a free Australian business number. The public docs suggest we can try Enphase or SolarEdge without one. But **get an ABN before the first paid test**: a business that pays us more than A$75 without one [must keep back 47%][ato]. GST, a 10% sales tax, is only compulsory from A$75,000 turnover a year.
-- **The gap.** The battery APIs we have built cover small or declining brands. Alpha ESS and Fox ESS are bigger and easy to join, so they would be next, but nothing more is built for now. The two biggest, Sigenergy and GoodWe, need their agreement first.
+- **Every battery API also needs the owner's permission.** Our account alone shows us nothing.
+- **ABN.** An ABN is a free Australian business number. We can try some APIs without one, but must **get one before the first paid test**: a business that pays us more than A$75 without one [must keep back 47%][ato]. GST, a 10% sales tax, is only compulsory from A$75,000 of sales a year.
 
-Sign-up rules checked 22 Dec 2026 from public docs and user guides; we have not submitted any application. Steps and links: [docs/REAL_DATA.md](docs/REAL_DATA.md#registration-and-abn).
+Checked 22 Dec 2026 from public documents; we have not applied anywhere. More: [how to sign up](docs/REAL_DATA.md#registration-and-abn) and [every brand reviewed](docs/DATA_ACCESS_REVIEW.md).
+
+### How we collect data with consent
+
+```mermaid
+flowchart LR
+  A["<b>1. Owner signs</b><br/>yes to the test"] --> B["<b>2. Two test nights</b>"]
+  B --> C["<b>3. Owner asks power company<br/>for the meter file</b><br/>and sends it to us"]
+  C --> D["<b>4. We work out the result</b><br/>file deleted within 90 days"]
+  D --> E["<b>Owner gets the report</b>"]
+  D -- "if the owner ticks yes" --> F["<b>5. We keep the result</b><br/>no name or address"]
+  F --> G["<b>6. We ask later<br/>what happened</b>"]
+```
+
+1. **The owner signs.** An installer cannot sign for them.
+2. **Three extra choices, all off to start:** send the installer a copy, let us keep the result, and count it in group results we may be paid for. The report is the same whatever they choose.
+3. **The meter file** comes from the owner, not from us logging in anywhere. It can take [10 business days][ausgrid].
+4. **The owner gets a receipt.** With it they can change their mind, and we delete every result from that site. We keep only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back.
+
+The exact words are in the [consent form](docs/FIELD_TEST.md#2-consent-before-any-file).
+
+### What makes our data unique
+
+Each result we keep joins up facts that sit in different places today:
+
+| We keep | Who else has it? |
+|---|---|
+| Energy **promised** on the quote against energy **measured** | Battery makers do not see the quote |
+| The same test on **every brand** | Each maker sees only its own batteries |
+| How power use looked during a full, planned emptying (no date) | Rare in normal meter data |
+| What happened next: fixed, replaced, refunded or refused | Only the owner can tell us |
+| The same battery tested again in later years | Takes years to copy |
+
+We have not found anyone publishing this for Australia. **But the list is empty today**, and only the collection is ours: owners can still share their own data with anyone. We never keep a name, address, meter number, test date or the meter file. More in the [data plan](docs/DATA_PLAN.md).
 
 ## The solution
 
@@ -93,13 +134,11 @@ One test, from the owner's own meter file. Everything after the first three bull
 - **The makers' data is closed.** Battery data sits in each manufacturer's cloud. Most leading brands have an official API, but access needs approval, comes in 5-minute steps at best and can be withdrawn; few report battery health. See the [data access review](docs/DATA_ACCESS_REVIEW.md).
 - **Owners want to keep control.** Most battery owners have not joined a virtual power plant (VPP): about 24% have by the ACCC's estimate, and 4 to 10% in a household survey. Our test never takes control of the battery.
 
-## Insight and moat
+## Why it could last
 
-**Insight.** Almost every home with a new battery already has a smart meter that belongs to neither the battery maker nor the installer. After dark, that meter can measure the battery. So the test needs no permission from the battery maker and no new device.
+**The idea.** Almost every home with a new battery already has a smart meter that belongs to neither the battery maker nor the installer. At night, that meter can measure the battery. So the test needs no permission from the battery maker and no new device.
 
-**Moat: the register, which is empty today.** Each consented test will add a measured result against the quote, the shape of the test, and what happened next. Battery makers do not see the quote, and each sees only its own brand. We have not found anyone publishing this for Australian sites.
-
-**Honest limits.** The method is easy to copy. Customers stay free to share their own data, so only our collection is exclusive, and it takes years to matter. It is also not proven that many batteries fall short. If they do not, there is no business here.
+**The limits.** The method is easy to copy. Only [our list of results](#what-makes-our-data-unique) is hard to copy, and it takes years to matter. It is also not proven that many batteries fall short. If they do not, there is no business here.
 
 ## See it in the demo
 
@@ -148,44 +187,6 @@ sequenceDiagram
    ![Certificate check by the named lender](docs/images/walkthrough/step-08.jpg)
 
 Also in the demo: **How it works** (sources, pipeline and buyers, with this build's access mix), **Why SunLedger** (market facts, who pays, how it compares), a **Configuration** menu (light or dark theme, and the owner's live consents) and **Export** (print or save the evidence pack as PDF; this works when the file is opened locally).
-
-## Where the data comes from
-
-**Full review:** [docs/DATA_ACCESS_REVIEW.md](docs/DATA_ACCESS_REVIEW.md) (who holds what, brand by brand coverage, the owned-data strategy, edge cases, checked 22 Dec 2026).
-
-**Plan: the owner's data is the main source. APIs only help.** A battery's own data goes to its **manufacturer's cloud**, not to the power company. SunLedger can read it through each maker's official API with the owner's permission, but that data is borrowed: the maker controls access and its terms limit what SunLedger may keep. So it only supports, and is never sold. The owner's smart meter file has no such limit, so it comes first. APIs come later, for daily health tracking.
-
-| Source | Role | Status |
-|---|---|---|
-| **Owner's smart meter file** (NEM12) | The main source: capacity over two nights. The owner gives it to us directly | Works on a sample file. Not yet run on a real home |
-| **Handover record and claim outcomes** (entered by installer and owner) | Settings, serials, photos; what happened after a claim | Planned |
-| **Manufacturer APIs** (table below) | Later: daily health tracking, with the maker's own figures as a cross-check | Tesla and Enphase built; leading brands need approval |
-| **Local read of the inverter** (Modbus or local API) | State of health without the cloud, on brands that allow it | Later, brand by brand, with the maker's written agreement |
-| **Smart-meter feed** (Consumer Data Right) | The same meter data, collected automatically; cross-check of exports | Adapter built; needs a government-approved partner |
-
-The smart meter measures AC energy after inverter losses, so a small gap to the quote is normal. A meter kit fitted by the installer is a later option; its costs and electrical rules are in [section 6 of the review](docs/DATA_ACCESS_REVIEW.md#6-data-strategy-from-borrowed-to-owned-data).
-
-Brands are listed roughly by share of new installs. The figures come from press coverage and company releases citing SunWiz, and they mix periods, so they cannot be added up. "Simulated" means the demo uses synthetic data in that source's place.
-
-| Source | Share of new installs | How access works | What to know | In the demo |
-|---|---|---|---|---|
-| Sigenergy | ~25% in 2025, No.1 | Developer portal: app review, then the owner authorises each system | Not confirmed that the app can onboard other people's systems commercially (largest risk). One call per endpoint every 5 minutes; terms not published | Simulated |
-| GoodWe | 23% in Q2 2026, joint No.1 with Sigenergy (GoodWe release citing SunWiz) | Switched on per account after a non-disclosure agreement | Uses the account password; ask for a token route. NDA needed | Not yet |
-| Sungrow (iSolarCloud) | 17.1% in Mar 2025 (one month) | Developer portal: app key, third-party access enabled per account | Some batteries report state of health (community report) | Simulated |
-| Alpha ESS | 15.2% in Mar 2025 (one month) | Free developer registration; systems linked by serial number | Reports battery capacity (kWh); state of health not confirmed. Check whether it is nameplate or measured | Simulated |
-| Fox ESS | ~10% by end of 2025 | The owner creates an API key in their account | High friction; partner route to ask for | Not yet |
-| Tesla (Fleet API, energy) | Falling | Partner account, then the owner's sign-in; read scope `energy_device_data` | Pay per use; a reported limit of 1 request per site per 5 minutes; the agreement restricts passing user data to third parties (§5.6.7). Reports pack capacity | Adapter |
-| Enphase (API v4) | Small (est.) | Self-serve developer portal, then the owner's sign-in | Free plan: 1,000 calls a month | Adapter |
-| SolarEdge (Monitoring API v2) | Small; **left Australia** Nov 2026 | Developer app, then the owner's sign-in | Existing systems only. V1 retired 3 Nov 2026. Reports pack capacity | Adapter |
-| SMA | Small; **left the home market** in 2026 | Owner's sign-in, but SMA support must issue credentials | Existing systems only | Adapter |
-| Fronius (inverter) | Inverter brand | Contract and paid data packages | Needs a business deal | Simulated |
-| Smart meter (Energy CDR) | n/a: homes with a smart meter, eastern states | Owner consent under an accredited CDR partner | Meter, tariff and registered-battery details only, **no battery data**; consent lasts up to 12 months; not WA or NT | Adapter |
-
-Not listed: Huawei, SolaX, Growatt, Deye and others, each a small share. Evidence for every row is in the [review's sources](docs/DATA_ACCESS_REVIEW.md#9-sources) and in [docs/REAL_DATA.md](docs/REAL_DATA.md).
-
-The **Consumer Data Right (CDR)** is a government scheme that lets people share their data with approved businesses. Retailers with fewer than 10,000 small customers need not take part. For SunLedger it is a cross-check only: it can confirm what the system exported and which battery was registered, but it cannot see the battery's charge or health. CDR data never goes into the register.
-
-**What the data cannot tell you.** Tesla and SolarEdge report pack capacity, and SunLedger uses it. Sungrow reports state of health for some batteries, Alpha ESS reports battery capacity, and Sigenergy reports health over a local connection the installer must enable; none is built yet. From daily API data, SunLedger estimates capacity from charging patterns, assumed accurate to within about 3 percentage points; that has not been tested. The meter test gives a measured minimum to compare with.
 
 ## Business model
 
