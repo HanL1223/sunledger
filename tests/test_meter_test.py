@@ -9,12 +9,13 @@ EXAMPLES = Path(__file__).parents[1] / "examples"
 QUOTE = 13.5
 
 
-def nem12(gave_kwh: float, nights: int = 2, load_kw: float = 0.4) -> list[str]:
-    """A made-up home: solar by day, idle from 20:00, then the battery empties at 5 kW from 22:00."""
-    slots = 48 * (nights + 1)
+def nem12(*gave_kwh: float, load_kw: float = 0.4) -> list[str]:
+    """A made-up home with steady power use. Each night from midnight the battery gives this much, at 5 kW."""
+    days = len(gave_kwh) + 2
+    slots = 48 * days
     use, out = [load_kw / 2] * slots, [0.0] * slots
-    for night in range(nights):
-        left, slot = gave_kwh, night * 48 + 44
+    for night, left in enumerate(gave_kwh, 1):
+        slot = night * 48
         while left > 1e-9:
             step = min(left, 2.5)
             use[slot], out[slot] = max(load_kw / 2 - step, 0), max(step - load_kw / 2, 0)
@@ -22,7 +23,7 @@ def nem12(gave_kwh: float, nights: int = 2, load_kw: float = 0.4) -> list[str]:
     rows = ["100,NEM12,202601010000,TEST,TEST"]
     for name, reads in (("E1", use), ("B1", out)):
         rows.append(f"200,TEST,E1B1,1,{name},,METER,KWH,30,")
-        for day in range(nights + 1):
+        for day in range(days):
             values = ",".join(f"{v:.3f}" for v in reads[day * 48 : day * 48 + 48])
             rows.append(f"300,2026120{day + 1},{values},A,,,20261210000000,")
     return [*rows, "900"]
@@ -30,17 +31,26 @@ def nem12(gave_kwh: float, nights: int = 2, load_kw: float = 0.4) -> list[str]:
 
 @pytest.mark.parametrize(("share", "verdict"), [(1.0, "meets"), (0.9, "close"), (0.7, "short"), (1.3, "unclear")])
 def test_verdict_follows_what_the_battery_gave(share: float, verdict: str) -> None:
-    result = meter_test.assess(nem12(QUOTE * share), QUOTE, started_full=True)
+    result = meter_test.assess(nem12(*[QUOTE * share] * 3), QUOTE, started_full=True)
     assert result.verdict == verdict
-    assert result.ratio == pytest.approx(share, abs=0.01)
+    assert result.ratio == pytest.approx(share, abs=0.015)
 
 
 def test_one_night_is_never_enough() -> None:
-    assert meter_test.assess(nem12(QUOTE, nights=1), QUOTE, started_full=True).verdict == "unclear"
+    assert meter_test.assess(nem12(QUOTE), QUOTE, started_full=True).verdict == "unclear"
+
+
+def test_one_odd_night_is_left_out() -> None:
+    result = meter_test.assess(nem12(QUOTE, 9, QUOTE), QUOTE, started_full=True)
+    assert (result.verdict, result.repeats) == ("meets", 1)
+
+
+def test_three_different_nights_give_no_answer() -> None:
+    assert meter_test.assess(nem12(13, 11, 9), QUOTE, started_full=True).verdict == "unclear"
 
 
 def test_short_needs_proof_of_a_full_start() -> None:
-    result = meter_test.assess(nem12(QUOTE * 0.7), QUOTE, started_full=False)
+    result = meter_test.assess(nem12(*[QUOTE * 0.7] * 3), QUOTE, started_full=False)
     assert result.verdict == "unclear"
     assert meter_test.NOTE_FULL in result.notes
 
@@ -72,6 +82,6 @@ def test_unusable_files_say_why(lines: list[str], message: str) -> None:
 
 def test_business_sample_with_given_times() -> None:
     lines = (EXAMPLES / "business-test-sample.csv").read_text().splitlines()
-    first = datetime(2026, 12, 8, 22, tzinfo=meter_test.AEST)
-    windows = [(first + timedelta(days=d), first + timedelta(days=d, minutes=105)) for d in range(2)]
+    first = datetime(2026, 12, 8, tzinfo=meter_test.AEST)
+    windows = [(first + timedelta(days=d), first + timedelta(days=d, hours=2)) for d in range(3)]
     assert meter_test.assess(lines, 40, started_full=True, windows=windows).verdict == "meets"

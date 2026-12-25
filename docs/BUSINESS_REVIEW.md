@@ -8,7 +8,7 @@ A sceptical outsider's review from public sources, updated 24 December 2026. It 
 
 | Question | Answer |
 |---|---|
-| Can we build it? | The test works on sample files. It has not been run on a real battery. |
+| Can we build it? | The test works on 300 real homes' power use with a pretend battery added. It has not been run on a real battery. |
 | Will installers pay? | Unknown. Nobody has been asked. |
 | Can we build a dataset others lack? | Slowly, and only with consent. The register is empty today. See the [data plan](DATA_PLAN.md). |
 
@@ -46,7 +46,7 @@ The program reached [more than 438,000 installs in its first year][cer-q2]. Unde
 | Storage and software | −2 |
 | **Left over** | **65** |
 
-The installer's own time is not in our cost. It sets the battery from the maker's app, with no visit (about 15 minutes over two nights, *assumed*). If a person must attend at night, this price does not work.
+The installer's own time is not in our cost. It sets the battery from the maker's app, with no visit (about 15 minutes over three nights, *assumed*). If a person must attend at night, this price does not work.
 
 **Break-even** (*assumed*):
 
@@ -55,7 +55,7 @@ The installer's own time is not in our cost. It sets the battery from the maker'
 | **Founder alone** | A$120,000: A$100,000 pay, A$6,000 insurance, A$6,000 lawyer and accountant, A$8,000 other | 1,847 | 16 | 7 | 0.4% | 0.8% |
 | **Two people** | A$300,000, everything included | 4,616 | 39 | 16 | 1.1% | 2.1% |
 
-**"Fits" means about half,** or 219,000 a year (*assumed*). The battery must empty in 4 hours, so its kWh must be under about 4 times the power (kW) the home can send out plus use at night. At 5 kW out and 0.5 kW used, that is 22 kWh. New batteries [averaged about 23 kWh][cer-q2] in May and June 2026.
+**"Fits" means about half,** or 219,000 a year (*assumed*). The battery must empty in 4 hours at most (3 is better), so its kWh must be under about 4 times the power (kW) the home can send out plus use at night. At 5 kW out and 0.5 kW used, that is 22 kWh. New batteries [averaged about 23 kWh][cer-q2] in May and June 2026.
 
 **How big must the installer be?** If half its batteries fit, 10 tests a month means fitting at least 20 batteries a month, and 25 tests means at least 50 (40 and 100 if only a quarter fit). That is if every owner agrees; some will not. So we lead with 10. We do not know how many installers are this big. Ask on every call.
 
@@ -66,10 +66,11 @@ The installer's own time is not in our cost. It sets the battery from the maker'
 | Price is A$70, not A$100 | 3,429 tests, 1.6% of those that fit | 8,572 tests, 3.9% |
 | New installs halve, or only a quarter of batteries fit | 1,847 tests, 1.7% | 4,616 tests, 4.2% |
 | Paid help takes 40 minutes, not 20 | 2,400 tests, 1.1% | 6,000 tests, 2.7% |
+| Unclear results match our real-home check: 19% need a second test, 9% are then refunded | 1,968 tests, 0.9% | 4,919 tests, 2.2% |
 | 20% of tests are refunded | 2,265 tests, 1.0% | 5,661 tests, 2.6% |
 | 40% of tests are refunded | 3,637 tests, 1.7% | 9,091 tests, 4.2% |
 
-Refund rows replace the A$8 line with the lost price, and count every test run. Only an "unclear" result is refunded or repeated free. The other three are answers: "meets" (95% or more of the quote), "close" (85% to under 95%) and "short" (clearly under 85%).
+The real-home row raises the A$8 line to A$12: one free repeat at A$17 for 19% of tests, then a refund for 9%. The other refund rows replace the A$8 line with the lost price, and count every test run. Only an "unclear" result is refunded or repeated free. The other three are answers: "meets" (95% or more of the quote), "close" (85% to under 95%) and "short" (clearly under 85%).
 
 The insurance is professional indemnity: cover in case someone relies on a wrong report. Get a real quote first.
 
@@ -89,7 +90,7 @@ Step 3 is **not counted** in any break-even above. Yearly re-checks are not coun
 
 1. An installer buys a pack of 10.
 2. The **owner** signs the consent. The installer cannot sign for them.
-3. The installer sets the battery to empty on two nights. The owner notes anything large that switches on or off.
+3. The installer sets the battery to empty on three nights. The owner notes anything large that switches on or off.
 4. The owner sends the meter file, which can take [up to 10 business days][ausgrid] from Ausgrid. Larger business meters: not checked.
 5. The owner gets the report, whatever it says. The installer gets a copy if the owner agreed, and can never change it.
 6. If it is short, we ask what happened next.
@@ -98,9 +99,11 @@ Step 3 is **not counted** in any break-even above. Yearly re-checks are not coun
 
 | Step | Go on if | Otherwise |
 |---|---|---|
-| 1. Test one battery whose real capacity is already known | Two nights are within 5% of it | Fix once, then stop |
+| 1. Test one battery whose real capacity is already known | At least two of three nights are within 5% of it | Fix once, then stop |
 | 2. Call 5 home battery installers and 5 owners, counted separately | 2 installers pay A$1,000 for a pack, or 2 owners pay A$150 | A group has only one sale: ten more calls, once. Nobody pays: stop |
-| 3. First 30 home tests (20 paid by installers, 10 free) | 25 are usable, and an installer buys a second pack | Stop |
+| 3. First 30 home tests (20 paid by installers, 10 free) | 22 are usable, and an installer buys a second pack | Stop |
+
+**Why 22 of 30?** On real power use from 300 homes, about 81% of tests of a good battery gave a clear answer. At that rate, 30 homes pass this rule about 9 times in 10. If only 60% really work, it passes about 1 time in 10. Choose homes whose battery empties in 3 hours: at 4 hours the rate falls to about 75%.
 
 If only owners pay, go on with owners alone: step 3 uses 20 owner-paid tests, with no second pack. One founder then needs 1,500 paid tests a year. A "real problem" counts only when the installer or maker confirms it.
 
@@ -111,7 +114,7 @@ If only owners pay, go on with owners alone: step 3 uses 20 owner-paid tests, wi
 ## Hard questions
 
 - **Is it independent?** Installers pay and run the discharge, so this is not fully independent. We work out the result, and the owner always sees it.
-- **Can the test be fooled?** Yes. In a simulation, a 30 kWh battery passed as 40 because 6 kW of equipment was off only during both tests. So the site signs a log. That lowers the risk but does not remove it.
+- **Can the test be fooled?** Yes. In a simulation, a 30 kWh battery passed as 40 because 6 kW of equipment was off only during the tests. The other way round, a midnight timer makes a good battery look short: 0.3% of tests on real homes. So timers are turned off, the site signs a log, and a short result is repeated before anyone acts on it. That lowers the risk but does not remove it.
 - **Will installers send only their good jobs?** Some will. Ask for every job that fits, and never quote installer-paid results as a national rate.
 - **Do batteries fall short?** We do not know. The regulator's chair says [no system has failed][abc] in more than 600,000 installs. In one older Canberra lab report, only [3 of 18][canberra] finished without a problem.
 - **What stops a copy?** Not the method. Years of results might.

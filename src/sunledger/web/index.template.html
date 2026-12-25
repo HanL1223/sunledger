@@ -146,7 +146,10 @@ code,.mono{font-family:var(--mono);font-size:12.5px}
 .pop-sec{padding:8px 8px 10px}
 .pop-sec+.pop-sec{border-top:1px solid var(--line)}
 .pop-label{font-size:12.5px;color:var(--muted);margin-bottom:8px}
-.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--fill)}
+.meter-chart{width:100%;height:120px;display:block;margin:12px 0 6px} .meter-chart rect{fill:var(--line-2)} .meter-chart rect.test{fill:var(--text)} .meter-chart line{stroke:var(--muted);stroke-width:.5}
+.holds{display:grid;gap:8px;max-width:420px;margin-top:12px} .holds b{display:inline} .holds input{width:100%;min-height:32px;accent-color:var(--text)}
+@media (min-width:1100px){#inst-detail{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}} /* details stay beside the chosen row */
+.seg{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:999px;background:var(--fill)}
 .seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--surface-solid);color:var(--text);box-shadow:var(--shadow-sm)}
 
@@ -660,7 +663,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <span class="tile"><svg class="ico"><use href="#i-meter"/></svg></span>
           <p class="kicker">Works now · no battery account, no extra hardware</p>
           <h1 tabindex="-1"><span class="l1">Does your battery store</span> <span class="l2">what you <em>paid for?</em></span></h1>
-          <p class="inshort"><span class="tag">In short:</span>fill the battery, empty it at night, then load your meter file. <mark class="hi">The meter shows how much energy came out</mark>.</p>
+          <p class="inshort"><span class="tag">In short:</span>fill the battery, empty it after midnight, then load your meter file. <mark class="hi">The meter shows how much energy came out</mark>.</p>
         </header>
         <div id="test-body"></div>
       </section>
@@ -1375,7 +1378,7 @@ function renderHow() {
     <div class="card mt"><h3>This demo</h3><dl class="kv">
           <dt>Sites</dt><dd>${DATA.sites.length} made-up homes in VIC, NSW, QLD and SA · ${DATA.installers.length} fictional installers</dd>
           <dt>Access mix</dt><dd>${counts.owner_oauth || 0} owner OAuth · ${counts.developer_portal || 0} developer API (simulated) · ${counts.partner_gated || 0} partner-gated (simulated) · ${cdr} with CDR meter data</dd>
-          <dt>Pipeline</dt><dd>Seeded generator → realistic API responses → connectors → database → daily health model</dd>
+          <dt>Pipeline</dt><dd>Made-up homes and real daily sunlight → realistic API responses → connectors → database → daily health model</dd>
           <dt>Faults injected</dt><dd>String faults, winter shading, clipping, capacity fade, efficiency loss, outages</dd>
           <dt>Data as of</dt><dd>${fmtDate(DATA.meta.as_of)} · built ${fmtDate(DATA.meta.built_at.slice(0, 10))} · seed ${DATA.meta.seed}</dd></dl></div>`, "block")}`;
 }
@@ -1397,8 +1400,8 @@ function renderWhy() {
     </div>
     <div class="card flat note-card mt"><span class="tile sm grey">${ico("shield")}</span><p class="small" style="padding-top:6px">${NOT_COMPLIANCE}</p></div>
     <div class="card note-card mt"><span class="tile sm grey">${ico("info")}</span><div><h3>What is real and what is made up</h3><ul class="facts">
-      <li><b>Real:</b> the test method, and the market facts above.</li>
-      <li><b>Made up:</b> homes, owners, faults, weather, companies, battery brands and models.</li>
+      <li><b>Real:</b> the test method, the market facts above, daily sunlight at each home's location (NASA POWER), and the power use of five homes on the test page (Ausgrid).</li>
+      <li><b>Made up:</b> the homes in the lists, owners, faults, companies, battery brands and models, and every battery result.</li>
       <li><b>Copied format:</b> the made-up data copies the format of real battery apps. No real app is connected.</li>
       <li><b>For show:</b> the percentages show how it would look, not real results.</li></ul></div></div>
     ${more("Show where SunLedger fits", `<div class="card"><p class="sub" style="margin-bottom:12px">From what each one says in public. The SunLedger column includes features that are only in this demo.</p>
@@ -1416,16 +1419,16 @@ function renderWhy() {
     <div class="card mt"><h3>What only SunLedger would hold</h3><p class="small mt">If the owner says yes, we add the result to our own list: energy promised, energy measured, and what happened next. Battery makers do not see the quote, and each sees only its own brand.</p>
       <p class="small mt">The list is ours. Each person's data is still theirs, to share with anyone. The list has no real tests yet.</p></div>
     ${more("Show if this can make money", `<div class="card"><p class="small">Nobody has paid us yet. These are guesses, before GST (sales tax).</p><ul class="small mt"><li>A test sells for A$100 and costs us A$35. That leaves A$65.</li><li><b>One founder</b> needs 1,847 tests a year. That is 16 installers sending 10 a month each.</li><li><b>Two people</b> need 4,616 tests a year. That is 39 installers, or about 1 in 100 new batteries.</li><li>To send 10, an installer must fit at least 20 batteries a month, because only about half can be tested. That is if every owner agrees.</li><li>Installers pay and run the test, so it is not fully independent. We work out the result, and the owner always sees it.</li></ul></div>`, "block")}
-    ${more("Show what happens next", `<div class="card"><ul><li>Test one battery whose real size is already known. Go on if our answer is within 5% on two nights. If not, fix it once, then stop.</li><li>Call five installers and five owners. Go on if 2 installers buy a pack of 10, or 2 owners pay for a test. If a group has only one sale, make ten more calls, once. If nobody pays, stop.</li><li>Then test 30 homes: 20 paid by installers and 10 free. Go on if 25 are usable and an installer buys a second pack. If not, stop. If only owners pay, use 20 owner-paid tests, with no second pack.</li></ul></div>`, "block")}`;
+    ${more("Show what happens next", `<div class="card"><ul><li>Test one battery whose real size is already known. Go on if our answer is within 5% on at least two of three nights. If not, fix it once, then stop.</li><li>Call five installers and five owners. Go on if 2 installers buy a pack of 10, or 2 owners pay for a test. If a group has only one sale, make ten more calls, once. If nobody pays, stop.</li><li>Then test 30 homes: 20 paid by installers and 10 free. Go on if 22 are usable and an installer buys a second pack. If not, stop. If only owners pay, use 20 owner-paid tests, with no second pack.</li></ul></div>`, "block")}`;
   applyLimits($("#why-body"));
 }
 
 /* ---------- meter test: the same method as src/sunledger/meter_test.py, run in the browser ---------- */
-const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, agree: 0.05, idleMs: 72e5, maxMargin: 0.1, maxRatio: 1.1, meets: 0.95, short: 0.85, scale: {KWH: 1, WH: 0.001, MWH: 1000}};
+const METER = {from: 20, to: 4, minKw: 0.5, minKwh: 1, agree: 0.05, idleMs: 36e5, maxMargin: 0.1, maxRatio: 1.1, meets: 0.95, short: 0.85, scale: {KWH: 1, WH: 0.001, MWH: 1000}};
 const DAY_MS = 864e5;
 const NOTE = {light: "Part of the test was in daylight, so solar could change the result.", reads: "Some readings that night are missing or are not actual reads.",
   load: "Power use moved too much around the test to judge the battery.", over: "The result is well over the quote, so something else must have changed during the test.",
-  nights: "This needs a second night that agrees.", maybe: "It looks under 85% of the quote, but power use moved too much to be sure.", full: "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."};
+  nights: "This needs at least two nights that agree.", maybe: "It looks under 85% of the quote, but power use moved too much to be sure.", full: "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."};
 function readNem12(text, mainOnly) {
   const days = new Map(), meters = new Set(), damaged = "A row in the file is damaged or cut short. Download it again."; // a corrected copy of a day replaces the first
   let minutes = 0, side = null, scale = 0, channel = "", serial = "";
@@ -1490,62 +1493,99 @@ function assessTest(text, quoted, reserve, full, windows) { // no windows means 
       notes: [!every.every(dark) && NOTE.light, every.some(t => notActual.has(t - t % DAY_MS)) && NOTE.reads].filter(Boolean)};
   };
   const nights = (windows || exports()).map(night).filter(n => n.estimate >= METER.minKwh);
-  if (!nights.length) throw new Error(windows ? "The meter shows no battery discharge between those times. Check the times are in AEST." : "No night-time battery discharge found. Run the test after 10 pm AEST, then download again.");
+  if (!nights.length) throw new Error(windows ? "The meter shows no battery discharge between those times. Check the times are in AEST." : "No night-time battery discharge found. Start the test at midnight AEST, then download again.");
   const expected = quoted * (1 - reserve / 100), clean = n => !n.notes.length && n.margin / expected <= METER.maxMargin;
-  const best = nights.reduce((x, n) => clean(n) > clean(x) || clean(n) === clean(x) && n.estimate > x.estimate ? n : x);
-  const repeats = nights.filter(n => n !== best && clean(n) && Math.abs(n.estimate / best.estimate - 1) <= METER.agree).length;
-  const ratio = best.estimate / expected, notes = [...best.notes], result = verdict => ({...best, expected, ratio, verdict, notes, repeats});
-  if (best.margin / expected > METER.maxMargin) notes.push(NOTE.load);
+  const good = nights.filter(clean), middle = median(good.map(n => n.estimate)), agree = good.filter(n => Math.abs(n.estimate - middle) <= METER.agree * middle);
+  let best, notes = [], repeats = 0;
+  if (agree.length >= 2 && agree.length * 2 > good.length) {
+    best = {...agree[0], estimate: mean(agree.map(n => n.estimate)), margin: mean(agree.map(n => n.margin))}; repeats = agree.length - 1;
+  } else {
+    best = (good.length ? good : nights).reduce((x, n) => n.estimate > x.estimate ? n : x);
+    notes = [best.margin / expected > METER.maxMargin && NOTE.load, ...best.notes, NOTE.nights].filter(Boolean);
+  }
+  const ratio = best.estimate / expected, high = (best.estimate + best.margin) / expected, result = verdict => ({...best, expected, ratio, verdict, notes, repeats});
   if (ratio > METER.maxRatio) notes.push(NOTE.over);
-  if (!repeats) notes.push(NOTE.nights);
-  if (!notes.length && ratio >= METER.meets && (best.estimate - best.margin) / expected >= METER.short) return result("meets");
+  if (!notes.length && ratio >= METER.meets) return result("meets");
   if (!full) notes.push(NOTE.full);
-  if (!notes.length && ratio < METER.short && (best.estimate + best.margin) / expected >= METER.short) notes.push(NOTE.maybe);
+  if (!notes.length && ratio < METER.short && high >= METER.short) notes.push(NOTE.maybe);
   return result(notes.length ? "unclear" : ratio < METER.short ? "short" : "close");
 }
-const TEST = {text: null, name: "", site: "home"};
+const TEST = {text: null, name: "", demo: "", site: "home", home: 0, holds: 13.5};
+/** The meter file a real home would have had if a pretend battery emptied at 5 kW from midnight on three nights. Same as research/real_homes.py. */
+function pretendFile({first_day, net_kwh}, holds) {
+  const net = [...net_kwh], days = net.length / 48, start = Date.parse(first_day);
+  for (let night = 1; night <= 3; night++) for (let left = holds, i = night * 48; left > 1e-9; i++) { const step = Math.min(left, 2.5); net[i] -= step; left -= step; }
+  const rows = (name, sign) => [`200,HOME,E1B1,1,${name},,METER,KWH,30,`, ...Array.from({length: days}, (_, d) =>
+    `300,${new Date(start + d * DAY_MS).toISOString().slice(0, 10).replaceAll("-", "")},${net.slice(d * 48, d * 48 + 48).map(v => Math.max(sign * v, 0).toFixed(3)).join()},A,,,,`)];
+  return {net, text: ["100,NEM12,,,", ...rows("E1", 1), ...rows("B1", -1), "900"].join("\n")};
+}
+/** Half-hour meter readings over the test. Up = power bought, down = power sent to the street. */
+function meterChart(net) {
+  const top = Math.max(...net.map(Math.abs)), w = 720 / net.length, night = i => i >= 48 && i % 48 < 8 && i < 192;
+  return `<svg class="meter-chart" viewBox="0 0 720 120" preserveAspectRatio="none" role="img" aria-label="Meter readings over five days. On three nights power flows out to the street just after midnight."><line x1="0" x2="720" y1="60" y2="60"/>${net.map((v, i) =>
+    `<rect class="${night(i) ? "test" : ""}" x="${(i * w).toFixed(1)}" width="${(w * 0.8).toFixed(1)}" y="${(v > 0 ? 60 - v / top * 56 : 60).toFixed(1)}" height="${(Math.abs(v) / top * 56).toFixed(1)}"/>`).join("")}</svg>`;
+}
+function tryHome() {
+  const home = DATA.real_homes[TEST.home], {net, text} = pretendFile(home, TEST.holds);
+  $("#real-about").textContent = `${home.about}.`; $("#real-holds").textContent = `${TEST.holds.toFixed(1)} kWh`; $("#real-chart").innerHTML = meterChart(net);
+  Object.assign(TEST, {text, name: `Home ${home.home}`, demo: "DEMO: a real home's power use with a pretend battery"});
+  $("#test-file").value = ""; $("#test-full").checked = true;
+}
 const VERDICT = {
   meets: ["check", "", "Holds what was quoted", "The meter shows the battery gave about as much energy as promised."],
-  close: ["check", "", "A little under the quote", "Two nights agree. Energy is always lost as heat, which can explain a small gap."],
-  short: ["warn", "bad", "Looks short", "Well below the quote, on two nights that agree. Take this to the installer."],
+  close: ["check", "", "A little under the quote", "The nights agree. Energy is always lost as heat, which can explain a small gap."],
+  short: ["warn", "bad", "Looks short", "Well below the quote, on nights that agree. Check that nothing large runs on a timer at that hour. Then take this to the installer."],
   unclear: ["info", "info", "Not clear yet", "We cannot say yet. The reason is below. If you paid, we test again free or refund you."],
 };
 const TEST_STEPS = {
-  home: ["Charge the battery to 100%. Set the app so it does not power the house.", "From 8 pm (9 pm in summer time), leave the battery idle for two hours.",
-    "At 10 pm (11 pm in summer time), take a photo showing 100%. Then use the app to send the battery's power to the street until it stops. It must stop by 2 am (3 am in summer time).", "Leave it idle for two more hours. Do not run big appliances or charge a car that night. Write down anything big that switched on or off.",
-    "Do the same on a second night. One night is not enough for an answer."],
-  business: ["Pick two nights when power use stays about the same. Charge the battery to 100% each time.", "From 8 pm (9 pm in summer time), leave the battery idle for two hours.",
-    "At 10 pm (11 pm in summer time), have the installer run it until it stops, by 2 am (3 am in summer time). Write down the start and stop times.", "Leave it idle for two more hours, finishing by 4 am (5 am in summer time).",
+  home: ["Charge the battery to 100%. Set the app so it does not power the house.", "Turn off night timers: hot water, pool pump, car charger. Before bed, take a photo of the app showing 100%.",
+    "In the app, set the battery to send its power to the street from midnight (1 am in summer time) until it stops. It must stop by 3 am (4 am in summer time).", "Leave it idle for one hour before it starts and one hour after it stops.",
+    "Do this on three nights. At least two must agree."],
+  business: ["Pick three nights when power use stays about the same. Charge the battery to 100% each time.",
+    "Have the installer set it to run from midnight (1 am in summer time) until it stops, by 3 am (4 am in summer time). Write down the start and stop times.", "Leave it idle for one hour before it starts and one hour after it stops.",
     "Do not switch any large equipment on or off during the test. The meter cannot tell the difference. Keep a log of large equipment and sign it."]};
 function renderTest() {
-  const biz = TEST.site === "business";
+  const biz = TEST.site === "business", QUOTE = 13.5;
   $("#test-body").innerHTML = `<div class="seg" role="group" aria-label="Type of site">${[["home", "Home"], ["business", "Business"]].map(([k, t]) => `<button type="button" class="btn sm" data-kind="${k}" aria-pressed="${TEST.site === k}">${t}</button>`).join("")}</div>
+    ${biz ? "" : `<div class="card mt"><h3>Try it now on a real home</h3><p class="small mt">The power use is real, from five homes in New South Wales. The battery is pretend: you choose how much it really holds, and the test has to work it out. The quote says ${QUOTE} kWh.</p>
+      <div class="seg mt" role="group" aria-label="Real home">${DATA.real_homes.map((h, i) => `<button type="button" data-home="${i}" aria-pressed="${TEST.home === i}">Home ${h.home}</button>`).join("")}</div>
+      <p class="small mt" id="real-about"></p>
+      <label class="small holds">The pretend battery really holds <b id="real-holds"></b><input id="real-slider" type="range" min="6" max="13.5" step="0.5" value="${TEST.holds}"></label>
+      <div id="real-chart"></div><p class="small muted">Five days on the meter. Above the line, the home buys power. Below it, power goes to the street. The dark bars are the three test nights.</p></div>`}
+    <div id="test-result" aria-live="polite"></div>
     <div class="grid g2 mt">
     <div class="card"><h3>1. Run the test</h3><ol class="steps-list">${TEST_STEPS[TEST.site].map(t => `<li>${t}</li>`).join("")}<li>Ask your power company for the detailed meter file, called NEM12. It can take up to 10 business days.</li></ol>
-      <p class="small muted mt">${biz ? "<b>Will it work at your site?</b> The battery has up to four hours to empty. So its size in kWh should be less than about 4 times the power you use at night in kW, unless you may send power to the street. Do not test if something important needs the battery in a blackout." : "Do not test if someone at home is on life support, if a blackout is likely, or if your power plan does not let you send battery power out. If a power company can control your battery, ask it first. <b>Will it work at your home?</b> The battery has up to four hours to empty. If you may send out 5 kW, it should hold less than about 22 kWh."} The battery is empty after each test.</p></div>
+      <p class="small muted mt">${biz ? "<b>Will it work at your site?</b> The battery has three hours to empty, or four if you start at 11 pm. So its size in kWh should be less than about 4 times the power you use at night in kW, unless you may send power to the street. Do not test if something important needs the battery in a blackout." : "Do not test if someone at home is on life support, if a blackout is likely, or if your power plan does not let you send battery power out. If a power company can control your battery, ask it first. <b>Will it work at your home?</b> The battery has three hours to empty. If you may send out 5 kW, that is about 16 kWh. For up to 22 kWh, start one hour earlier. Fewer of those tests give a clear answer."} The battery is empty after each test.</p></div>
     <div class="card"><h3>2. Load the file</h3><form id="test-form" class="test-form">
-      <label>Energy promised on the quote (usable kWh)<input id="test-quoted" type="number" min="1" max="5000" step="0.1" value="${biz ? 40 : 13.5}" required></label>
+      <label>Energy promised on the quote (usable kWh)<input id="test-quoted" type="number" min="1" max="5000" step="0.1" value="${biz ? 40 : QUOTE}" required></label>
       <label>Charge the battery always keeps back, % (see the app)<input id="test-reserve" type="number" min="0" max="90" step="1" value="0" required></label>
-      ${biz ? `${[["", "Night 1"], ["2", "Night 2"]].map(([n, w]) => `<label>${w}: battery started, AEST<input id="test-start${n}" type="datetime-local"></label><label>${w}: battery stopped, AEST<input id="test-end${n}" type="datetime-local"></label>`).join("")}<p class="small muted wide">AEST is Brisbane time. In summer time, take one hour off your clock.</p>` : ""}
+      ${biz ? `${[["", "Night 1"], ["2", "Night 2"], ["3", "Night 3"]].map(([n, w]) => `<label>${w}: battery started, AEST<input id="test-start${n}" type="datetime-local"></label><label>${w}: battery stopped, AEST<input id="test-end${n}" type="datetime-local"></label>`).join("")}<p class="small muted wide">AEST is Brisbane time. In summer time, take one hour off your clock.</p>` : ""}
       <label class="wide check"><input id="test-full" type="checkbox"> The app showed 100% right before the battery started</label>
       <label class="wide">Smart meter file<input id="test-file" type="file" accept=".csv,.txt,text/csv"></label>
-      <button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button></form>
+      ${biz ? `<button class="btn primary" type="button" id="test-sample">Try a sample file<span class="arrow" aria-hidden="true">${ico("right")}</span></button>` : ""}</form>
       <p class="small muted mt">The file is read in this browser and never uploaded.</p></div></div>
-    <div id="test-result" aria-live="polite"></div>
-    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we say "not clear yet".</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is a little under the quote, which heat loss can explain. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on both nights. That is why two nights must agree. It can still happen: in a computer test, a 30 kWh battery passed as 40.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
+    ${biz ? "" : `<div class="card mt"><h3>We tried it on 300 real homes</h3><p class="small mt">Three years of real power use, each with a pretend 13.5 kWh battery.</p><div class="mt">${keys([
+      {label: "Tests of a good battery that gave a clear answer", icon: "check", value: "82%", note: "Nearly all the rest say \"not clear yet\""},
+      {label: "Good batteries wrongly called short", icon: "warn", value: "Under 1%", note: "Mostly things on a night timer, so turn timers off"},
+      {label: "Batteries holding only 70% that were caught", icon: "gauge", value: "90%", note: "The rest say \"not clear yet\""}])}</div>
+      <p class="small muted mt">Power use: <a href="https://data.nsw.gov.au/data/dataset/solar-home-electricty-data" target="_blank" rel="noopener">Ausgrid solar home electricity data</a>, 2010 to 2013, CC BY 3.0 AU, with a battery added by us. No real battery has been tested yet.</p></div>`}
+    ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we leave that night out.</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is a little under the quote, which heat loss can explain. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on every night, such as hot water on a timer. A pretend good battery on Home E looks short for this reason. So turn timers off, and repeat any short result before you act on it.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
   const run = () => { if (TEST.text) showTest(); };
   $("#test-body").querySelectorAll("[data-kind]").forEach(b => { b.onclick = () => { Object.assign(TEST, {site: b.dataset.kind, text: null}); renderTest(); $(`[data-kind="${TEST.site}"]`).focus(); }; });
   $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
   $("#test-form").oninput = e => { if (e.target.id !== "test-file") run(); };
-  $("#test-sample").onclick = () => {
-    Object.assign(TEST, {text: biz ? DATA.business_sample : DATA.meter_sample, name: `Sample file (made-up ${TEST.site})`});
+  const showHome = () => { tryHome(); run(); };
+  $("#test-body").querySelectorAll("[data-home]").forEach(b => { b.onclick = () => { TEST.home = +b.dataset.home; $("#test-body").querySelectorAll("[data-home]").forEach(x => x.setAttribute("aria-pressed", x === b)); showHome(); }; });
+  if (!biz) { $("#real-slider").oninput = e => { TEST.holds = +e.target.value; showHome(); }; if (!TEST.text) showHome(); }
+  if (biz) $("#test-sample").onclick = () => {
+    Object.assign(TEST, {text: DATA.business_sample, name: "Sample file (made-up business)", demo: "SAMPLE DATA: a made-up site"});
     $("#test-file").value = ""; $("#test-full").checked = true;
-    if (biz) for (const [n, d] of [["", "08"], ["2", "09"]]) { $(`#test-start${n}`).value = `2026-12-${d}T22:00`; $(`#test-end${n}`).value = `2026-12-${d}T23:45`; }
+    for (const [n, d] of [["", "08"], ["2", "09"], ["3", "10"]]) { $(`#test-start${n}`).value = `2026-12-${d}T00:00`; $(`#test-end${n}`).value = `2026-12-${d}T02:00`; }
     run();
   };
-  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#test-full").checked = false; Object.assign(TEST, {text: await f.text(), name: f.name}); run(); };
+  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#test-full").checked = false; Object.assign(TEST, {text: await f.text(), name: f.name, demo: ""}); run(); };
 }
-const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}`, TEST.name.startsWith("Sample") ? "SAMPLE DATA: a made-up site" : "",
+const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}`, TEST.demo,
   `Quoted: ${quoted} kWh usable${reserve ? `, ${reserve}% kept in reserve` : ""}`,
 `Worked out from the smart meter: the battery gave ${r.estimate.toFixed(1)} kWh, give or take ${r.margin.toFixed(1)}. That is ${pct(r.ratio, 0)} of the ${r.expected.toFixed(1)} kWh expected`,
   `Nights that agree within 5%: ${r.repeats + 1}`, `Result: ${VERDICT[r.verdict][2].toLowerCase()}`, ...r.notes,
@@ -1555,7 +1595,7 @@ const CONSENT = { // word for word the same as docs/FIELD_TEST.md
   keep: "SunLedger may keep my test result, battery details, state, how I heard about the test, the shape of the test, and what happened afterwards. It will not keep my name, address, meter number, test date or meter file with them.",
   share: "SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid.",
   contact: "SunLedger may keep my name, contact details and receipt number in a separate list, only to ask me what happened next. It deletes them once I have answered, or sooner if I ask."};
-const CONSENT_START = "I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it. If my installer paid for this test, SunLedger has told me so. My battery will be emptied on two nights. I will have no battery backup until it recharges, and refilling it may cost me a little.";
+const CONSENT_START = "I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it. If my installer paid for this test, SunLedger has told me so. My battery will be emptied on three nights. I will have no battery backup until it recharges, and refilling it may cost me a little.";
 const CONSENT_END = "I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.";
 function showConsent() {
   const keep = $("#consent-keep").checked;
@@ -1566,7 +1606,7 @@ function showTest() {
   const box = $("#test-result"), quoted = +$("#test-quoted").value, reserve = +$("#test-reserve").value;
   if (!(quoted > 0) || !(reserve >= 0 && reserve <= 90)) { box.innerHTML = `<p class="card mt-l">Enter the energy promised on the quote, and a number from 0 to 90 for the charge kept back.</p>`; return; }
   const at = id => $(id).value ? Date.parse(`${$(id).value}:00Z`) : 0, biz = TEST.site === "business"; // AEST clock held as UTC
-  const windows = biz ? ["", "2"].map(n => [at(`#test-start${n}`), at(`#test-end${n}`)]).filter(w => w[0] && w[1]) : null;
+  const windows = biz ? ["", "2", "3"].map(n => [at(`#test-start${n}`), at(`#test-end${n}`)]).filter(w => w[0] && w[1]) : null;
   if (biz && !windows.length) { box.innerHTML = `<p class="card mt-l">Enter when the battery started and stopped.</p>`; return; }
   try {
     const r = assessTest(TEST.text, quoted, reserve, $("#test-full").checked, windows), [icon, tone, word, why] = VERDICT[r.verdict];
@@ -1696,9 +1736,9 @@ function show(view, moveFocus) {
   window.scrollTo({top: 0});
   if (moveFocus) $(`#view-${view} h1`).focus({preventScroll: true});
 }
-$("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${DATA.meta.synthetic === false ? "Live data (real sources)" : "Made-up demo data"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
+$("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${DATA.meta.synthetic === false ? "Live data (real sources)" : "Made-up homes, real sunlight"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
 $("#toast-x").onclick = hideToast;
-$("#footer-text").innerHTML = `<p>SunLedger demo. All homes, owners, installers, insurers and lenders are fictional and all data is made up (seed ${DATA.meta.seed}). Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
+$("#footer-text").innerHTML = `<p>SunLedger demo. All homes, owners, installers, insurers and lenders are fictional, and so are their battery results (seed ${DATA.meta.seed}). Daily sunlight is real, from the NASA POWER project. The Test page uses real power use from five homes: Ausgrid, CC BY 3.0 AU, with a pretend battery added. Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
 show("owner");
 </script>
 </body>

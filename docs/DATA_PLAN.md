@@ -10,6 +10,8 @@ What we can start with today, what only we will hold, and what "exclusive" can h
 |---|---|---|---|
 | **Owner's smart meter file** (NEM12) | The capacity test itself | Yes, with their consent | One site at a time. Ausgrid takes [up to 10 business days][ausgrid] |
 | [RWTH Aachen home battery data][rwth] | One-second measurements from 21 real German homes over up to 8 years, which may help check our method | Yes. CC BY 4.0: commercial use is allowed with credit | 21 GB. German homes, older models. The page lists **no reference capacity**, so it may not prove anything. Not downloaded yet |
+| [Ausgrid solar homes][ausgrid-homes] | Real half-hourly power use from 300 homes. We used it to choose and check the test, and in the demo | **In use.** CC BY 3.0 AU: commercial use is allowed with credit | New South Wales, 2010 to 2013. No batteries |
+| [NASA POWER sunlight][nasa] | Real daily sunlight for the demo's homes | **In use.** Free, with credit | Large grid squares, not the roof |
 | [Canberra battery test reports][itp] | Measured capacity and faults for batteries sold here | Yes, to read and cite | Lab tests, mostly mid-2010s models |
 | [Regulator postcode data][cer] | How many batteries are installed, and where | Yes, to read and cite. Check its copyright terms before reuse | No brand, no performance |
 | Demo data | Shows the product | Yes | Made up. Never use it as evidence |
@@ -82,7 +84,7 @@ It lives in `field-test/register.db`, which git ignores. Columns for the CSV:
 |---|---|
 | `home`, `owner`, `file` | `Shop B`, `Owner 2`, `shop-b.csv`. Labels are stored only as scrambled codes. Use the same `owner` for every site one owner has |
 | `quoted_kwh`, `reserve_pct`, `started_full` | `40`, `0`, `yes` |
-| `start`, `end`, `start2`, `end2` | Business tests only, both nights, AEST: `2026-12-08 22:00` |
+| `start`, `end`, then `start2`, `end2`, `start3`, `end3` | Business tests only, one pair a night, AEST: `2026-12-08 00:00` |
 | `state`, `brand`, `model`, `install_year` | `NSW`, `Halvora`, `Halvora 40`, `2026` |
 | `found_via` | `installer`, `owner group`, `complaint` |
 | `consent_keep` | `yes` only if the owner ticked "keep my result" |
@@ -95,6 +97,8 @@ It lives in `field-test/register.db`, which git ignores. Columns for the CSV:
 3. Have a privacy lawyer check the consent wording.
 4. Add the first real tests.
 
+[ausgrid-homes]: https://data.nsw.gov.au/data/dataset/solar-home-electricty-data
+[nasa]: https://power.larc.nasa.gov/
 [rwth]: https://zenodo.org/records/12091223
 [ausgrid]: https://www.ausgrid.com.au/your-energy-use/your-meter-and-supply/access-your-meter-data
 [itp]: https://arena.gov.au/knowledge-bank/itp-battery-test-centre-reports/

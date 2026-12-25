@@ -24,7 +24,7 @@ def generate(cfg: Settings) -> dict[str, int]:
         shutil.rmtree(root)
     rng = random.Random(cfg.seed)
     sites = build_fleet(cfg.seed, cfg.sites, cfg.as_of, cfg.history_start)
-    weather = irradiance_by_postcode(cfg.seed, cfg.history_start, cfg.as_of)
+    weather = irradiance_by_postcode(cfg.history_start, cfg.as_of)
 
     api = FixtureTransport(root / "api")
     connections: list[Connection] = []

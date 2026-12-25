@@ -94,19 +94,22 @@ def _aest(value: str) -> datetime:
     return datetime.fromisoformat(value.strip()).replace(tzinfo=meter_test.AEST)
 
 
+NIGHTS = ("", "2", "3")  # column endings for the nights of a business test
+
+
 def _assess_row(folder: Path, row: dict[str, str]) -> meter_test.Result:
     """One test from a CSV row. Start and end times mean the business test."""
     lines = (folder / row["file"]).read_text(encoding="utf-8-sig").splitlines()
-    pairs = [(row.get("start"), row.get("end")), (row.get("start2"), row.get("end2"))]
+    pairs = [(row.get(f"start{n}"), row.get(f"end{n}")) for n in NIGHTS]
     windows = [(_aest(a), _aest(b)) for a, b in pairs if a and b]
     return meter_test.assess(lines, float(row["quoted_kwh"]), float(row["reserve_pct"] or 0), _yes(row["started_full"]), windows)
 
 
 def _meter_test(args: argparse.Namespace) -> None:
     starts, ends = args.start or [], args.end or []
-    if len(starts) != len(ends) or len(starts) > 2:
-        raise SystemExit("Give one --start and one --end for each night, up to two nights. Give neither for a home test.")
-    times = dict(zip(("start", "start2"), starts, strict=False)) | dict(zip(("end", "end2"), ends, strict=False))
+    if len(starts) != len(ends) or len(starts) > len(NIGHTS):
+        raise SystemExit("Give one --start and one --end for each night, up to three nights. Give neither for a home test.")
+    times = {f"start{n}": t for n, t in zip(NIGHTS, starts, strict=False)} | {f"end{n}": t for n, t in zip(NIGHTS, ends, strict=False)}
     row = {"file": args.file, "quoted_kwh": args.quoted, "reserve_pct": args.reserve, "started_full": "yes" if args.started_full else ""}
     try:
         r = _assess_row(Path(), row | times)
@@ -143,7 +146,7 @@ def _meter_study(args: argparse.Namespace) -> None:
     except (OSError, KeyError) as exc:
         raise SystemExit(f"Could not read {args.homes}: {exc!r}. See docs/FIELD_TEST.md for the columns.") from exc
     t = meter_test.tally(results)
-    print(f"\n{t.homes} homes, {t.usable} usable, {t.short} short on two nights")
+    print(f"\n{t.homes} homes, {t.usable} usable, {t.short} short")
     print(f"Decision: {t.decision}")
 
 
@@ -256,7 +259,7 @@ def main() -> None:
     p.add_argument("--quoted", type=float, required=True, help="usable kWh on the quote")
     p.add_argument("--reserve", type=float, default=0, help="percent the battery keeps in reserve")
     p.add_argument("--started-full", action="store_true", help="the battery app showed 100%% at the start")
-    p.add_argument("--start", action="append", help='business test only, AEST: "2026-12-08 22:00". Repeat for a second night')
+    p.add_argument("--start", action="append", help='business test only, AEST: "2026-12-08 00:00". Repeat for each night')
     p.add_argument("--end", action="append", help="business test only, AEST: when the battery stopped")
     p.set_defaults(func=_meter_test)
 

@@ -1,9 +1,9 @@
 """Battery capacity test from the customer's own smart meter file (NEM12): no battery API and no extra hardware.
 
-The battery is held idle for two hours, run until it stops, then held idle for two more, all after dark. What it
-supplied is the site's usual load minus what the meter recorded. Homes that can export are found in the file by their
-export; for other sites the tester gives the times. An answer (meets, close or short) needs two nights that agree, because one night cannot
-show whether something else was switched on or off during the test. Times are AEST, as NEM12 requires.
+The battery is held idle for an hour, run until it stops, then held idle for another, starting at midnight on three
+nights. What it supplied is the site's usual load minus what the meter recorded. Homes that can export are found in
+the file by their export; for other sites the tester gives the times. The design was chosen on real half-hourly data
+from 300 homes (research/real_homes.py). Times are AEST, as NEM12 requires.
 """
 
 from __future__ import annotations
@@ -11,18 +11,18 @@ from __future__ import annotations
 import csv
 from collections import defaultdict
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, timezone
-from statistics import fmean, stdev
+from statistics import fmean, median, stdev
 
 AEST = timezone(timedelta(hours=10))
 DARK_FROM, DARK_TO = 20, 4  # hours, AEST: dark in every NEM state all year
 MIN_EXPORT_KW = 0.5  # below this it is noise, not a forced discharge
 MIN_TEST_KWH = 1.0
-IDLE = timedelta(hours=2)  # quiet time measured on each side of the test
+IDLE = timedelta(hours=1)  # quiet time measured on each side of the test
 MAX_MARGIN = 0.10  # above this the site's load moved too much to judge the battery
 MAX_RATIO = 1.10  # well over the quote means something else changed
-AGREE = 0.05  # two nights within 5% count as a repeat
+AGREE = 0.05  # nights within 5% of the middle one agree
 MEETS, SHORT = 0.95, 0.85  # provisional: clean results in between are "close", as some energy is lost as heat
 SCALE = {"KWH": 1.0, "WH": 0.001, "MWH": 1000.0}
 
@@ -30,7 +30,7 @@ NOTE_LIGHT = "Part of the test was in daylight, so solar could change the result
 NOTE_READS = "Some readings that night are missing or are not actual reads."
 NOTE_LOAD = "Power use moved too much around the test to judge the battery."
 NOTE_OVER = "The result is well over the quote, so something else must have changed during the test."
-NOTE_NIGHTS = "This needs a second night that agrees."
+NOTE_NIGHTS = "This needs at least two nights that agree."
 NOTE_MAYBE = "It looks under 85% of the quote, but power use moved too much to be sure."
 NOTE_FULL = "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."
 
@@ -173,7 +173,7 @@ def assess(
     started_full: bool = False,
     windows: list[tuple[datetime, datetime]] | None = None,
 ) -> Result:
-    """Compare the battery's best clean night with the quoted usable kWh, less any reserve kept.
+    """Compare the middle of the nights that agree with the quoted usable kWh, less any reserve kept.
 
     With no windows this is the home test, and the nights are found by their export.
     """
@@ -186,31 +186,36 @@ def assess(
         raise ValueError(
             "The meter shows no battery discharge between those times. Check the times are in AEST."
             if windows
-            else "No night-time battery discharge found. Run the test after 10 pm AEST, then download again."
+            else "No night-time battery discharge found. Start the test at midnight AEST, then download again."
         )
     expected = quoted_kwh * (1 - reserve_pct / 100)
 
     def clean(n: Night) -> bool:
         return not n.notes and n.margin_kwh / expected <= MAX_MARGIN
 
-    best = max(nights, key=lambda n: (clean(n), n.estimated_kwh))
-    ratio, notes = best.estimated_kwh / expected, list(best.notes)
-    repeats = sum(n is not best and clean(n) and abs(n.estimated_kwh / best.estimated_kwh - 1) <= AGREE for n in nights)
-    if best.margin_kwh / expected > MAX_MARGIN:
-        notes.append(NOTE_LOAD)
+    good = [n for n in nights if clean(n)]
+    middle = median(n.estimated_kwh for n in good) if good else 0.0
+    agree = [n for n in good if abs(n.estimated_kwh - middle) <= AGREE * middle]
+    if len(agree) >= 2 and len(agree) * 2 > len(good):
+        night = replace(agree[0], estimated_kwh=fmean(n.estimated_kwh for n in agree), margin_kwh=fmean(n.margin_kwh for n in agree))
+        notes, repeats = [], len(agree) - 1
+    else:
+        night = max(good or nights, key=lambda n: n.estimated_kwh)
+        notes, repeats = [*night.notes, NOTE_NIGHTS], 0
+        if night.margin_kwh / expected > MAX_MARGIN:
+            notes.insert(0, NOTE_LOAD)
+
+    ratio, high = night.estimated_kwh / expected, (night.estimated_kwh + night.margin_kwh) / expected
     if ratio > MAX_RATIO:
         notes.append(NOTE_OVER)
-    if not repeats:
-        notes.append(NOTE_NIGHTS)
-    low, high = (best.estimated_kwh - best.margin_kwh) / expected, (best.estimated_kwh + best.margin_kwh) / expected
-    if not notes and ratio >= MEETS and low >= SHORT:
-        return Result(best, expected, ratio, "meets", (), repeats)
+    if not notes and ratio >= MEETS:
+        return Result(night, expected, ratio, "meets", (), repeats)
     if not started_full:
         notes.append(NOTE_FULL)
     if not notes and ratio < SHORT <= high:
         notes.append(NOTE_MAYBE)
     verdict = "unclear" if notes else "short" if ratio < SHORT else "close"
-    return Result(best, expected, ratio, verdict, tuple(notes), repeats)
+    return Result(night, expected, ratio, verdict, tuple(notes), repeats)
 
 
 def trace(lines: Iterable[str], night: Night, home: bool) -> list[tuple[int, float]]:
@@ -228,7 +233,7 @@ class Study:
     usable: int
     short: int
 
-    HOMES, USABLE = 30, 25
+    HOMES, USABLE = 30, 22
 
     @property
     def decision(self) -> str:

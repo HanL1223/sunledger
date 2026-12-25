@@ -4,14 +4,14 @@
 
 ## The part that matters: the battery test
 
-`src/sunledger/meter_test.py` is about 240 lines of standard-library Python. The demo page runs the same method in the browser, so the meter file never leaves the owner's computer.
+`src/sunledger/meter_test.py` is about 250 lines of standard-library Python. The demo page runs the same method in the browser, so the meter file never leaves the owner's computer.
 
 1. **Read the file.** NEM12 is the industry format. A corrected copy of a day replaces the first. The main grid-use channel (E1) must be there. A damaged row, a mix of interval lengths or a second meter stops the test with a plain message. A day with a missing channel, a blank value or a reading not marked actual is not trusted.
 2. **Find the nights.** For homes, the code finds runs of export after dark. For businesses, the tester gives the times.
-3. **Work out the usual power use** from two idle hours before and two after.
+3. **Work out the usual power use** from one idle hour before and one after.
 4. **Energy the battery gave** = usual use x hours, minus what the meter recorded during the test.
 5. **Margin** = hours x the larger of half the before-and-after difference, or the spread of the idle readings.
-6. **Verdict.** Two clean nights must agree within 5%. 95% or more meets the quote, 85% to under 95% is close, under 85% is short. Anything else is unclear: a margin above 10%, a result above 110%, daylight, a result under 95% without a proven full start, or a result under 85% whose margin reaches 85%.
+6. **Verdict.** The result is the average of the clean nights within 5% of the middle one. There must be at least two, and more than half of the clean nights. This way one odd night cannot decide the answer. 95% or more meets the quote, 85% to under 95% is close, under 85% is short. Anything else is unclear: a margin above 10%, a result above 110%, daylight, a result under 95% without a proven full start, or a result under 85% whose margin reaches 85%.
 
 The 95%, 85%, 10% and 5% limits are provisional. They need real batteries of known size.
 
@@ -20,14 +20,17 @@ The 95%, 85%, 10% and 5% limits are provisional. They need real batteries of kno
 | Check | Result | What it does not prove |
 |---|---|---|
 | NEM12 reader against the open-source [nemreader](https://github.com/aguinane/nem-reader) (MIT) | 89 single-meter test files compared. Energy totals match on 87. The other 2 repeat a day, and we keep the last copy on purpose | They are industry-format test files, not files from real homes with batteries |
-| Python against the demo page | Same answer on all 181 files, and on 1,499 of 1,500 simulated tests. The odd one is a tie between two equal nights and has the same verdict | Both could share a design mistake |
-| Simulated batteries | No good battery was called short, and no battery at 85% or less was called good, in 1,500 random cases | Simulations use our own idea of how homes behave |
+| **Real homes, pretend battery** | [Ausgrid data][ausgrid-homes]: 300 homes, half-hourly, 2010 to 2013. Good battery: clear answer 82%, wrongly short 0.3%. A battery holding 70%: called short 90%, called good 0%. The method was chosen on part of this data, but results are alike in all three years. Repeat it with `research/real_homes.py` | The battery is pretend: it empties at a steady 5 kW with no losses. Winter half of the year only |
+| Python against the demo page | Same answer on 1,500 simulated tests and on 80 real-home tests | Both could share a design mistake |
+| Simulated homes | No good battery was called short, and no battery at 85% or less was called good, in 1,500 random cases | Simulations use our own idea of how homes behave |
 | Open-Meteo weather API | Called on 25 Dec 2026 with the exact request our code builds. 168 hourly values became 7 daily totals, from 2.2 to 8.7 kWh/m² | The call went through a browser, because the build machine blocks outside sites. Our own HTTP client was not used |
 | Enphase, SolarEdge, Tesla, SMA, Consumer Data Right | Code written from public documents and run on sample replies | **No real account has been connected** |
 
 The simulations and file comparisons were one-off runs. The repo keeps a small test set in `tests/`. Run it with `uv run pytest`.
 
-**Known hole.** Large equipment switched only during the test, on both nights, can fool it. In a simulation, a 30 kWh battery passed as 40. The site signs a log, but the maths alone cannot catch it.
+**Known hole.** Large equipment switched only during the test, on every night, can fool it both ways. In a simulation, a 30 kWh battery passed as 40. In the real data, one home uses about 1 kW from midnight every night, and its good battery looked short (Home E in the demo). Timers off, a signed log and a repeat of every short result lower the risk. The maths alone cannot catch it.
+
+[ausgrid-homes]: https://data.nsw.gov.au/data/dataset/solar-home-electricty-data
 
 ## How consented data is stored
 
@@ -130,9 +133,11 @@ EventBridge schedules start a Step Functions run per source. Lambda adapters use
 | Developer-API and partner-gated platforms | Simulated through a generic bridge feed, as if access were in place |
 | Battery brands, models and capacities | **Fictional** (for example "Halvora HB Series 2, 9.2 kWh"), drawn independently of the data platform. Real manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products |
 | Capacity estimate uncertainty | Assumed about ±3 points, not yet validated |
-| Homes, owners, faults, weather, installers, insurers, lenders, consents | Synthetic and seeded (reproducible) |
+| Daily sunlight | **Real.** NASA POWER satellite data for 15 grid points covering the 25 demo postcodes, 1 Aug 2025 to 19 Nov 2026, on flat ground, to the nearest 0.15 kWh/m². The panels' output is made up from it |
+| Power use on the *Test a battery* page | **Real,** from five Ausgrid homes in winter 2012 (CC BY 3.0 AU). No customer number or postcode is kept. The battery is pretend |
+| Homes, owners, faults, installers, insurers, lenders, consents | Synthetic and seeded (reproducible) |
 | OAuth sign-in, notifications, authentication | Mocked; the API returns real-format authorise URLs |
-| Home and business tests (*Test a battery*) | Real methods, made-up sample files; not yet run on a real site |
+| Home and business tests (*Test a battery*) | Real methods. The home sample uses real power use with a pretend battery; the business sample is made up. Not yet run on a real battery |
 | Test register | Works; holds no real tests yet |
 | SunLedger meter kit, outcome logging | Later options; not built and not in the demo data |
 | Pricing, test targets, revenue sums | Hypotheses and estimates |
@@ -169,7 +174,7 @@ git clone https://github.com/HanL1223/sunledger && cd sunledger && uv sync && uv
 | `uv run sunledger evidence-pack S0001 [--kind certificate_summary] [--out pack.html]` | Render an evidence pack to printable HTML |
 | `uv run sunledger certificate issue S0001 --to "Harbourline Home Insurance"` | Issue a certificate to the recipient named in the owner's consent |
 | `uv run sunledger certificate verify SLC-...` | Verify a certificate |
-| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10] [--started-full]` | Home test from a smart meter file; needs no `build` and no account. For a business test, add `--start` and `--end` once for each of the two nights |
+| `uv run sunledger meter-test <file> --quoted 13.5 [--reserve 10] [--started-full]` | Home test from a smart meter file; needs no `build` and no account. For a business test, add `--start` and `--end` once for each of the three nights |
 | `uv run sunledger meter-study <homes.csv>` | Tally many homes and print the go or stop decision |
 | `uv run sunledger register add <tests.csv>` | Keep consented results and print each owner's receipt. Also `withdraw` (deletes every test of that site), `outcome` and `dataset` (safe group totals, with the share that came with a complaint) |
 | `uv run --env-file .env sunledger connect <source>` and `pull-live` | Real data for one home (see [Real data](REAL_DATA.md)) |
@@ -222,15 +227,16 @@ docs/REAL_DATA.md              live APIs: status, access steps, costs, limits, t
 docs/ENGINEERING.md            this guide
 docs/DEMO.md                   the demo, step by step
 docs/images/walkthrough/       demo screenshots
-examples/                      sample smart meter files and test lists (made up)
-tests/                         tests for the battery test and the register
+examples/                      sample smart meter files and test lists
+research/real_homes.py         tries the battery test on 300 real homes
+tests/                         tests for the battery test, the register and the demo data
 demo/index.html                generated single-file demo (inline CSS/JS/SVG, data embedded)
 src/sunledger/
   cli.py                       `sunledger` console script
   config.py                    settings from environment variables
   catalog.py                   fictional products, data sources and access tiers, installers, localities
   adapters/                    one adapter per source, common contract, transports
-  synth/                       seeded synthetic world standing in for the real APIs
+  synth/                       made-up homes under real sunlight, standing in for the real APIs
   warehouse/                   DuckDB connection, raw landing, dbt runner
   live/                        live mode: OAuth, real-API adapters and mapping, Open-Meteo, pull-live
   evidence/                    narrators (template or Anthropic) and evidence-pack builder

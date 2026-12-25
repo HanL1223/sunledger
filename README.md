@@ -10,7 +10,7 @@
 
 **The problem.** Australia added more than 569,000 home batteries in 15 months. Buyers pay for a promised amount of stored energy, and the government rebate is based on it too. We have not found anyone independent who measures it for homes or small businesses.
 
-**What we do.** We fill the battery, empty it at night, and read the building's own smart meter to see how much energy came out. There is no solar at night, so the energy came from the battery. Two nights must agree. No new device is needed.
+**What we do.** We fill the battery, empty it at night, and read the building's own smart meter to see how much energy came out. There is no solar at night, so the energy came from the battery. At least two of three nights must agree. No new device is needed.
 
 | | |
 |---|---|
@@ -19,7 +19,7 @@
 | **Our main data** | The owner's own meter file, given with consent. It is what the paid report is made from |
 | **What APIs do** | Help only. The test needs none. Battery makers' APIs could give a second check later |
 | **What only we would have** | Energy **promised** against energy **measured**, for every brand, plus what happened next |
-| **What is proven** | The method works on simulated batteries, and our file reader matches an independent one |
+| **What is proven** | On real power use from 300 homes, with a pretend battery added, the test gave a clear answer for a good battery 82% of the time. It wrongly called a good one short less than 1% of the time |
 | **What is not** | That anyone will pay, and that it works on a real battery. All prices are guesses |
 
 **Next:** test one battery whose size is known, then call five installers and five owners.
@@ -27,14 +27,14 @@
 ```mermaid
 flowchart LR
   PAY["<b>Installer or owner pays</b>"] --> YES["<b>Owner says yes</b><br/>in writing"]
-  YES --> TEST["<b>Battery emptied</b><br/>on two nights"]
+  YES --> TEST["<b>Battery emptied</b><br/>on three nights"]
   TEST --> FILE["<b>Owner sends</b><br/>the meter file"]
   FILE --> REP["<b>Report</b><br/>measured vs promised"]
   REP -- "if the owner ticks yes" --> REG[("<b>Our own dataset</b><br/>no names")]
   REG -. "10 or more owners" .-> SELL["Group results<br/>sold later"]
 ```
 
-**Try it now:** open the demo, choose *Test a battery*, then *Try a sample file*.
+**Try it now:** open the demo and choose *Test a battery*. Pick a real home, slide how much the pretend battery holds, and see if the test finds it.
 
 ---
 
@@ -53,12 +53,22 @@ Battery makers' apps check their own products. Industry checklists ask if a batt
 
 ## How the test works
 
-After two idle hours from 8 pm AEST, the full battery empties to the street from 10 pm until it stops, then stays idle for two more. We take what the home usually uses and compare it with what the meter recorded. The difference came from the battery. Two nights must agree. 95% or more of the quote holds up, under 85% looks short, and in between is "close": a little under the quote, which heat loss can explain. If something went wrong, only one night worked, or we cannot be sure, the result is "unclear" and we repeat it free or refund it. These limits may change. If the hot water has its own meter channel, we leave it out.
+The full battery sits idle for an hour, empties to the street from midnight AEST until it stops, then sits idle for another hour. The owner sets this in the battery's app, so nobody stays up. We take what the home usually uses and compare it with what the meter recorded. The difference came from the battery. We do this on three nights, and at least two must agree. 95% or more of the quote holds up, under 85% looks short, and in between is "close": a little under the quote, which heat loss can explain. If something went wrong, fewer than two nights agree, or we cannot be sure, the result is "unclear" and we repeat it free or refund it. These limits may change. If the hot water has its own meter channel, we leave it out.
 **For a business,** the same method works for sites that cannot send power out. The tester writes down the times.
 
-**Will it work at my place?** The battery must empty in four hours. Add the power you may send out to the power you use at night (both in kW). Multiply by 4. Your battery must be smaller than that, in kWh. If you may send out 5 kW and use 0.5 kW, that is 22 kWh. We guess about half of new batteries fit. The program average is about 29 kWh, and about 23 kWh recently, so half may be too high.
+**How we know the method works.** We took three years of real half-hourly power use from [300 homes in New South Wales][ausgrid-homes], added a pretend 13.5 kWh battery to each, and ran the test about 3,500 times for each row:
 
-**What can fool it.** Large equipment switched off only during the test, on both nights. In a simulation, a 30 kWh battery passed as 40 this way. So the site signs a log.
+| The battery really holds | Meets | Close | Short | Not clear |
+|---|---|---|---|---|
+| 100% of the quote | **80%** | 2% | 0.3% | 18% |
+| 90% | 2% | **84%** | 0.8% | 14% |
+| 70% | 0% | 0% | **90%** | 10% |
+
+This check changed the design. Our first version started at 10 pm and used two nights. It gave a clear answer for only about half of homes or fewer. You can [repeat the check](research/real_homes.py). It uses real homes but **not real batteries**, which is why the first milestone is a real one.
+
+**Will it work at my place?** The battery must empty in three hours, or four if it starts at 11 pm (75% of those tests gave a clear answer, against 81%). Add the power you may send out to the power you use at night (both in kW). Multiply by 4. Your battery must be smaller than that, in kWh. If you may send out 5 kW and use 0.5 kW, that is 22 kWh. We guess about half of new batteries fit. The program average is about 29 kWh, and about 23 kWh recently, so half may be too high.
+
+**What can fool it.** Anything large that switches on or off only during the test, on every night. Hot water on a midnight timer makes a good battery look short. Equipment switched off only for the test makes a weak one look good. So timers are turned off, the site signs a log, and a "short" result is repeated before anyone acts on it.
 
 **What it is not.** It is not a safety check. It cannot see labels, wiring or switches, and it does not say why a battery is short.
 
@@ -102,7 +112,7 @@ After two idle hours from 8 pm AEST, the full battery empties to the street from
 
 ```mermaid
 flowchart LR
-  A["<b>1. Owner signs</b><br/>yes to the test"] --> B["<b>2. Two test nights</b>"]
+  A["<b>1. Owner signs</b><br/>yes to the test"] --> B["<b>2. Three test nights</b>"]
   B --> C["<b>3. Owner asks power company<br/>for the meter file</b><br/>and sends it to us"]
   C --> D["<b>4. We work out the result</b><br/>file deleted within 90 days"]
   D --> E["<b>Owner gets the report</b>"]
@@ -187,8 +197,8 @@ Checked 22 Dec 2026 from public documents; we have not applied anywhere. More: [
 | Installers will pay for an outside check | None has been asked. They pay and run the discharge, so it is not fully independent. It may show their own mistake, and they are busy | 2 of 5 buy a pack of 10 for A$1,000, or 2 of 5 owners pay A$150 |
 | Enough owners let us keep the result | The unique data depends on it. We do not know how many will tick yes | Count it from the first test |
 | Batteries fall short often enough to matter | The regulator's chair says no battery has failed in 600,000+ installs; reported defects are wiring and labels | Count real problems only when the installer or maker confirms |
-| Owners can run the test | Large batteries, some plans, export limits and virtual power plants block it; the file can take 10 business days | 25 of the first 30 homes give a usable result |
-| The result is accurate enough for a dispute | 30-minute data, heat losses, and power use that moves or is changed on purpose | Test a battery of known capacity first; two nights; a signed log; professional indemnity insurance |
+| Owners can run the test | Large batteries, some plans, export limits and virtual power plants block it; the file can take 10 business days | 22 of the first 30 homes give a usable result |
+| The result is accurate enough for a dispute | 30-minute data, heat losses, and power use that moves or is changed on purpose | Test a battery of known capacity first; three nights; a signed log; professional indemnity insurance |
 | Installers send every job, not just good ones | They choose which batteries to test | Ask for every job that fits; never quote these results as a national rate |
 | The boom lasts | Rebates shrink from March 2027 and end on 31 December 2029, as announced and subject to regulations | Watch the regulator's figures each quarter |
 | Free or built-in checks do not win | At least one free battery health check exists; makers can show their own health figure | Ask owners why they would or would not pay |
@@ -206,9 +216,9 @@ The exact rules are in the [business review](docs/BUSINESS_REVIEW.md#go-or-stop)
 | Stage | What we do | Go on if | Cost (*assumed*) |
 |---|---|---|---|
 | 1. Get ready | ABN, insurance quote, lawyer checks the consent wording | All three are done | Quotes needed |
-| 2. Prove the method | Test one battery whose real size is known | Two nights are within 5% | Founder's time |
+| 2. Prove the method | Test one battery whose real size is known | At least two of three nights are within 5% | Founder's time |
 | 3. Prove demand | Ten calls: five installers, five owners | 2 installers buy a pack of 10, or 2 owners pay | Founder's time |
-| 4. Prove both together | Test 30 homes: 20 paid by installers, 10 free | 25 give a usable answer, and an installer buys again | About A$1,050 of test costs, against A$2,000 of sales |
+| 4. Prove both together | Test 30 homes: 20 paid by installers, 10 free | 22 give a usable answer, and an installer buys again | About A$1,050 of test costs, against A$2,000 of sales |
 | 5. Grow | Sign up installers with steady work | 16 installers sending 10 tests a month | One founder for a year: A$120,000 |
 
 If only one sale comes from a group in stage 3, we make ten more calls, once. If a stage fails, we fix it once or stop. **Funding is mainly for stage 5.** Stage 1 needs a small amount for legal advice and insurance. Stages 2 to 4 are cheap on purpose: they answer whether this deserves funding. Until then we do not build the meter kit, more battery APIs or data products.
@@ -254,7 +264,7 @@ Every command, setting and API route is in the [engineering guide](docs/ENGINEER
 ## Glossary
 
 - **Usable kWh:** the energy a battery can actually deliver. The price and the rebate are based on it.
-- **Home test:** fill the battery, empty it to the street at night, and read what the smart meter recorded. Two nights must agree.
+- **Home test:** fill the battery, empty it to the street at night, and read what the smart meter recorded. At least two of three nights must agree.
 - **Business test:** the same check for sites that cannot send power out, based on how the site's grid use drops while the battery runs.
 - **Test register:** our own list of results from owners who agreed. It holds no names, addresses, meter numbers or test dates. Owners and sites are scrambled codes. Withdrawing deletes every test of that site.
 - **ABN, GST:** a free Australian business number, and the 10% sales tax.
@@ -292,6 +302,7 @@ Market facts were checked on 25 Nov 2026; market size, ABN and meter-file facts 
 - Data-access and owned-data evidence (manufacturer APIs and terms, market shares, CDR, meter hardware and costs, electrical rules, privacy, Sense, Solar Analytics and Wattwatchers) is in the [data access review](docs/DATA_ACCESS_REVIEW.md#9-sources), checked 22 Dec 2026.
 
 [ausgrid]: https://www.ausgrid.com.au/your-energy-use/your-meter-and-supply/access-your-meter-data
+[ausgrid-homes]: https://data.nsw.gov.au/data/dataset/solar-home-electricty-data
 [open-meteo]: https://open-meteo.com/en/pricing
 [ato]: https://www.ato.gov.au/forms-and-instructions/statement-by-supplier-not-quoting-an-abn?page=2
 [cer-q2]: https://cer.gov.au/markets/reports-and-data/quarterly-carbon-market-reports/quarterly-carbon-market-report-june-quarter-2026/consumer-energy-resources

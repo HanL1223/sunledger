@@ -61,7 +61,7 @@ def build_dataset(con: duckdb.DuckDBPyConnection, cfg: Settings) -> dict[str, An
                      select access, count(*) as n from staging.stg_registry__connections
                      where access <> 'cdr' group by 1 order by 1
                  """)}},
-        "meter_sample": (EXAMPLES / "meter-test-sample.csv").read_text(encoding="utf-8"),
+        "real_homes": json.loads((Path(__file__).parent / "web" / "real_homes.json").read_text(encoding="utf-8")),
         "business_sample": (EXAMPLES / "business-test-sample.csv").read_text(encoding="utf-8"),
         "installers": rows(con, "select * from staging.stg_registry__installers order by installer_name"),
         "sites": _sites(con),
