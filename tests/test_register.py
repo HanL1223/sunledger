@@ -47,6 +47,21 @@ def test_withdraw_deletes_the_site_and_blocks_it(con: sqlite3.Connection) -> Non
         add(con, "Owner", on="2028-12-08")
 
 
+def test_withdrawn_text_leaves_the_file(tmp_path: Path) -> None:
+    con = register.connect(tmp_path / "register.db")
+    receipt = add(con, "Owner")
+    register.withdraw(con, receipt)
+    con.close()
+    assert receipt.encode() not in (tmp_path / "register.db").read_bytes()
+
+
+def test_the_wrong_key_does_not_open(tmp_path: Path) -> None:
+    register.connect(tmp_path / "register.db").close()
+    (tmp_path / "register.key").write_text("another key")
+    with pytest.raises(ValueError, match="Wrong key"):
+        register.connect(tmp_path / "register.db")
+
+
 def test_a_register_without_its_key_does_not_open(tmp_path: Path) -> None:
     register.connect(tmp_path / "register.db").close()
     (tmp_path / "register.key").unlink()

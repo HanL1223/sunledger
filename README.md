@@ -185,6 +185,7 @@ Checked 22 Dec 2026 from public documents; we have not applied anywhere. More: [
 | Assumption | Why it might fail | How we test it |
 |---|---|---|
 | Installers will pay for an outside check | None has been asked. They pay and run the discharge, so it is not fully independent. It may show their own mistake, and they are busy | 2 of 5 buy a pack of 10 for A$1,000, or 2 of 5 owners pay A$150 |
+| Enough owners let us keep the result | The unique data depends on it. We do not know how many will tick yes | Count it from the first test |
 | Batteries fall short often enough to matter | The regulator's chair says no battery has failed in 600,000+ installs; reported defects are wiring and labels | Count real problems only when the installer or maker confirms |
 | Owners can run the test | Large batteries, some plans, export limits and virtual power plants block it; the file can take 10 business days | 25 of the first 30 homes give a usable result |
 | The result is accurate enough for a dispute | 30-minute data, heat losses, and power use that moves or is changed on purpose | Test a battery of known capacity first; two nights; a signed log; professional indemnity insurance |
@@ -223,7 +224,7 @@ If only one sale comes from a group in stage 3, we make ten more calls, once. If
 | Demo page | One HTML file. The meter file is read in the browser and never uploaded | Works offline |
 | API connectors | Sign-in, pacing and retries for battery makers, plus weather | Weather called live. Battery APIs not connected |
 | Data pipeline | DuckDB and dbt: raw replies kept as they came, then cleaned, then turned into health records | Works on made-up data |
-| Checks | Lint and tests, run by hand with one command | In place. Automatic checks on GitHub are not set up yet |
+| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. Automatic checks on GitHub are not set up yet |
 
 **Choices an engineer may ask about**
 
@@ -231,7 +232,7 @@ If only one sale comes from a group in stage 3, we make ten more calls, once. If
 - **Raw replies are kept as they arrive** and cleaned later, so any number can be traced back to its source.
 - **Consent is a log, not a switch.** Every yes and no is stored, and access follows the latest one.
 - **AI never makes a number.** It may write a summary paragraph. If it fails, a template does the job.
-- **Privacy by design.** No names in the register, the key kept apart, small groups hidden.
+- **Privacy by design.** No names in the register, small groups hidden, deleted records wiped from the file.
 
 **Not ready for production:** sign-in is a stub, the register is a local file, and certificates are hashed but not signed. Each has a trigger for when to fix it in the [known gaps](docs/ENGINEERING.md#known-gaps).
 

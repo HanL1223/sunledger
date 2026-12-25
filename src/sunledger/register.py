@@ -54,7 +54,7 @@ class Entry:
 
 
 def connect(path: Path) -> sqlite3.Connection:
-    """Open the register. Its key is a separate file: keep the two apart, because both are needed to link codes."""
+    """Open the register. Its key file sits beside it, so protect the whole folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     key_file, is_new = path.with_suffix(".key"), not path.exists()
     if is_new and not key_file.exists():
@@ -65,6 +65,11 @@ def connect(path: Path) -> sqlite3.Connection:
     key = key_file.read_text().encode()
     con = sqlite3.connect(path)
     path.chmod(0o600)
+    con.execute("pragma secure_delete = on")  # deleted records are wiped from the file, not only unlinked
+    mark = int(_code(key, "register")[:7], 16)
+    if con.execute("pragma user_version").fetchone()[0] not in (0, mark):
+        raise ValueError("Wrong key for this register")
+    con.execute(f"pragma user_version = {mark}")
     con.executescript(DDL)
     con.create_function("code", -1, lambda *parts: _code(key, *parts), deterministic=True)
     return con
@@ -72,7 +77,7 @@ def connect(path: Path) -> sqlite3.Connection:
 
 def _code(key: bytes, *parts: str) -> str:
     """A scrambled code. Without the key, nobody can work out the label behind it."""
-    return hmac.new(key, "|".join(p.strip().lower() for p in parts).encode(), "sha256").hexdigest()[:16]
+    return hmac.new(key, "|".join(" ".join(p.split()).lower() for p in parts).encode(), "sha256").hexdigest()[:16]
 
 
 def add(con: sqlite3.Connection, e: Entry, owner: str, site: str, tested_at: str) -> str:
