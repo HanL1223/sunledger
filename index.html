@@ -1449,6 +1449,7 @@ function readNem12(text, mainOnly) {
     }
   }
   if (!days.size) throw new Error("No interval readings found. Ask for the detailed (NEM12) file.");
+  if (![...days.values()].some(r => r.side === 0)) throw new Error("The file has no main grid-use readings (E1). Ask for every channel.");
   if (meters.size > 1) throw new Error("The file covers more than one meter. Download one at a time.");
   const data = new Map(), notActual = new Set(), all = [...days.values()], channels = new Set(all.map(r => r.channel)), seen = new Map();
   for (const {side, channel, day, values, usable} of all) {
@@ -1552,7 +1553,8 @@ const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}
 const CONSENT = { // word for word the same as docs/FIELD_TEST.md
   installer: "SunLedger may send a copy of my result to the installer that paid for the test.",
   keep: "SunLedger may keep my test result, battery details, state, how I heard about the test, the shape of the test, and what happened afterwards. It will not keep my name, address, meter number, test date or meter file with them.",
-  share: "SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid."};
+  share: "SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid.",
+  contact: "SunLedger may keep my name, contact details and receipt number in a separate list, only to ask me what happened next. It deletes them when I ask."};
 const CONSENT_START = "I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it. If my installer paid for this test, SunLedger has told me so. My battery will be emptied on two nights. I will have no battery backup until it recharges, and refilling it may cost me a little.";
 const CONSENT_END = "I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.";
 function showConsent() {
@@ -1576,10 +1578,10 @@ function showTest() {
         {label: biz ? "Power the site normally uses" : "Power the house normally uses", icon: biz ? "meter" : "home", value: `${r.load.toFixed(1)} kW`, note: "With the battery idle"},
         {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after the part kept back" : ""}`}])}</div>
       ${more("Show a summary to send", `<label class="small muted" for="test-summary">Select and copy.</label><textarea id="test-summary" class="summary" rows="9" readonly>${esc(testSummary(r, day, quoted, reserve))}</textarea>`, "block mt")}
-      ${more("What you agree to", `<p class="small">The first part lets us test your battery. The three choices are up to you. Your result is the same either way.</p>
-        <div class="test-form"><label class="wide check"><input id="consent-installer" type="checkbox"> Send a copy to the installer that paid</label><label class="wide check"><input id="consent-keep" type="checkbox"> Keep my result, without my details</label><label class="wide check"><input id="consent-share" type="checkbox"> Count it in group results, which SunLedger may be paid for</label></div>
+      ${more("What you agree to", `<p class="small">The first part lets us test your battery. The four choices are up to you. Your result is the same either way.</p>
+        <div class="test-form"><label class="wide check"><input id="consent-installer" type="checkbox"> Send a copy to the installer that paid</label><label class="wide check"><input id="consent-keep" type="checkbox"> Keep my result, without my details</label><label class="wide check"><input id="consent-share" type="checkbox"> Count it in group results, which SunLedger may be paid for</label><label class="wide check"><input id="consent-contact" type="checkbox"> Ask me later what happened</label></div>
         <label class="small muted" for="consent-text">Nothing is sent from this page. Copy this and send it to us before your meter file.</label><textarea id="consent-text" class="summary" rows="12" readonly></textarea>`, "block mt")}`;
-    $("#consent-installer").onchange = $("#consent-keep").onchange = $("#consent-share").onchange = showConsent; showConsent();
+    $("#consent-installer").onchange = $("#consent-keep").onchange = $("#consent-share").onchange = $("#consent-contact").onchange = showConsent; showConsent();
   } catch (e) { box.innerHTML = `<p class="card mt-l">${esc(e.message)}</p>`; }
 }
 
