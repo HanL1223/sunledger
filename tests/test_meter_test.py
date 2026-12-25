@@ -60,6 +60,7 @@ def test_a_day_with_no_export_reading_is_not_treated_as_zero() -> None:
     ("lines", "message"),
     [
         ([], "No interval readings"),
+        ([line for i, line in enumerate(nem12(QUOTE)) if i not in range(1, 5)], "no main grid-use"),
         ([line[:60] if line.startswith("300") else line for line in nem12(QUOTE)], "damaged"),
         (nem12(QUOTE) + [line.replace("TEST", "OTHER") for line in nem12(QUOTE)], "more than one meter"),
     ],

@@ -6,12 +6,12 @@
 
 `src/sunledger/meter_test.py` is about 240 lines of standard-library Python. The demo page runs the same method in the browser, so the meter file never leaves the owner's computer.
 
-1. **Read the file.** NEM12 is the industry format. A corrected copy of a day replaces the first. A damaged row, a mix of interval lengths or a second meter stops the test with a plain message. A day with a missing channel, a blank value or a reading not marked actual is not trusted.
+1. **Read the file.** NEM12 is the industry format. A corrected copy of a day replaces the first. The main grid-use channel (E1) must be there. A damaged row, a mix of interval lengths or a second meter stops the test with a plain message. A day with a missing channel, a blank value or a reading not marked actual is not trusted.
 2. **Find the nights.** For homes, the code finds runs of export after dark. For businesses, the tester gives the times.
 3. **Work out the usual power use** from two idle hours before and two after.
 4. **Energy the battery gave** = usual use x hours, minus what the meter recorded during the test.
 5. **Margin** = hours x the larger of half the before-and-after difference, or the spread of the idle readings.
-6. **Verdict.** Two clean nights must agree within 5%. 95% or more meets the quote, 85% to under 95% is close, under 85% is short. Anything else is unclear: a margin above 10%, a result above 110%, daylight, an unproven full start, or a result that could fall on either side of 85%.
+6. **Verdict.** Two clean nights must agree within 5%. 95% or more meets the quote, 85% to under 95% is close, under 85% is short. Anything else is unclear: a margin above 10%, a result above 110%, daylight, a result under 95% without a proven full start, or a result under 85% whose margin reaches 85%.
 
 The 95%, 85%, 10% and 5% limits are provisional. They need real batteries of known size.
 
@@ -19,7 +19,7 @@ The 95%, 85%, 10% and 5% limits are provisional. They need real batteries of kno
 
 | Check | Result | What it does not prove |
 |---|---|---|
-| NEM12 reader against the open-source [nemreader](https://github.com/aguinane/nem-reader) (MIT) | 90 single-meter test files compared. Energy totals match on 88. The other 2 repeat a day, and we keep the last copy on purpose | They are industry-format test files, not files from real homes with batteries |
+| NEM12 reader against the open-source [nemreader](https://github.com/aguinane/nem-reader) (MIT) | 89 single-meter test files compared. Energy totals match on 87. The other 2 repeat a day, and we keep the last copy on purpose | They are industry-format test files, not files from real homes with batteries |
 | Python against the demo page | Same answer on all 181 files, and on 1,499 of 1,500 simulated tests. The odd one is a tie between two equal nights and has the same verdict | Both could share a design mistake |
 | Simulated batteries | No good battery was called short, and no battery at 85% or less was called good, in 1,500 random cases | Simulations use our own idea of how homes behave |
 | Open-Meteo weather API | Called on 25 Dec 2026 with the exact request our code builds. 168 hourly values became 7 daily totals, from 2.2 to 8.7 kWh/m² | The call went through a browser, because the build machine blocks outside sites. Our own HTTP client was not used |
@@ -77,9 +77,11 @@ flowchart LR
 |---|---|---|
 | Sign-in is a stub: the API trusts a header | Demo only. It listens on this computer by default | Before any shared server |
 | No real battery tested | Needs one battery of known size | First milestone |
+| The 90-day deletion of meter files is a manual step | Few tests, so a calendar reminder is enough | After 30 tests |
 | No battery API connected | Needs developer accounts and an owner's consent | After 30 tests, if owners want daily tracking |
 | Checks are run by hand | Automatic checks on GitHub need the founder's yes | Before a second engineer joins |
 | Certificates are hashed, not signed | Nobody is asking for them yet | Before any insurer or lender relies on one |
+| Group totals are exact and live, so asking before and after one owner leaves could expose them | No noise or fixed refresh yet | Before any group result is shared |
 | Register is a local file | One person can run 30 tests with it | Before a second person needs access |
 | Benchmarks in the demo use groups of 5 | Made-up data. Anything sold uses 10 owners | Before any sale |
 

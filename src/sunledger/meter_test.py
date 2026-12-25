@@ -93,6 +93,8 @@ def read_nem12(lines: Iterable[str], main_only: bool = False) -> tuple[int, dict
             raise ValueError("A row in the file is damaged or cut short. Download it again.") from None
     if not days:
         raise ValueError("No interval readings found. Ask for the detailed (NEM12) file.")
+    if not any(key[0] == 0 for key in days):  # without it, energy used in the building would look like a weak battery
+        raise ValueError("The file has no main grid-use readings (E1). Ask for every channel.")
     if len(meters) > 1:
         raise ValueError("The file covers more than one meter. Download one at a time.")
 
@@ -175,6 +177,8 @@ def assess(
 
     With no windows this is the home test, and the nights are found by their export.
     """
+    if not (quoted_kwh > 0 and 0 <= reserve_pct < 100):
+        raise ValueError("Enter a quote above 0 and a reserve from 0 to under 100.")
     meter = _Meter(lines, main_only=not windows)
     nights = [meter.night(*w) for w in windows or meter.find_exports()]
     nights = [n for n in nights if n.estimated_kwh >= MIN_TEST_KWH]

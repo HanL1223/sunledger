@@ -38,6 +38,8 @@ Plain wording to start from, not legal advice.
 >
 > ☐ SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid.
 >
+> ☐ SunLedger may keep my name, contact details and receipt number in a separate list, only to ask me what happened next. It deletes them when I ask.
+>
 > I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.
 
 Keep the signed copy. The third choice needs the second. An installer cannot sign this for its customer.
@@ -74,7 +76,7 @@ uv run sunledger register add field-test/tests.csv   # keeps consented results a
 **Deleting:**
 
 1. Note the day each meter file arrives. Run `meter-study` and `register add` first, and save the tally.
-2. Within 90 days, delete the file everywhere: `field-test/`, email and backups.
-3. If an owner withdraws, run `uv run sunledger register withdraw <receipt>`. Then delete the site's row from `field-test/tests.csv`, and its meter file if we still have it.
+2. Within 90 days, delete the file everywhere (`field-test/`, email and backups) and delete its row from `field-test/tests.csv`.
+3. If an owner withdraws, run `uv run sunledger register withdraw <receipt>`. Then delete the site's row, meter file and contact details if we still have them.
 
 **Never commit real meter files:** they show when people are home. Git ignores the `field-test/` folder.

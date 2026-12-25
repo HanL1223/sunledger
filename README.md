@@ -56,7 +56,7 @@ Battery makers' apps check their own products. Industry checklists ask if a batt
 After two idle hours from 8 pm AEST, the full battery empties to the street from 10 pm until it stops, then stays idle for two more. We take what the home usually uses and compare it with what the meter recorded. The difference came from the battery. Two nights must agree. 95% or more of the quote holds up, under 85% looks short, and in between is "close": a little under the quote, which heat loss can explain. If something went wrong, only one night worked, or we cannot be sure, the result is "unclear" and we repeat it free or refund it. These limits may change. If the hot water has its own meter channel, we leave it out.
 **For a business,** the same method works for sites that cannot send power out. The tester writes down the times.
 
-**Will it work at my place?** The battery must empty in four hours. Add the power you may send out to the power you use at night (both in kW). Multiply by 4. Your battery must be smaller than that, in kWh. If you may send out 5 kW and use 0.5 kW, that is 22 kWh. We guess about half of new batteries fit.
+**Will it work at my place?** The battery must empty in four hours. Add the power you may send out to the power you use at night (both in kW). Multiply by 4. Your battery must be smaller than that, in kWh. If you may send out 5 kW and use 0.5 kW, that is 22 kWh. We guess about half of new batteries fit. The program average is about 29 kWh, and about 23 kWh recently, so half may be too high.
 
 **What can fool it.** Large equipment switched off only during the test, on both nights. In a simulation, a 30 kWh battery passed as 40 this way. So the site signs a log.
 
@@ -107,11 +107,11 @@ flowchart LR
   C --> D["<b>4. We work out the result</b><br/>file deleted within 90 days"]
   D --> E["<b>Owner gets the report</b>"]
   D -- "if the owner ticks yes" --> F["<b>5. We keep the result</b><br/>no name or address"]
-  F --> G["<b>6. We ask later<br/>what happened</b>"]
+  F --> G["<b>6. We ask later what happened</b><br/>if the owner agreed"]
 ```
 
 1. **The owner signs.** An installer cannot sign for them.
-2. **Three extra choices, all off to start:** send the installer a copy, let us keep the result, and count it in group results we may be paid for. The report is the same whatever they choose.
+2. **Four extra choices, all off to start:** send the installer a copy, let us keep the result, count it in group results we may be paid for, and let us ask later what happened. The report is the same whatever they choose.
 3. **The meter file** comes from the owner, not from us logging in anywhere. It can take [10 business days][ausgrid].
 4. **The owner gets a receipt.** With it they can change their mind, and we delete every result from that site. We keep only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back.
 
@@ -195,7 +195,7 @@ Checked 22 Dec 2026 from public documents; we have not applied anywhere. More: [
 | API access holds, for later features | Approvals, unpublished terms; two built brands left Australia in 2026 | No more API work until the first 30 tests pass |
 | Data products find buyers | The value of energy data is "not widely understood" (Wattwatchers' ARENA project); the dataset will start small and skewed to people with a problem | No group results sold before about 1,000 tests |
 | It is not mistaken for a safety check | The CER's main defects are invisible to battery data | Sell it as performance evidence only |
-| Benchmarks cannot be reverse-engineered | Comparing groups before and after one owner leaves could reveal that site | Groups of 10+ different owners, added noise, fixed refresh schedule, contracts that ban re-identification |
+| Benchmarks cannot be reverse-engineered | Comparing groups before and after one owner leaves could reveal that site | Groups of 10 or more different owners today. Before any sale: added noise, a fixed refresh schedule, and contracts that ban re-identification |
 
 Rules that do not change: separate consent for each purpose, recorded as an append-only log; read-only access only; no raw data sold, and no API or CDR data in any dataset or de-identified product; CDR data only through a government-approved partner and only for the agreed purpose; evidence packs point to the Australian Consumer Law but are not legal advice.
 
@@ -230,7 +230,7 @@ If only one sale comes from a group in stage 3, we make ten more calls, once. If
 
 - **Few dependencies in the core.** The test and register use only Python's standard library.
 - **Raw replies are kept as they arrive** and cleaned later, so any number can be traced back to its source.
-- **Consent is a log, not a switch.** Every yes and no is stored, and access follows the latest one.
+- **In the demo, consent is a log, not a switch.** The test register stores only a yes. Signed forms are kept separately.
 - **AI never makes a number.** It may write a summary paragraph. If it fails, a template does the job.
 - **Privacy by design.** No names in the register, small groups hidden, deleted records wiped from the file.
 
@@ -244,7 +244,7 @@ Needs [uv](https://docs.astral.sh/uv/), which installs Python and everything els
 git clone https://github.com/HanL1223/sunledger && cd sunledger
 uv sync
 uv run sunledger meter-test examples/meter-test-sample.csv --quoted 13.5 --started-full   # the battery test
-uv run sunledger register add examples/register-sample.csv                                 # keep consented results
+uv run sunledger register --register data/sample/register.db add examples/register-sample.csv   # keep consented results
 uv run pytest                                                                              # the tests
 uv run sunledger build && uv run sunledger export-demo                                     # the full demo, about 30 seconds
 ```

@@ -44,7 +44,7 @@ None of these is exclusive. The register below is the part others would not have
 
 ## Consent
 
-The owner first agrees to the test. Then come two separate choices about the register, both off by default. The result is the same either way. If an installer paid, sending it a copy is one more separate choice. The full wording is in the [field test kit](FIELD_TEST.md#2-consent-before-any-file).
+The owner first agrees to the test. Then come two separate choices about the register, both off by default. The result is the same either way. If an installer paid, sending it a copy is one more separate choice. So is letting us ask later what happened: contact details stay in a separate list, never in the register. The full wording is in the [field test kit](FIELD_TEST.md#2-consent-before-any-file).
 
 1. **Keep my result** without my details.
 2. **Count it in group results, which we may be paid for.** Only in groups of 10 or more different owners. This needs the first choice too.
@@ -70,7 +70,7 @@ People who suspect a problem are more likely to test. The register stores how ea
 ## Using the register
 
 ```
-uv run sunledger register add examples/register-sample.csv
+uv run sunledger register --register data/sample/register.db add examples/register-sample.csv
 uv run sunledger register outcome SLT-XXXXXXXX fixed
 uv run sunledger register dataset
 uv run sunledger register withdraw SLT-XXXXXXXX
@@ -85,7 +85,8 @@ It lives in `field-test/register.db`, which git ignores. Columns for the CSV:
 | `start`, `end`, `start2`, `end2` | Business tests only, both nights, AEST: `2026-12-08 22:00` |
 | `state`, `brand`, `model`, `install_year` | `NSW`, `Halvora`, `Halvora 40`, `2026` |
 | `found_via` | `installer`, `owner group`, `complaint` |
-| `consent_test`, `consent_dataset` | `yes` or `no` for each choice above |
+| `consent_keep` | `yes` only if the owner ticked "keep my result" |
+| `consent_dataset` | `yes` only if they also ticked group results |
 
 ## Next
 

@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from statistics import median
 
-CONSENT_VERSION = "2026-12-24d"
+CONSENT_VERSION = "2026-12-25"
 MIN_OWNERS = 10  # smallest number of different owners in a group that may leave the register
 OUTCOMES = ("none", "fixed", "replaced", "refunded", "refused", "open")
 BANDS = ((10, "under 10 kWh"), (20, "10-20 kWh"), (50, "20-50 kWh"), (100, "50-100 kWh"))
@@ -62,7 +62,9 @@ def connect(path: Path) -> sqlite3.Connection:
         key_file.write_text(secrets.token_hex(32))
     if not key_file.exists():
         raise ValueError(f"The register's key file is missing: {key_file}")
-    key = key_file.read_text().encode()
+    key = key_file.read_text().strip().encode()
+    if not key:
+        raise ValueError(f"The key file is empty: {key_file}")
     con = sqlite3.connect(path)
     path.chmod(0o600)
     con.execute("pragma secure_delete = on")  # deleted records are wiped from the file, not only unlinked
@@ -82,6 +84,8 @@ def _code(key: bytes, *parts: str) -> str:
 
 def add(con: sqlite3.Connection, e: Entry, owner: str, site: str, tested_at: str) -> str:
     """Store one consented test and return the receipt the owner uses to withdraw."""
+    if not owner.strip() or not site.strip():
+        raise ValueError("owner and home are needed")
     owner_code, site_code, test_code = con.execute(
         "select code('owner', :o), code('site', :o, :s), code('test', :o, :s, :t)", {"o": owner, "s": site, "t": tested_at}
     ).fetchone()

@@ -152,7 +152,7 @@ def _register_add(args: argparse.Namespace) -> None:
     try:
         folder, tests = _read_tests(args.tests)
         for t in tests:
-            if not _yes(t["consent_test"]):
+            if not _yes(t["consent_keep"]):
                 print(f"{t['home']:<12} skipped: no consent to keep the result")
                 continue
             try:
