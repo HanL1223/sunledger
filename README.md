@@ -129,7 +129,7 @@ Each result we keep joins up facts that sit in different places today:
 | What happened next: fixed, replaced, refunded or refused | Only the owner can tell us |
 | The same battery tested again in later years | Takes years to copy |
 
-We have not found anyone publishing this for Australia. **But the list is empty today**, and only the collection is ours: owners can still share their own data with anyone. We never keep a name, address, meter number, test date or the meter file. More in the [data plan](docs/DATA_PLAN.md).
+We have not found anyone publishing this for Australia. **But the list is empty today**, and only the collection is ours: owners can still share their own data with anyone. The register never holds a name, address, meter number, test date or the meter file. More in the [data plan](docs/DATA_PLAN.md). If an owner lets us ask later what happened, their contact details sit in a separate list.
 
 ### How it grows
 

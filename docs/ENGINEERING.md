@@ -35,6 +35,7 @@ The simulations and file comparisons were one-off runs. The repo keeps a small t
 
 - **Nothing goes in without a yes.** Group results need a second yes. The wording version is stored with each record.
 - **No name, address, meter number, test date or meter file.** Owners and sites become codes made with HMAC-SHA256.
+- **Follow-up contacts are a separate list,** kept by hand outside the register. The receipt number links an owner to their record, so store the list apart. Delete the entry once they have told us what happened or the owner asks.
 - **The key is a separate file,** readable by one user. Today it must sit beside the register, so protect the whole folder. Someone holding both could test guesses at a name.
 - **Withdrawing** deletes every test of that site, wipes it from the file, and keeps only its code, so it is not added again by mistake.
 - **Group results** need 10 different owners and count each site once, by its latest test.

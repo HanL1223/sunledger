@@ -38,7 +38,7 @@ Plain wording to start from, not legal advice.
 >
 > ☐ SunLedger may count my result in group results and may be paid for them, only when the group has 10 or more different owners. I will not be paid.
 >
-> ☐ SunLedger may keep my name, contact details and receipt number in a separate list, only to ask me what happened next. It deletes them when I ask.
+> ☐ SunLedger may keep my name, contact details and receipt number in a separate list, only to ask me what happened next. It deletes them once I have answered, or sooner if I ask.
 >
 > I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.
 
