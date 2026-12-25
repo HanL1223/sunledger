@@ -1,12 +1,16 @@
-"""Seeded daily plane-of-array irradiance per postcode (stand-in for BOM / satellite data)."""
+"""Real daily sunlight at each demo location: NASA POWER satellite data, kWh/m2 on flat ground, to the nearest 0.15.
+
+sunlight.csv was fetched once from power.larc.nasa.gov (ALLSKY_SFC_SW_DWN). It covers 1 Aug 2025 to 19 Nov 2026.
+"""
 
 from __future__ import annotations
 
+import csv
 import math
-import random
-from datetime import date, timedelta
+from datetime import date
+from pathlib import Path
 
-from sunledger.catalog import LOCALITIES, REGION_CLIMATE, Locality
+SUNLIGHT = Path(__file__).parent / "sunlight.csv"
 
 
 def season(day: date, peak_doy: int) -> float:
@@ -14,33 +18,18 @@ def season(day: date, peak_doy: int) -> float:
     return math.cos(2 * math.pi * (day.timetuple().tm_yday - peak_doy) / 365.25)
 
 
-def clear_sky(lat: float, day: date) -> float:
-    """Approximate clear-sky irradiance on a tilted array, kWh/m2/day (summer solstice ~ day 355)."""
-    amplitude = 0.13 * abs(lat) - 2.5
-    return 7.6 - 0.04 * abs(lat) + amplitude * season(day, 355)
-
-
-def irradiance_by_postcode(seed: int, start: date, end: date) -> dict[str, dict[date, float]]:
-    rng = random.Random(seed)
-    days = [start + timedelta(n) for n in range((end - start).days + 1)]
-
-    clouds: dict[str, list[float]] = {}
-    for region, bias in REGION_CLIMATE.items():
-        z, series = 0.0, []
-        for day in days:
-            z = 0.65 * z + rng.gauss(0, 0.76)
-            winter = max(0.0, season(day, 172)) * 0.08  # cloudier winters in the south
-            series.append(min(1.0, max(0.22, 0.80 + bias - winter + 0.17 * z)))
-        clouds[region] = series
-
+def irradiance_by_postcode(start: date, end: date) -> dict[str, dict[date, float]]:
+    """{postcode: {day: kWh/m2}}. A column covers every postcode in its heading. A missing day repeats the day before."""
+    with SUNLIGHT.open(encoding="utf-8", newline="") as f:
+        rows = {date.fromisoformat(r.pop("date")): r for r in csv.DictReader(f)}
+    if start not in rows or end not in rows:
+        raise ValueError(f"The demo's sunlight data covers {min(rows)} to {max(rows)} only.")
     result: dict[str, dict[date, float]] = {}
-    for loc in LOCALITIES:
-        result[loc.postcode] = {
-            day: round(clear_sky(loc.lat, day) * min(1.0, clouds[loc.region][i] * rng.gauss(1, 0.03)), 3)
-            for i, day in enumerate(days)
-        }
+    for column in rows[start]:
+        series, last = {}, 0.0
+        for day, row in rows.items():
+            last = float(row[column] or last)
+            if start <= day <= end:
+                series[day] = last
+        result |= dict.fromkeys(column.split(), series)
     return result
-
-
-def locality(postcode: str) -> Locality:
-    return next(loc for loc in LOCALITIES if loc.postcode == postcode)

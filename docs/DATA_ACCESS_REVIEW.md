@@ -2,7 +2,7 @@
 
 **Can SunLedger actually get the battery data it needs in Australia?** This review checks the plan against public sources, checked 21 and 22 December 2026. It is written for a founder or investor and says plainly where the plan is weak. Items marked **(unverified)** could not be confirmed from a primary source.
 
-> **Update, 23 Dec 2026.** The first check no longer waits on any access in this review. An owner can discharge the battery to the grid after dark and give SunLedger their own smart meter file, which measures the battery without a maker's API or a new device. The SunLedger meter in section 6 is now a later option. See the [business review](BUSINESS_REVIEW.md).
+> **Update, 23 Dec 2026.** The first check no longer waits on any access in this review. An owner can discharge the battery to the grid after dark and give SunLedger their own smart meter file, which measures the battery without a maker's API or a new device. That file, given with consent, is the main source; makers' APIs only start and support, and their data is never sold. The SunLedger meter and any prices below are later ideas, not the current plan. The current plan for owned data is the [data plan](DATA_PLAN.md).
 
 **Contents:** [Summary](#1-summary) · [Who holds the data](#2-who-holds-the-data) · [Brand coverage](#3-brand-coverage) · [Regulated routes](#4-regulated-and-meter-routes) · [Access strategy](#5-access-strategy-ranked) · [Owned data](#6-data-strategy-from-borrowed-to-owned-data) · [Edge cases](#7-edge-cases) · [Open questions](#8-open-questions-for-installer-and-oem-calls) · [Sources](#9-sources)
 

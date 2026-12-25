@@ -42,7 +42,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="SunLedger API", version="0.1.0", lifespan=lifespan,
-              description="Independent health records for home solar + battery systems (demo).")
+              description="Health records for home solar + battery systems (demo).")
 
 
 def db() -> Iterator[duckdb.DuckDBPyConnection]:
