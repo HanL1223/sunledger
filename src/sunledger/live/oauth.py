@@ -141,6 +141,7 @@ class OAuthSession:
     def _save(self, tokens: dict[str, Any]) -> None:
         self.store.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.store.with_suffix(".tmp")
+        tmp.touch(mode=0o600)  # tokens open the owner's account: this user only
         tmp.write_text(json.dumps(tokens), encoding="utf-8")
         tmp.replace(self.store)  # atomic on Windows too: a lost rotated token means re-consent
 

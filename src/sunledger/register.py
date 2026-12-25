@@ -7,7 +7,7 @@ Withdrawing deletes every test of that site and keeps only its code, so it is no
 
 from __future__ import annotations
 
-import hashlib
+import hmac
 import json
 import secrets
 import sqlite3
@@ -21,7 +21,6 @@ OUTCOMES = ("none", "fixed", "replaced", "refunded", "refused", "open")
 BANDS = ((10, "under 10 kWh"), (20, "10-20 kWh"), (50, "20-50 kWh"), (100, "50-100 kWh"))
 
 DDL = """
-create table if not exists secret (value text not null);
 create table if not exists records (
     receipt text primary key, test_code text unique not null, site_code text not null, owner_code text not null,
     consent_version text not null, in_dataset integer not null, site_type text not null, state text not null,
@@ -55,25 +54,32 @@ class Entry:
 
 
 def connect(path: Path) -> sqlite3.Connection:
+    """Open the register. Its key is a separate file: keep the two apart, because both are needed to link codes."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    key_file, is_new = path.with_suffix(".key"), not path.exists()
+    if is_new and not key_file.exists():
+        key_file.touch(mode=0o600)
+        key_file.write_text(secrets.token_hex(32))
+    if not key_file.exists():
+        raise ValueError(f"The register's key file is missing: {key_file}")
+    key = key_file.read_text().encode()
     con = sqlite3.connect(path)
+    path.chmod(0o600)
     con.executescript(DDL)
-    if not con.execute("select 1 from secret").fetchone():
-        with con:
-            con.execute("insert into secret values (?)", [secrets.token_hex(32)])
+    con.create_function("code", -1, lambda *parts: _code(key, *parts), deterministic=True)
     return con
 
 
-def _code(con: sqlite3.Connection, *parts: str) -> str:
-    """A scrambled code. Without the register's own secret, nobody can work out the label behind it."""
-    secret = con.execute("select value from secret").fetchone()[0]
-    return hashlib.sha256("|".join((secret, *(p.strip().lower() for p in parts))).encode()).hexdigest()[:16]
+def _code(key: bytes, *parts: str) -> str:
+    """A scrambled code. Without the key, nobody can work out the label behind it."""
+    return hmac.new(key, "|".join(p.strip().lower() for p in parts).encode(), "sha256").hexdigest()[:16]
 
 
 def add(con: sqlite3.Connection, e: Entry, owner: str, site: str, tested_at: str) -> str:
     """Store one consented test and return the receipt the owner uses to withdraw."""
-    owner_code, site_code = _code(con, "owner", owner), _code(con, "site", owner, site)
-    test_code = _code(con, "test", owner, site, tested_at)
+    owner_code, site_code, test_code = con.execute(
+        "select code('owner', :o), code('site', :o, :s), code('test', :o, :s, :t)", {"o": owner, "s": site, "t": tested_at}
+    ).fetchone()
     if con.execute("select 1 from withdrawn where site_code = ?", [site_code]).fetchone():
         raise ValueError("the owner withdrew this site, so it cannot be added again")
     if con.execute("select 1 from records where test_code = ?", [test_code]).fetchone():

@@ -1361,7 +1361,7 @@ function renderHow() {
     ${more("Show what we sell, and what we never sell", `<div class="card"><p class="small">Our reports are made from data the owner chose to give us. Saying yes to a test does not let us sell that data.</p>
       <div class="grid g2 mt"><div><h3>We sell</h3><ul class="small mt"><li>Tests of a battery, with a report for its owner</li><li>Later: group results. We may be paid for these. Only from owners who agreed, 10 or more owners at a time</li><li>Later: daily checks and health certificates, sent only where the owner asks</li></ul></div>
       <div><h3>We never sell</h3><ul class="small mt"><li>Raw battery or meter data</li><li>A result to anyone else. It goes only to the owner, and to the installer that paid if the owner agrees</li><li>Data from a battery maker's system</li><li>Control of the battery. We can only read</li></ul></div></div></div>`, "block")}
-    ${more("Show how our list grows", `<ol class="loop">${loop.map(([t, s]) => `<li><b>${esc(t)}</b>${esc(s)}</li>`).join("")}</ol><p class="small muted">Then it starts again at step 1. The list has no real tests yet.</p>`, "block")}
+    <div class="card mt"><h3>The data only we would have</h3><p class="small mt">Each test the owner agrees to share adds one record to our own list. Battery makers do not see the quote, and each sees only its own brand.</p><ol class="loop mt">${loop.map(([t, s]) => `<li><b>${esc(t)}</b>${esc(s)}</li>`).join("")}</ol><p class="small muted mt">We never keep a name, address, meter number, test date or the meter file. The list has no real tests yet.</p></div>
     ${more("For engineers: data sources and system", `<div class="flow" role="group" aria-label="Architecture: sources to SunLedger to buyers">
       <div class="card"><span class="tile sm grey">${ico("plug")}</span><h3>Data sources</h3><p class="small muted mt">The owner's meter file is the main one. Battery apps only help, if the owner says yes. Their data is never sold.</p>
         ${more("Show sources", `<ul class="boxes sim">${srcs.map(box).join("")}</ul><p class="small muted">Dashed: simulated as if access were in place.</p>`)}</div>
@@ -1413,7 +1413,7 @@ function renderWhy() {
         <tr><td>Extra hardware</td><td>${no}</td><td>${no}</td><td>${part("not for inverter plan")}</td><td>${no}</td></tr>
       </tbody></table></div><p class="small muted mt">Yes = offered; – = not offered; other text = partly.</p></div>`, "block")}
     ${more("Show more market context", `<div class="card kpi"><div class="kpi-label">Battery owners in a VPP (NEM)</div><div class="kpi-value">~24%</div><div class="kpi-note">ACCC estimate; ECA survey (Jul 2026): 4–10%</div></div>`, "block")}
-    <div class="card mt"><h3>What only SunLedger will hold</h3><p class="small mt">If the owner says yes, we add the result to our own list: energy promised, energy measured, and what happened next. Battery makers do not see the quote, and each sees only its own brand.</p>
+    <div class="card mt"><h3>What only SunLedger would hold</h3><p class="small mt">If the owner says yes, we add the result to our own list: energy promised, energy measured, and what happened next. Battery makers do not see the quote, and each sees only its own brand.</p>
       <p class="small mt">The list is ours. Each person's data is still theirs, to share with anyone. The list has no real tests yet.</p></div>
     ${more("Show if this can make money", `<div class="card"><p class="small">Nobody has paid us yet. These are guesses, before GST (sales tax).</p><ul class="small mt"><li>A test sells for A$100 and costs us A$35. That leaves A$65.</li><li><b>One founder</b> needs 1,847 tests a year. That is 16 installers sending 10 a month each.</li><li><b>Two people</b> need 4,616 tests a year. That is 39 installers, or about 1 in 100 new batteries.</li><li>To send 10, an installer must fit at least 20 batteries a month, because only about half can be tested. That is if every owner agrees.</li><li>Installers pay and run the test, so it is not fully independent. We work out the result, and the owner always sees it.</li></ul></div>`, "block")}
     ${more("Show what happens next", `<div class="card"><ul><li>Test one battery whose real size is already known. Go on if our answer is within 5% on two nights. If not, fix it once, then stop.</li><li>Call five installers and five owners. Go on if 2 installers buy a pack of 10, or 2 owners pay for a test. If a group has only one sale, make ten more calls, once. If nobody pays, stop.</li><li>Then test 30 homes: 20 paid by installers and 10 free. Go on if 25 are usable and an installer buys a second pack. If not, stop. If only owners pay, use 20 owner-paid tests, with no second pack.</li></ul></div>`, "block")}`;
@@ -1427,32 +1427,36 @@ const NOTE = {light: "Part of the test was in daylight, so solar could change th
   load: "Power use moved too much around the test to judge the battery.", over: "The result is well over the quote, so something else must have changed during the test.",
   nights: "This needs a second night that agrees.", maybe: "It looks under 85% of the quote, but power use moved too much to be sure.", full: "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."};
 function readNem12(text, mainOnly) {
-  const data = new Map(), meters = new Set();
-  const notActual = new Set();
-  let minutes = 0, side = null, scale = 1;
+  const days = new Map(), meters = new Set(), damaged = "A row in the file is damaged or cut short. Download it again."; // a corrected copy of a day replaces the first
+  let minutes = 0, side = null, scale = 0, channel = "", serial = "";
   for (const line of text.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const row = line.split(",").map(v => v.trim().replace(/^"|"$/g, ""));
     if (row[0] === "200") {
+      if (row.length < 9) throw new Error(damaged);
       meters.add(row[1]);
-      side = {E: 0, B: 1}[(row[4] || "")[0]?.toUpperCase()] ?? null; // E = from the grid, B = to the grid
-      if (mainOnly && side === 0 && row[4].slice(1) !== "1") side = null; // a home's second channel is usually off-peak hot water, which the battery cannot feed
-      scale = METER.scale[(row[7] || "").toUpperCase()] || 0;
-      if (side !== null && scale) {
-        if (minutes && minutes !== +row[8]) throw new Error("The file mixes interval lengths. Download one meter's data on its own.");
+      channel = row[4].toUpperCase(); serial = row[6]; scale = METER.scale[row[7].toUpperCase()] || 0;
+      side = scale ? {E: 0, B: 1}[channel[0]] ?? null : null; // E = from the grid, B = to the grid
+      if (mainOnly && side === 0 && channel.slice(1) !== "1") side = null; // a home's second channel is usually off-peak hot water, which the battery cannot feed
+      if (side !== null) {
+        if (minutes && minutes !== +row[8]) throw new Error("The file mixes interval lengths. Ask for only the dates around the test.");
         minutes = +row[8];
+        if (!minutes) throw new Error(damaged);
       }
-    } else if (row[0] === "300" && side !== null && scale) {
-      const count = 1440 / minutes, d = row[1], day = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)); // AEST clock held as UTC
-      for (let i = 0; i < count; i++) {
-        const t = day + i * minutes * 6e4;
-        if (!data.has(t)) data.set(t, [0, 0]);
-        data.get(t)[side] += (+row[2 + i] || 0) * scale;
-      }
-      if ((row[2 + count] || "")[0]?.toUpperCase() !== "A") notActual.add(day);
+    } else if (row[0] === "300" && side !== null) {
+      const count = 1440 / minutes, values = row.slice(2, 2 + count), d = row[1] || "", day = Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)); // AEST clock held as UTC
+      if (row.length <= 2 + count || !/^\d{8}$/.test(d) || values.some(v => Number.isNaN(+v))) throw new Error(damaged);
+      days.set([side, channel, serial, day].join("|"), {side, channel, day, values: values.map(v => +v * scale), usable: (row[2 + count][0] || "").toUpperCase() === "A" && values.every(Boolean)});
     }
   }
-  if (!data.size) throw new Error("No interval readings found. Ask for the detailed (NEM12) file.");
+  if (!days.size) throw new Error("No interval readings found. Ask for the detailed (NEM12) file.");
   if (meters.size > 1) throw new Error("The file covers more than one meter. Download one at a time.");
+  const data = new Map(), notActual = new Set(), all = [...days.values()], channels = new Set(all.map(r => r.channel)), seen = new Map();
+  for (const {side, channel, day, values, usable} of all) {
+    seen.set(day, (seen.get(day) || new Set()).add(channel));
+    if (!usable) notActual.add(day);
+    values.forEach((kwh, i) => { const t = day + i * minutes * 6e4; if (!data.has(t)) data.set(t, [0, 0]); data.get(t)[side] += kwh; });
+  }
+  for (const [day, found] of seen) if (found.size !== channels.size) notActual.add(day);
   return {minutes, data, notActual};
 }
 const median = list => { const a = [...list].sort((x, y) => x - y), m = a.length >> 1; return !a.length ? 0 : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };

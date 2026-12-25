@@ -12,7 +12,7 @@ import csv
 from collections import defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 from statistics import fmean, stdev
 
 AEST = timezone(timedelta(hours=10))
@@ -33,6 +33,10 @@ NOTE_OVER = "The result is well over the quote, so something else must have chan
 NOTE_NIGHTS = "This needs a second night that agrees."
 NOTE_MAYBE = "It looks under 85% of the quote, but power use moved too much to be sure."
 NOTE_FULL = "Nobody confirmed the battery was at 100% at the start, so a low result cannot be trusted."
+
+
+class MixedIntervals(Exception):
+    pass
 
 
 @dataclass(frozen=True)
@@ -61,34 +65,47 @@ class Result:
 
 
 def read_nem12(lines: Iterable[str], main_only: bool = False) -> tuple[int, dict[datetime, list[float]], set[date]]:
-    """Return the interval minutes, {interval start: [import, export] kWh} and the days not marked actual."""
-    data: dict[datetime, list[float]] = defaultdict(lambda: [0.0, 0.0])
-    minutes, side, scale, not_actual, meters = 0, None, 1.0, set(), set()
+    """Return the interval minutes, {interval start: [import, export] kWh} and the days that cannot be relied on."""
+    days: dict[tuple[int, str, str, date], tuple[list[float], bool]] = {}  # a corrected copy of a day replaces the first
+    minutes, side, channel, serial, scale, meters = 0, None, "", "", 0.0, set()
     for row in csv.reader(lines):
         if not row:
             continue
-        if row[0] == "200":
-            meters.add(row[1])
-            side = {"E": 0, "B": 1}.get(row[4][:1].upper())  # E = from the grid, B = to the grid
-            if main_only and row[4][:1].upper() == "E" and row[4][1:] != "1":
-                side = None  # a home's second channel is usually off-peak hot water, which the battery cannot feed
-            scale = SCALE.get(row[7].strip().upper(), 0.0)
-            if side is not None and scale:
-                if minutes and minutes != int(row[8]):
-                    raise ValueError("The file mixes interval lengths. Download one meter's data on its own.")
-                minutes = int(row[8])
-        elif row[0] == "300" and side is not None and scale:
-            count = 1440 // minutes
-            day = datetime.strptime(row[1], "%Y%m%d").replace(tzinfo=AEST)
-            for i, value in enumerate(row[2 : 2 + count]):
-                data[day + timedelta(minutes=i * minutes)][side] += float(value or 0) * scale
-            if row[2 + count][:1].upper() != "A":
-                not_actual.add(day.date())
-    if not data:
+        try:
+            if row[0] == "200":
+                meters.add(row[1])
+                channel, serial, scale = row[4].strip().upper(), row[6].strip(), SCALE.get(row[7].strip().upper(), 0.0)
+                side = {"E": 0, "B": 1}.get(channel[:1]) if scale else None  # E = from the grid, B = to the grid
+                if main_only and side == 0 and channel[1:] != "1":
+                    side = None  # a home's second channel is usually off-peak hot water, which the battery cannot feed
+                if side is not None:
+                    if minutes and minutes != int(row[8]):
+                        raise MixedIntervals
+                    minutes = int(row[8])
+            elif row[0] == "300" and side is not None:
+                values, quality = row[2 : 2 + 1440 // minutes], row[2 + 1440 // minutes]
+                day = date.fromisoformat(row[1])
+                usable = quality[:1].upper() == "A" and all(v.strip() for v in values)
+                days[side, channel, serial, day] = [float(v or 0) * scale for v in values], usable
+        except MixedIntervals:
+            raise ValueError("The file mixes interval lengths. Ask for only the dates around the test.") from None
+        except (IndexError, ValueError, ZeroDivisionError):
+            raise ValueError("A row in the file is damaged or cut short. Download it again.") from None
+    if not days:
         raise ValueError("No interval readings found. Ask for the detailed (NEM12) file.")
     if len(meters) > 1:
         raise ValueError("The file covers more than one meter. Download one at a time.")
-    return minutes, dict(data), not_actual
+
+    data: dict[datetime, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    channels, seen, unreliable = {key[:2] for key in days}, defaultdict(set), set()
+    for (into, name, _, day), (values, usable) in days.items():
+        seen[day].add((into, name))
+        if not usable:
+            unreliable.add(day)
+        start = datetime.combine(day, time(), AEST)
+        for i, kwh in enumerate(values):
+            data[start + timedelta(minutes=i * minutes)][into] += kwh
+    return minutes, dict(data), unreliable | {day for day, found in seen.items() if found != channels}
 
 
 def _is_dark(t: datetime) -> bool:
