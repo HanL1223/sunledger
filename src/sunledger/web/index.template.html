@@ -1558,8 +1558,8 @@ const CONSENT = { // word for word the same as docs/FIELD_TEST.md
 const CONSENT_START = "I own this battery, or can speak for its owner. SunLedger may use my smart meter file and battery details to test my battery and send me the result. It will delete the meter file within 90 days and will not sell or share it. If my installer paid for this test, SunLedger has told me so. My battery will be emptied on two nights. I will have no battery backup until it recharges, and refilling it may cost me a little.";
 const CONSENT_END = "I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.";
 function showConsent() {
-  const keep = $("#consent-keep").checked, share = $("#consent-share");
-  share.disabled = !keep; if (!keep) share.checked = false;
+  const keep = $("#consent-keep").checked;
+  for (const box of [$("#consent-share"), $("#consent-contact")]) { box.disabled = !keep; if (!keep) box.checked = false; }
   $("#consent-text").value = [CONSENT_START, "Optional. My result is the same either way:", ...Object.keys(CONSENT).map(k => `${$(`#consent-${k}`).checked ? "☑" : "☐"} ${CONSENT[k]}`), CONSENT_END].join("\n\n");
 }
 function showTest() {

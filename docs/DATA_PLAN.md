@@ -71,9 +71,9 @@ People who suspect a problem are more likely to test. The register stores how ea
 
 ```
 uv run sunledger register --register data/sample/register.db add examples/register-sample.csv
-uv run sunledger register outcome SLT-XXXXXXXX fixed
-uv run sunledger register dataset
-uv run sunledger register withdraw SLT-XXXXXXXX
+uv run sunledger register --register data/sample/register.db outcome SLT-XXXXXXXX fixed
+uv run sunledger register --register data/sample/register.db dataset
+uv run sunledger register --register data/sample/register.db withdraw SLT-XXXXXXXX
 ```
 
 It lives in `field-test/register.db`, which git ignores. Columns for the CSV:

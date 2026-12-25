@@ -42,7 +42,7 @@ Plain wording to start from, not legal advice.
 >
 > I can change my mind at any time with my receipt. SunLedger then deletes every result from my site and keeps only a scrambled code, so it is not added again by mistake. Group results already shared cannot be taken back. A copy already sent to my installer cannot be taken back. My own data stays mine to use anywhere.
 
-Keep the signed copy. The third choice needs the second. An installer cannot sign this for its customer.
+Keep the signed copy. The third and fourth choices need the second. An installer cannot sign this for its customer.
 
 ## 3. Home test
 
