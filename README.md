@@ -34,7 +34,7 @@ flowchart LR
   REG -. "10 or more owners" .-> SELL["Group results<br/>sold later"]
 ```
 
-**Try it now:** open the demo and choose *Test a battery*. Pick a real home, slide how much the pretend battery holds, and see if the test finds it.
+**Try it now:** open the demo. It starts on *Test a battery*. Pick a real home, slide how much the pretend battery holds, and see if the test finds it. Then choose *Print or save report* to see what a customer would get.
 
 ---
 
@@ -234,7 +234,7 @@ If only one sale comes from a group in stage 3, we make ten more calls, once. If
 | Demo page | One HTML file. The meter file is read in the browser and never uploaded | Works offline |
 | API connectors | Sign-in, pacing and retries for battery makers, plus weather | Weather called live. Battery APIs not connected |
 | Data pipeline | DuckDB and dbt: raw replies kept as they came, then cleaned, then turned into health records | Works on made-up data |
-| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. Automatic checks on GitHub are not set up yet |
+| Checks | Lint and tests, run by hand: `uv run ruff check src tests` and `uv run pytest` | In place. They also check that the demo page and the Python code agree (needs Node.js). Automatic checks on GitHub are not set up yet |
 
 **Choices an engineer may ask about**
 
