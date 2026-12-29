@@ -21,12 +21,12 @@ The 95%, 85%, 10% and 5% limits are provisional. They need real batteries of kno
 |---|---|---|
 | NEM12 reader against the open-source [nemreader](https://github.com/aguinane/nem-reader) (MIT) | 89 single-meter test files compared. Energy totals match on 87. The other 2 repeat a day, and we keep the last copy on purpose | They are industry-format test files, not files from real homes with batteries |
 | **Real homes, pretend battery** | [Ausgrid data][ausgrid-homes]: 300 homes, half-hourly, 2010 to 2013. Good battery: clear answer 82%, wrongly short 0.3%. A battery holding 70%: called short 90%, called good 0%. The method was chosen on part of this data, but results are alike in all three years. Repeat it with `research/real_homes.py` | The battery is pretend: it empties at a steady 5 kW with no losses. Winter half of the year only |
-| Python against the demo page | Same answer on 1,500 simulated tests and on 80 real-home tests | Both could share a design mistake |
+| Python against the demo page | Same answer on 1,500 simulated tests and on 80 real-home tests. `tests/test_demo_page.py` repeats 25 real-home tests on every run | Both could share a design mistake |
 | Simulated homes | No good battery was called short, and no battery at 85% or less was called good, in 1,500 random cases | Simulations use our own idea of how homes behave |
 | Open-Meteo weather API | Called on 25 Dec 2026 with the exact request our code builds. 168 hourly values became 7 daily totals, from 2.2 to 8.7 kWh/m² | The call went through a browser, because the build machine blocks outside sites. Our own HTTP client was not used |
 | Enphase, SolarEdge, Tesla, SMA, Consumer Data Right | Code written from public documents and run on sample replies | **No real account has been connected** |
 
-The simulations and file comparisons were one-off runs. The repo keeps a small test set in `tests/`. Run it with `uv run pytest`.
+The simulations and file comparisons were one-off runs. The repo keeps a small test set in `tests/`. Run it with `uv run pytest`. It fails if the page and Python disagree, if `demo/index.html` was not rebuilt after a page change, or if the consent wording on the page differs from the form.
 
 **Known hole.** Large equipment switched only during the test, on every night, can fool it both ways. In a simulation, a 30 kWh battery passed as 40. In the real data, one home uses about 1 kW from midnight every night, and its good battery looked short (Home E in the demo). Timers off, a signed log and a repeat of every short result lower the risk. The maths alone cannot catch it.
 

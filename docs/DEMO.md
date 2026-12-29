@@ -4,12 +4,14 @@
 
 Download [`demo/index.html`](../demo/index.html) and open it in any browser (GitHub shows its source, not the page). It is one self-contained file and works offline. The story below follows the first demo owner. The second, Priya N., shows a battery fading below its warranty curve.
 
-The demo shows the API route (Mei connects her Tesla account). To see the check that needs no API, open *Test a battery* in the demo:
+The demo shows the API route (Mei connects her Tesla account). The demo opens on *Test a battery*, the check that needs no API and the one we want to sell. Start there:
 
 1. Pick **Home A** and slide the pretend battery down from 13.5 to 10 kWh. The result changes from "Holds what was quoted" to "Looks short".
 2. Pick **Home D**, where power use jumps around. The test says "Not clear yet" instead of guessing.
 3. Pick **Home E** at 13.5 kWh. Something there switches on at midnight every night, so the test is fooled and says "Looks short". That is why timers must be off and a short result is repeated.
 4. Choose **Business** for a made-up site that cannot send power out, or load your own meter file.
+5. Choose **Print or save report**. This report is what a customer pays for. Reports from the demo homes are marked DEMO.
+6. Choose **Will it work at my place?** to see if a battery can empty in time.
 
 **The story.** Mei L. in Tarneit VIC had a battery installed on 16 June 2026, after the per-kWh rebate tiers started. It was quoted at 14.8 kWh usable. In its first 60 days it held 12.4 kWh. That is an install problem, so it goes to the installer, not the manufacturer.
 
@@ -31,7 +33,7 @@ sequenceDiagram
   SL-->>G: Valid, with contents for the named lender only
 ```
 
-1. **Pick the platform.** The demo opens on the Owner journey with Mei L. selected: an Ondelle battery (fictional brand), 14.8 kWh usable on the quote, installed by Varrowen Solar. Click **Tesla** ("Owner OAuth": Mei signs in with her own account). SunLedger only asks for read-only access.
+1. **Pick the platform.** Under *Later ideas*, choose **Owner journey**. Mei L. is selected: an Ondelle battery (fictional brand), 14.8 kWh usable on the quote, installed by Varrowen Solar. Click **Tesla** ("Owner OAuth": Mei signs in with her own account). SunLedger only asks for read-only access.
 2. **Choose what to share.** Each purpose is a separate consent that Mei can revoke at any time. Sharing with her installer and smart-meter data are on. Turn on **Share a health certificate with my insurer or lender**: it goes to GreenNest Lending only.
 3. **See quoted vs measured.** Click **Authorise & connect** (23 weeks of history are imported). Mei's battery held **12.4 kWh in its first 60 days: 84.0% of the 14.8 kWh on the quote**, below the 95% handover threshold. Health score 64/100, grade C. Short of the quote: 2.4 kWh. Round-trip efficiency: 90.0%.
 
@@ -51,4 +53,4 @@ sequenceDiagram
 
    ![Certificate check by the named lender](images/walkthrough/step-08.jpg)
 
-Also in the demo: **How it works** (sources, pipeline and buyers, with this build's access mix), **Why SunLedger** (market facts, who pays, how it compares), a **Configuration** menu (light or dark theme, and the owner's live consents) and **Export** (print or save the evidence pack as PDF; this works when the file is opened locally).
+Also in the demo: **How it works** (sources, pipeline and buyers, with this build's access mix), **Why SunLedger** (market facts, who pays, how it compares), a **Configuration** menu (light or dark theme, and the owner's live consents) and **Export** (print or save the battery report or the evidence pack as PDF; this works when the file is opened locally).

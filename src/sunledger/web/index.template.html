@@ -150,7 +150,7 @@ code,.mono{font-family:var(--mono);font-size:12.5px}
 .holds{display:grid;gap:8px;max-width:420px;margin-top:12px} .holds b{display:inline} .holds input{width:100%;min-height:32px;accent-color:var(--text)}
 @media (min-width:1100px){#inst-detail{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}} /* details stay beside the chosen row */
 .seg{display:inline-flex;flex-wrap:wrap;padding:3px;border-radius:999px;background:var(--fill)}
-.seg button{border:0;background:none;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button{border:0;background:none;min-height:40px;padding:6px 14px;border-radius:999px;font-size:13px;color:var(--muted);cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--surface-solid);color:var(--text);box-shadow:var(--shadow-sm)}
 
 .views{position:relative;z-index:1;container:views/inline-size;padding:4px 32px 40px}
@@ -417,10 +417,16 @@ table.data .sub{margin:2px 0 0;font-size:12px}
 .test-form .wide,.test-form .btn{grid-column:1/-1}
 .test-form .btn{justify-self:start}
 .test-form .check{display:flex;align-items:center;gap:10px}
-.test-form .check input{width:18px;min-height:18px;height:18px;flex:none;padding:0;accent-color:var(--text)}
+.test-form .check{min-height:32px}
+.test-form .check input{width:24px;min-height:24px;height:24px;flex:none;padding:0;accent-color:var(--text)}
 .summary{width:100%;margin-top:8px;padding:12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface-solid);color:var(--text);font:inherit;font-size:13px;resize:vertical}
 .steps-list{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;color:var(--text-2)}
 .verdict .tile.info{background:var(--fill);color:var(--text-2);box-shadow:none}
+.fit{margin-top:12px;font-size:13.5px} .fit b{display:block;font-weight:500}
+#test-load,#test-fit,#test-result{scroll-margin-top:16px}
+.rep-demo{border:1.5px solid var(--red);border-radius:8px;padding:8px 12px;font-weight:500;color:var(--red-ink)}
+.rep-bar{position:relative;height:14px;margin:16px 0 4px;border:1px solid var(--muted);print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.rep-bar i{display:block;height:100%;background:#92BD1C} .rep-bar.short i{background:#DC5551} .rep-bar.unclear i{background:#80837B}
 
 /* how it works */
 .flow{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);gap:6px;align-items:stretch}
@@ -525,12 +531,13 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media print{
+  html[data-theme=dark]{--text:#141613;--text-2:#474A42;--muted:#6B6E66;--line:rgb(20 22 18 / .14);--line-2:rgb(20 22 18 / .3);--red-ink:#A6322F;--surface-solid:#fff;color-scheme:light}
   html,body{background:#fff} .app{display:block;margin:0;padding:0;box-shadow:none;background:none}
   .side,.scrim,.topbar,.tiles,footer.site,.no-print,.steps-nav,.hero,.stepbar,.skip,.toast{display:none!important}
-  .canvas{border:0;background:#fff} .views{padding:0}
+  body,.app,.canvas{min-height:0} .canvas{border:0;border-radius:0;box-shadow:none;overflow:visible;background:#fff} .views{padding:0}
   .view{display:none!important} .view.print-target{display:block!important}
   .print-target .print-hide{display:none!important}
-  .card,.paper{box-shadow:none;background:#fff;border:0;padding:0;max-width:none}
+  .card,.paper{box-shadow:none;background:#fff;border:0;border-radius:0;padding:0;max-width:none}
   details.more>summary{display:none}
 }
 </style>
@@ -572,7 +579,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
 <div class="app" id="app">
   <aside class="side" id="side" aria-label="Sidebar">
     <div class="side-head">
-      <a class="brand" href="#main" id="brand" aria-label="SunLedger, go to owner journey">
+      <a class="brand" href="#main" id="brand" aria-label="SunLedger, go to the battery test">
         <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="8" fill="#0F100E"/><path d="M8.2 15.2a5.8 5.8 0 0 1 11.6 0" fill="none" stroke="#CDF04F" stroke-width="2.2" stroke-linecap="round"/><path d="M6.8 19h14.4M9.6 22.2h8.8" stroke="#CDF04F" stroke-width="2.2" stroke-linecap="round"/><circle cx="14" cy="8.3" r="1.3" fill="#CDF04F"/></svg>
         <span class="wordmark">sunledger</span>
       </a>
@@ -585,14 +592,14 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
       <ul class="results" id="search-results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
     <div class="side-scroll">
-      <p class="side-label">Navigation</p>
-      <nav aria-label="Views"><ul class="nav" id="side-nav">
-        <li><button class="nav-item" type="button" data-view="owner"><svg class="ico"><use href="#i-battery"/></svg><span class="lbl">Owner journey</span></button><ul class="sub-nav" id="side-steps"></ul></li>
+            <nav aria-label="Views"><ul class="nav" id="side-nav">
         <li><button class="nav-item" type="button" data-view="test"><svg class="ico"><use href="#i-meter"/></svg><span class="lbl">Test a battery</span><span class="phase">Works now</span></button></li>
-        <li><button class="nav-item" type="button" data-view="installer"><svg class="ico"><use href="#i-fleet"/></svg><span class="lbl">Fleet triage</span></button></li>
-        <li><button class="nav-item" type="button" data-view="insurer"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Certificates</span><span class="phase">Phase 2</span></button></li>
         <li><button class="nav-item" type="button" data-view="how"><svg class="ico"><use href="#i-flow"/></svg><span class="lbl">How it works</span></button></li>
         <li><button class="nav-item" type="button" data-view="why"><svg class="ico"><use href="#i-spark"/></svg><span class="lbl">Why SunLedger</span></button></li>
+        <li class="side-label">Later ideas</li>
+        <li><button class="nav-item" type="button" data-view="owner"><svg class="ico"><use href="#i-battery"/></svg><span class="lbl">Owner journey</span></button><ul class="sub-nav" id="side-steps"></ul></li>
+        <li><button class="nav-item" type="button" data-view="installer"><svg class="ico"><use href="#i-fleet"/></svg><span class="lbl">Fleet triage</span></button></li>
+        <li><button class="nav-item" type="button" data-view="insurer"><svg class="ico"><use href="#i-shield"/></svg><span class="lbl">Certificates</span><span class="phase">Phase 2</span></button></li>
       </ul></nav>
       <div id="side-installers"></div>
     </div>
@@ -615,7 +622,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <button class="pill-btn" id="config-btn" type="button" aria-expanded="false" aria-controls="config-pop"><span class="txt">Configuration</span><svg class="ico" aria-hidden="true"><use href="#i-gear"/></svg><span class="sr-only">Configuration</span></button>
           <div class="popover" id="config-pop" role="dialog" aria-label="Configuration" hidden></div>
         </div>
-        <button class="pill-btn" id="export-btn" type="button" title="Print or save the owner's evidence pack as PDF"><span class="txt">Export</span><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span class="sr-only">Export evidence pack</span></button>
+        <button class="pill-btn" id="export-btn" type="button" title="Print or save as PDF"><span class="txt">Export</span><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span class="sr-only">Print or save as PDF</span></button>
       </div>
     </header>
 
@@ -624,7 +631,7 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
       <section class="view" id="view-owner" aria-label="Owner journey">
         <header class="hero" id="owner-hero">
           <span class="tile"><svg class="ico"><use href="#i-battery"/></svg></span>
-          <p class="kicker">Owner journey · free</p>
+          <p class="kicker">Later idea · owners · free</p>
           <h1 tabindex="-1"><span class="l1">Is my battery doing</span> <span class="l2">what I <em>paid for?</em></span></h1>
           <p class="hero-sub" id="owner-intro"></p>
           <div class="hero-tools" id="owner-pick"></div>
@@ -664,9 +671,13 @@ ol.loop b{display:block;font-weight:500;color:var(--text)}
           <p class="kicker">Works now · no battery account, no extra hardware</p>
           <h1 tabindex="-1"><span class="l1">Does your battery store</span> <span class="l2">what you <em>paid for?</em></span></h1>
           <p class="inshort"><span class="tag">In short:</span>fill the battery, empty it after midnight, then load your meter file. <mark class="hi">The meter shows how much energy came out</mark>.</p>
+          <div class="hero-tools"><button class="btn primary" type="button" data-jump="test-load">I have a meter file</button><button class="btn" type="button" data-jump="test-fit">Will it work at my place?</button></div>
         </header>
         <div id="test-body"></div>
       </section>
+
+      <!-- PRINTED TEST REPORT: never shown on screen -->
+      <section class="view" id="view-report" aria-label="Battery test report" hidden></section>
 
       <!-- HOW -->
       <section class="view" id="view-how" aria-label="How it works" hidden>
@@ -1108,11 +1119,18 @@ function renderAlert(body) {
   capacityChart($("#ch-alert"), s, 240);
   return {next: s.short ? `Next: Evidence pack for ${inst}` : "Next: Evidence pack", onNext: () => goStep(4)};
 }
-function printPack() {
-  const view = $("#view-owner"), note = "Open the HTML file locally to print", ds = $$(".sl-pack details", view), was = ds.map(d => d.open);
+function printView(id) {
+  const view = $(id), note = "Open the HTML file locally to print", ds = $$(".sl-pack details", view), was = ds.map(d => d.open);
   if (window.self !== window.top) return toast(note); // sandboxed previews block print silently
-  try { ds.forEach(d => d.open = true); view.classList.add("print-target"); window.print(); }
-  catch { toast(note); } finally { view.classList.remove("print-target"); ds.forEach((d, i) => d.open = was[i]); }
+  $$(".print-target").forEach(v => v.classList.remove("print-target"));
+  const done = () => { view.classList.remove("print-target"); ds.forEach((d, i) => d.open = was[i]); };
+  window.addEventListener("afterprint", done, {once: true}); // phones return from print() before the page is drawn
+  try { ds.forEach(d => d.open = true); view.classList.add("print-target"); window.print(); } catch { done(); toast(note); }
+}
+const printPack = () => printView("#view-owner");
+async function copyText(box) {
+  try { await navigator.clipboard.writeText(box.value); } catch { box.closest("details").open = true; box.select(); if (!document.execCommand("copy")) return toast("Press Ctrl+C or Cmd+C to copy"); }
+  toast("Copied");
 }
 function renderPack(body) {
   const canShare = state.consent.installer_share, pack = DATA.packs[hero.id].owner, inst = installerName[hero.installer];
@@ -1395,7 +1413,7 @@ function renderWhy() {
     <p class="label-row">${ico("spark")}Who pays, and for what</p>
     <div class="grid g3">
       ${buyer("truck", "First · installers · A$100 a test (our guess at a price)", "Show the battery you sold is good", ["Bought in packs of 10, one test for each new battery", "Energy measured against energy promised", "No visit: the battery is set from its app", "The owner sees every result, good or bad"])}
-      ${buyer("home", "Next · owners · A$150 in total (our guess)", "An answer you can check", ["Does the battery give as much energy as promised?", "A summary to send to the installer", "We do not work for the battery maker", "Our first 10 home tests are free"])}
+      ${buyer("home", "Next · owners · A$150 in total (our guess)", "An answer you can check", ["Does the battery give as much energy as promised?", "A report to send to the installer", "We do not work for the battery maker", "Our first 10 home tests are free"])}
       ${buyer("bank", "Later · insurers and lenders", "How batteries really perform", ["Group results, from 10 or more owners who agreed", "No names, and no single results", "Only after about 1,000 tests", "Nobody has agreed to buy this yet"])}
     </div>
     <div class="card flat note-card mt"><span class="tile sm grey">${ico("shield")}</span><p class="small" style="padding-top:6px">${NOT_COMPLIANCE}</p></div>
@@ -1510,7 +1528,7 @@ function assessTest(text, quoted, reserve, full, windows) { // no windows means 
   if (!notes.length && ratio < METER.short && high >= METER.short) notes.push(NOTE.maybe);
   return result(notes.length ? "unclear" : ratio < METER.short ? "short" : "close");
 }
-const TEST = {text: null, name: "", demo: "", site: "home", home: 0, holds: 13.5};
+const TEST = {text: null, name: "", demo: "", site: "home", home: 0, holds: 13.5, ref: ""};
 /** The meter file a real home would have had if a pretend battery emptied at 5 kW from midnight on three nights. Same as research/real_homes.py. */
 function pretendFile({first_day, net_kwh}, holds) {
   const net = [...net_kwh], days = net.length / 48, start = Date.parse(first_day);
@@ -1537,6 +1555,15 @@ const VERDICT = {
   short: ["warn", "bad", "Looks short", "Well below the quote, on nights that agree. Check that nothing large runs on a timer at that hour. Then take this to the installer."],
   unclear: ["info", "info", "Not clear yet", "We cannot say yet. The reason is below. If you paid, we test again free or refund you."],
 };
+/** Can the battery empty in the dark hours? Slowest of: what it can give, and what the home uses plus what it may send out. */
+function fitCheck({size, power, send, use}) {
+  if (![size, power, send, use].every(v => v !== "" && +v >= 0) || !(+size > 0)) return ["info", "Fill in the four boxes", "Use numbers of 0 or more. The battery size must be above 0."];
+  const speed = Math.min(+power, +send + +use), hours = +size / speed, about = `about ${hours.toFixed(1)} hours`;
+  if (!(speed > 0)) return ["warn", "No, not with these numbers", "The battery would have nowhere to send its power."];
+  if (hours <= 3) return ["check", "Yes, it should fit", `It should empty in ${about}. Start at midnight AEST (1 am in summer time).`];
+  if (hours <= 4) return ["info", "Yes, if you start an hour earlier", `It should empty in ${about}. Start at 11 pm AEST (midnight in summer time). Fewer of these tests give a clear answer.`];
+  return ["warn", "No, it would take too long", `It needs ${about}, and the test allows four at most. Ask your installer if the battery may send out more power.`];
+}
 const TEST_STEPS = {
   home: ["Charge the battery to 100%. Set the app so it does not power the house.", "Turn off night timers: hot water, pool pump, car charger. Before bed, take a photo of the app showing 100%.",
     "In the app, set the battery to send its power to the street from midnight (1 am in summer time) until it stops. It must stop by 3 am (4 am in summer time).", "Leave it idle for one hour before it starts and one hour after it stops.",
@@ -1555,8 +1582,11 @@ function renderTest() {
     <div id="test-result" aria-live="polite"></div>
     <div class="grid g2 mt">
     <div class="card"><h3>1. Run the test</h3><ol class="steps-list">${TEST_STEPS[TEST.site].map(t => `<li>${t}</li>`).join("")}<li>Ask your power company for the detailed meter file, called NEM12. It can take up to 10 business days.</li></ol>
-      <p class="small muted mt">${biz ? "<b>Will it work at your site?</b> The battery has three hours to empty, or four if you start at 11 pm. So its size in kWh should be less than about 4 times the power you use at night in kW, unless you may send power to the street. Do not test if something important needs the battery in a blackout." : "Do not test if someone at home is on life support, if a blackout is likely, or if your power plan does not let you send battery power out. If a power company can control your battery, ask it first. <b>Will it work at your home?</b> The battery has three hours to empty. If you may send out 5 kW, that is about 16 kWh. For up to 22 kWh, start one hour earlier. Fewer of those tests give a clear answer."} The battery is empty after each test.</p></div>
-    <div class="card"><h3>2. Load the file</h3><form id="test-form" class="test-form">
+      <p class="small muted mt">${biz ? "Do not test if something important needs the battery in a blackout." : "Do not test if someone at home is on life support, if a blackout is likely, or if your power plan does not let you send battery power out. If a power company can control your battery, ask it first."} The battery is empty after each test.</p>
+      <div class="mt-l" id="test-fit"><h3>Will it work at your ${biz ? "site" : "home"}?</h3><form id="fit-form" class="test-form">
+      ${[["size", "Battery size, usable kWh", biz ? 40 : QUOTE], ["power", "Most power the battery can give, kW", biz ? 20 : 5], ["send", "Most power you may send to the street, kW", biz ? 0 : 5], ["use", "Power you use at night, kW", biz ? 20 : 0.5]].map(([k, t, v]) => `<label>${t}<input name="${k}" type="number" min="0" step="any" inputmode="decimal" value="${v}"></label>`).join("")}</form>
+      <div id="fit-out" aria-live="polite"></div></div></div>
+    <div class="card" id="test-load"><h3>2. Load the file</h3><form id="test-form" class="test-form">
       <label>Energy promised on the quote (usable kWh)<input id="test-quoted" type="number" min="1" max="5000" step="0.1" value="${biz ? 40 : QUOTE}" required></label>
       <label>Charge the battery always keeps back, % (see the app)<input id="test-reserve" type="number" min="0" max="90" step="1" value="0" required></label>
       ${biz ? `${[["", "Night 1"], ["2", "Night 2"], ["3", "Night 3"]].map(([n, w]) => `<label>${w}: battery started, AEST<input id="test-start${n}" type="datetime-local"></label><label>${w}: battery stopped, AEST<input id="test-end${n}" type="datetime-local"></label>`).join("")}<p class="small muted wide">AEST is Brisbane time. In summer time, take one hour off your clock.</p>` : ""}
@@ -1571,6 +1601,8 @@ function renderTest() {
       <p class="small muted mt">Power use: <a href="https://data.nsw.gov.au/data/dataset/solar-home-electricty-data" target="_blank" rel="noopener">Ausgrid solar home electricity data</a>, 2010 to 2013, CC BY 3.0 AU, with a battery added by us. No real battery has been tested yet.</p></div>`}
     ${more("Show how we work it out, and the limits", `<ul class="small"><li><b>The sum:</b> the power the ${biz ? "site" : "house"} normally uses, minus what the meter recorded while the battery ran. The difference came from the battery.</li><li><b>Give or take:</b> how far off we could be, based on how much power use moved while the battery was idle. If that is over 10%, we leave that night out.</li><li><b>Result:</b> 95% or more of the quote holds up. Under 85% looks short. In between is a little under the quote, which heat loss can explain. These limits may change once we test real batteries.</li><li><b>What can fool it:</b> something large that switches on or off only during the test, on every night, such as hot water on a timer. A pretend good battery on Home E looks short for this reason. So turn timers off, and repeat any short result before you act on it.</li><li><b>What it cannot show:</b> why a battery is short, or if it is safe. We have not tested a real battery yet.</li></ul>`, "block mt")}`;
   const run = () => { if (TEST.text) showTest(); };
+  const fit = () => { const [icon, word, why] = fitCheck(Object.fromEntries(new FormData($("#fit-form")))); $("#fit-out").innerHTML = `<div class="verdict fit"><span class="tile sm ${icon === "check" ? "" : icon === "warn" ? "bad" : "info"}">${ico(icon)}</span><p><b>${word}</b>${why}</p></div>`; };
+  $("#fit-form").oninput = fit; $("#fit-form").onsubmit = e => e.preventDefault(); fit();
   $("#test-body").querySelectorAll("[data-kind]").forEach(b => { b.onclick = () => { Object.assign(TEST, {site: b.dataset.kind, text: null}); renderTest(); $(`[data-kind="${TEST.site}"]`).focus(); }; });
   $("#test-form").onsubmit = e => { e.preventDefault(); run(); };
   $("#test-form").oninput = e => { if (e.target.id !== "test-file") run(); };
@@ -1583,13 +1615,25 @@ function renderTest() {
     for (const [n, d] of [["", "08"], ["2", "09"], ["3", "10"]]) { $(`#test-start${n}`).value = `2026-12-${d}T00:00`; $(`#test-end${n}`).value = `2026-12-${d}T02:00`; }
     run();
   };
-  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#test-full").checked = false; Object.assign(TEST, {text: await f.text(), name: f.name, demo: ""}); run(); };
+  $("#test-file").onchange = async e => { const f = e.target.files[0]; if (!f) return; $("#test-full").checked = false; Object.assign(TEST, {text: await f.text(), name: f.name, demo: ""});
+    $$("[data-home]").forEach(b => b.setAttribute("aria-pressed", false)); run(); $("#test-result").scrollIntoView(); }; // the answer sits above the file box
 }
 const testSummary = (r, day, quoted, reserve) => [`Battery capacity test, ${day}`, TEST.demo,
   `Quoted: ${quoted} kWh usable${reserve ? `, ${reserve}% kept in reserve` : ""}`,
 `Worked out from the smart meter: the battery gave ${r.estimate.toFixed(1)} kWh, give or take ${r.margin.toFixed(1)}. That is ${pct(r.ratio, 0)} of the ${r.expected.toFixed(1)} kWh expected`,
   `Nights that agree within 5%: ${r.repeats + 1}`, `Result: ${VERDICT[r.verdict][2].toLowerCase()}`, ...r.notes,
   "This is a performance test, not a safety check. It does not show why a battery is short. Large equipment switched on or off during the test can change the result."].filter(Boolean).join("\n");
+/** The report the customer pays for. It never shows the meter file's name, which can hold a meter number. */
+function reportHtml(r, day, quoted, reserve) {
+  const [, , word, why] = VERDICT[r.verdict], row = (k, v) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`;
+  return `<article class="card paper sl-pack"><header><p class="sl-kicker">SunLedger · battery capacity report</p><h1>${word}</h1><p class="sl-meta">${TEST.ref ? `For ${esc(TEST.ref)} · ` : ""}first test night ${day}</p></header>
+    ${TEST.demo ? `<p class="rep-demo">${esc(TEST.demo)}. Not a real result.</p>` : ""}<p>${why}</p>${r.notes.map(n => `<p>${esc(n)}</p>`).join("")}
+    <div class="rep-bar ${r.verdict}"><i style="width:${Math.min(100, r.ratio * 100).toFixed(1)}%"></i></div><p class="sl-meta">Measured ${r.estimate.toFixed(1)} kWh. The full bar is the ${r.expected.toFixed(1)} kWh expected.</p>
+    <h2>The numbers</h2><table><tbody>${row("Promised on the quote", `${quoted} kWh usable`)}${reserve ? row("Kept back by the battery", `${reserve}%`) : ""}${row("Expected in the test", `${r.expected.toFixed(1)} kWh`)}${row("Measured by the smart meter", `${r.estimate.toFixed(1)} kWh, give or take ${r.margin.toFixed(1)}`)}${row("Against the quote", pct(r.ratio, 0))}${row("Nights that agree within 5%", r.repeats + 1)}${row(`Usual power use at the ${TEST.site === "business" ? "site" : "home"}`, `${r.load.toFixed(1)} kW`)}</tbody></table>
+    <h2>How it was tested</h2><p>The full battery sat idle for an hour, ran until it stopped, then sat idle for another hour. The energy it gave is the usual power use minus what the meter recorded. ${TEST.site === "business" ? "The tester gave the start and stop times." : "The test nights were found in the meter file."}</p>
+    <h2>How to read it</h2><ul><li>95% or more of the quote holds up. Under 85% looks short. In between is close, and heat loss can explain it. These limits may change: the method has not yet been proven on a battery of known size.</li><li>Large equipment switched on or off during the test can change the result. Repeat a short result before acting on it.</li><li>This is a performance test, not a safety check. It does not show why a battery is short.</li></ul>
+    <footer>The meter file was read in the browser and not uploaded.</footer></article>`;
+}
 const CONSENT = { // word for word the same as docs/FIELD_TEST.md
   installer: "SunLedger may send a copy of my result to the installer that paid for the test.",
   keep: "SunLedger may keep my test result, battery details, state, how I heard about the test, the shape of the test, and what happened afterwards. It will not keep my name, address, meter number, test date or meter file with them.",
@@ -1604,30 +1648,36 @@ function showConsent() {
 }
 function showTest() {
   const box = $("#test-result"), quoted = +$("#test-quoted").value, reserve = +$("#test-reserve").value;
-  if (!(quoted > 0) || !(reserve >= 0 && reserve <= 90)) { box.innerHTML = `<p class="card mt-l">Enter the energy promised on the quote, and a number from 0 to 90 for the charge kept back.</p>`; return; }
+  const stop = msg => { TEST.report = null; box.innerHTML = `<div class="card mt-l verdict"><span class="tile info">${ico("info")}</span><p><b>No result yet.</b> ${esc(msg)}</p></div>`; };
+  if (!(quoted > 0) || !(reserve >= 0 && reserve <= 90)) { stop("Enter the energy promised on the quote, and a number from 0 to 90 for the charge kept back."); return; }
   const at = id => $(id).value ? Date.parse(`${$(id).value}:00Z`) : 0, biz = TEST.site === "business"; // AEST clock held as UTC
   const windows = biz ? ["", "2", "3"].map(n => [at(`#test-start${n}`), at(`#test-end${n}`)]).filter(w => w[0] && w[1]) : null;
-  if (biz && !windows.length) { box.innerHTML = `<p class="card mt-l">Enter when the battery started and stopped.</p>`; return; }
+  if (biz && !windows.length) { stop("Enter when the battery started and stopped."); return; }
   try {
     const r = assessTest(TEST.text, quoted, reserve, $("#test-full").checked, windows), [icon, tone, word, why] = VERDICT[r.verdict];
     const clock = t => new Date(t).toLocaleTimeString("en-AU", {timeZone: "UTC", hour: "numeric", minute: "2-digit"});
     const day = new Date(r.start).toLocaleDateString("en-AU", {timeZone: "UTC", day: "numeric", month: "short", year: "numeric"});
     box.innerHTML = `<div class="card mt-l"><div class="verdict"><span class="tile ${tone}">${ico(icon)}</span><div><p class="word">${word}</p><p class="why">${why}</p></div></div>
-      ${r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("")}<p class="small muted">${esc(TEST.name)} · ${day}, ${clock(r.start)} to ${clock(r.end)} AEST${r.repeats ? ` · ${r.repeats} other night${r.repeats > 1 ? "s" : ""} within 5%` : " · one night only"}</p></div>
+      ${r.notes.map(n => `<p class="small">${esc(n)}</p>`).join("")}<p class="small muted">${esc(TEST.name)} · ${day}, ${clock(r.start)} to ${clock(r.end)} AEST${r.repeats ? ` · ${r.repeats} other night${r.repeats > 1 ? "s" : ""} within 5%` : " · one night only"}</p>
+      <div class="test-form"><label class="wide">Name or job number for the report (optional)<input id="test-ref" type="text" maxlength="80" autocomplete="off" value="${esc(TEST.ref)}"></label></div>
+      <div class="actions mt"><button class="btn primary" type="button" id="test-print">${ico("file")}Print or save report</button><button class="btn" type="button" id="test-copy">Copy summary</button></div></div>
       <div class="mt">${keys([{label: "The battery gave", icon: "battery", accent: true, value: `${r.estimate.toFixed(1)} kWh`, note: `Give or take ${r.margin.toFixed(1)} kWh`},
         {label: biz ? "Power the site normally uses" : "Power the house normally uses", icon: biz ? "meter" : "home", value: `${r.load.toFixed(1)} kW`, note: "With the battery idle"},
         {label: "Against the quote", icon: "gauge", value: pct(r.ratio, 0), note: `Expected ${r.expected.toFixed(1)} kWh${reserve ? " after the part kept back" : ""}`}])}</div>
-      ${more("Show a summary to send", `<label class="small muted" for="test-summary">Select and copy.</label><textarea id="test-summary" class="summary" rows="9" readonly>${esc(testSummary(r, day, quoted, reserve))}</textarea>`, "block mt")}
+      ${more("Show a summary to send", `<label class="sr-only" for="test-summary">Summary</label><textarea id="test-summary" class="summary" rows="9" readonly>${esc(testSummary(r, day, quoted, reserve))}</textarea>`, "block mt")}
       ${more("What you agree to", `<p class="small">The first part lets us test your battery. The four choices are up to you. Your result is the same either way.</p>
         <div class="test-form"><label class="wide check"><input id="consent-installer" type="checkbox"> Send a copy to the installer that paid</label><label class="wide check"><input id="consent-keep" type="checkbox"> Keep my result, without my details</label><label class="wide check"><input id="consent-share" type="checkbox"> Count it in group results, which SunLedger may be paid for</label><label class="wide check"><input id="consent-contact" type="checkbox"> Ask me later what happened</label></div>
-        <label class="small muted" for="consent-text">Nothing is sent from this page. Copy this and send it to us before your meter file.</label><textarea id="consent-text" class="summary" rows="12" readonly></textarea>`, "block mt")}`;
+        <label class="small muted" for="consent-text">Nothing is sent from this page. Copy this and send it to us before your meter file.</label><button class="btn" type="button" id="consent-copy">Copy</button><textarea id="consent-text" class="summary" rows="12" readonly></textarea>`, "block mt")}`;
     $("#consent-installer").onchange = $("#consent-keep").onchange = $("#consent-share").onchange = $("#consent-contact").onchange = showConsent; showConsent();
-  } catch (e) { box.innerHTML = `<p class="card mt-l">${esc(e.message)}</p>`; }
+    TEST.report = () => { $("#view-report").innerHTML = reportHtml(r, day, quoted, reserve); printView("#view-report"); };
+    $("#test-ref").oninput = e => { TEST.ref = e.target.value.trim(); };
+    $("#test-print").onclick = TEST.report; $("#test-copy").onclick = () => copyText($("#test-summary")); $("#consent-copy").onclick = () => copyText($("#consent-text"));
+  } catch (e) { stop(e.message); }
 }
 
 /* ---------- shell: sidebar, search, configuration, export ---------- */
 const NOT_COMPLIANCE = "We check how much energy a battery stores. We do not check if it is safe.";
-const VIEWS = {owner: "Owner journey", test: "Test a battery", installer: "Fleet triage", insurer: "Certificates (Phase 2)", how: "How it works", why: "Why SunLedger"};
+const VIEWS = {test: "Test a battery", how: "How it works", why: "Why SunLedger"}; // the rest are later ideas
 const PERSONAS = {
   owner: () => ({name: hero.owner, role: `Homeowner · ${hero.suburb}`, plan: "Free"}),
   installer: () => ({name: "Jordan K.", role: `Ops (demo) · ${installerName[state.installer]}`, plan: "Pilot"}),
@@ -1644,6 +1694,7 @@ function renderSide() {
     closeDrawer(); goStep(+b.dataset.step);
   });
   const top = installerSites().filter(s => s.priority === "P1").slice(0, 4);
+  $("#side-installers").hidden = $("#user-card").hidden = !PERSONAS[state.view]; // made-up people belong to the later ideas
   $("#side-installers").innerHTML = `<p class="side-label">Installer fleets</p><ul class="nav">${DATA.installers.map((i, k) => {
     const active = i.installer_id === state.installer, open = active && state.view === "installer";
     return `<li><button class="nav-item ${active ? "on" : ""}" type="button" data-installer="${i.installer_id}" ${active ? 'aria-describedby="side-active"' : ""}><span class="proj-dot" style="background:${PROJ_TONES[k % PROJ_TONES.length]}" aria-hidden="true">${esc(i.installer_name[0])}</span><span class="lbl">${esc(i.installer_name)}</span><span class="count">${i.installer_state}</span></button>
@@ -1653,8 +1704,8 @@ function renderSide() {
   const u = PERSONAS[state.persona]();
   $("#user-card").innerHTML = `<span class="avatar" aria-hidden="true">${esc(u.name.split(" ").map(w => w[0]).join("").slice(0, 2))}</span><div class="who"><b>${esc(u.name)}</b><span>${esc(u.role)}</span></div><span class="plan">${u.plan}</span>`;
   const sel = $("#persona");
-  sel.innerHTML = OWNERS.map(o => `<option value="owner:${o.id}">Owner · ${esc(o.owner)} (${story(o)})</option>`).join("")
-    + Object.entries(VIEWS).filter(([k]) => k !== "owner").map(([k, l]) => `<option value="${k}">${k === "installer" ? `Fleet triage · ${esc(installerName[state.installer])}` : esc(l)}</option>`).join("");
+  const opt = (v, t) => `<option value="${v}">${esc(t)}</option>`;
+  sel.innerHTML = Object.entries(VIEWS).map(([k, l]) => opt(k, l)).join("") + `<optgroup label="Later ideas">${OWNERS.map(o => opt(`owner:${o.id}`, `Owner · ${o.owner} (${story(o)})`)).join("")}${opt("installer", `Fleet triage · ${installerName[state.installer]}`)}${opt("insurer", "Certificates (Phase 2)")}</optgroup>`;
   sel.value = state.view === "owner" ? `owner:${hero.id}` : state.view;
 }
 function openDrawer() { $("#side").classList.add("open"); $("#scrim").hidden = false; $("#menu-btn").setAttribute("aria-expanded", "true"); $("#side .nav-item").focus(); }
@@ -1663,7 +1714,8 @@ $("#menu-btn").onclick = openDrawer;
 $("#scrim").onclick = closeDrawer;
 $("#side-collapse").onclick = () => { const c = $("#app").classList.toggle("collapsed"); $("#side-collapse").setAttribute("aria-expanded", !c); $("#side-collapse").setAttribute("aria-label", c ? "Expand sidebar" : "Collapse sidebar"); };
 $("#search-btn").onclick = () => { $("#app").classList.remove("collapsed"); $("#side-collapse").setAttribute("aria-expanded", "true"); $("#search").focus(); };
-$("#brand").onclick = e => { e.preventDefault(); closeDrawer(); show("owner", true); };
+$("#brand").onclick = e => { e.preventDefault(); closeDrawer(); show("test", true); };
+$$("[data-jump]").forEach(b => b.onclick = () => { const to = $(`#${b.dataset.jump}`); to.scrollIntoView(); $("input", to).focus({preventScroll: true}); });
 $$("#side-nav .nav-item").forEach(b => b.onclick = () => { closeDrawer(); show(b.dataset.view, true); });
 $("#persona").onchange = e => { const [view, id] = e.target.value.split(":"); if (id && id !== hero.id) setOwner(id); show(view, true); };
 
@@ -1699,8 +1751,8 @@ $("#search").onkeydown = e => {
 function renderConfig() {
   const dark = document.documentElement.dataset.theme === "dark";
   $("#config-pop").innerHTML = `<div class="pop-sec"><p class="pop-label">Appearance</p><div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="${!dark}">Light</button><button type="button" data-theme-set="dark" aria-pressed="${dark}">Dark</button></div></div>
-    <div class="pop-sec"><p class="pop-label">${esc(firstName())}'s consent</p>${state.connected ? purposes().map(p => switchRow(p, "cfg")).join("")
-      : `<p class="small muted">Connect a system in the owner journey to manage consent.</p><button class="btn primary mt" type="button" id="cfg-connect">Go to consent<span class="arrow" aria-hidden="true">${ico("right")}</span></button>`}</div>`;
+    ${PERSONAS[state.view] ? `<div class="pop-sec"><p class="pop-label">${esc(firstName())}'s consent</p>${state.connected ? purposes().map(p => switchRow(p, "cfg")).join("")
+      : `<p class="small muted">Connect a system in the owner journey to manage consent.</p><button class="btn primary mt" type="button" id="cfg-connect">Go to consent<span class="arrow" aria-hidden="true">${ico("right")}</span></button>`}</div>` : ""}`;
   $$("[data-theme-set]", $("#config-pop")).forEach(b => b.onclick = () => { document.documentElement.dataset.theme = b.dataset.themeSet; renderConfig(); $(`[data-theme-set=${b.dataset.themeSet}]`).focus(); });
   $$("input[data-consent]", $("#config-pop")).forEach(i => i.onchange = () => {
     setConsent(i.dataset.consent, i.checked); $(`#config-pop [data-state=${i.dataset.consent}]`).textContent = i.checked ? "On" : "Off"; rerender();
@@ -1721,6 +1773,7 @@ function rerender() {
   renderSide();
 }
 $("#export-btn").onclick = () => {
+  if (state.view === "test") return TEST.report ? TEST.report() : toast("Load a meter file first");
   if (!state.connected) { toast("Connect a system first: the evidence pack is built from its data"); show("owner"); return; }
   show("owner"); goStep(4); printPack();
 };
@@ -1729,17 +1782,19 @@ $("#export-btn").onclick = () => {
 const RENDER = {owner: renderOwner, installer: renderInstaller, insurer: renderInsurer, test: renderTest, how: renderHow, why: renderWhy};
 const rendered = new Set();
 function show(view, moveFocus) {
-  hideToast(); state.view = view; if (PERSONAS[view]) state.persona = view; else if (view === "test") state.persona = "owner";
+  hideToast(); state.view = view; if (PERSONAS[view]) state.persona = view;
   $$(".view").forEach(v => v.hidden = v.id !== "view-" + view);
   if (view !== "how" && view !== "why" || !rendered.has(view)) { RENDER[view](); rendered.add(view); } // persona views follow live state
+  $("#export-btn").hidden = view === "how" || view === "why";
+  $("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${view === "test" ? "Your file stays on this device" : BADGE}`;
   renderSide();
   window.scrollTo({top: 0});
   if (moveFocus) $(`#view-${view} h1`).focus({preventScroll: true});
 }
-$("#asof-badge").innerHTML = `<span class="dot" aria-hidden="true"></span>${DATA.meta.synthetic === false ? "Live data (real sources)" : "Made-up homes, real sunlight"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
+const BADGE = `${DATA.meta.synthetic === false ? "Live data (real sources)" : "Made-up homes, real sunlight"}<span class="sep"> · </span><span class="asof">as of ${fmtDate(DATA.meta.as_of)}</span>`;
 $("#toast-x").onclick = hideToast;
 $("#footer-text").innerHTML = `<p>SunLedger demo. All homes, owners, installers, insurers and lenders are fictional, and so are their battery results (seed ${DATA.meta.seed}). Daily sunlight is real, from the NASA POWER project. The Test page uses real power use from five homes: Ausgrid, CC BY 3.0 AU, with a pretend battery added. Battery brands and models are fictional; manufacturer names appear only as API integrations, and no figure here is a statement about any manufacturer's products. Evidence packs are not legal advice. ${NOT_COMPLIANCE}</p>`;
-show("owner");
+show("test");
 </script>
 </body>
 </html>
