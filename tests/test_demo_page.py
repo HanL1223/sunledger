@@ -79,3 +79,9 @@ def test_consent_wording_matches_the_signed_form() -> None:
     assert len(wording) == 6
     for text in wording:
         assert plain(text).strip() in form, text
+
+
+def test_page_cannot_send_data_out() -> None:
+    policy = PAGE[PAGE.index("Content-Security-Policy") : PAGE.index("<title>")]
+    assert "default-src 'none'" in policy and "form-action 'none'" in policy
+    assert "connect-src" not in policy, "the page promises that nothing is uploaded"

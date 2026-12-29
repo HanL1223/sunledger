@@ -54,3 +54,5 @@ sequenceDiagram
    ![Certificate check by the named lender](images/walkthrough/step-08.jpg)
 
 Also in the demo: **How it works** (sources, pipeline and buyers, with this build's access mix), **Why SunLedger** (market facts, who pays, how it compares), a **Configuration** menu (light or dark theme, and the owner's live consents) and **Export** (print or save the battery report or the evidence pack as PDF; this works when the file is opened locally).
+
+**The web page.** GitHub Pages serves the `gh-pages` branch, which holds only `demo/index.html`. After a change to the demo is merged, publish it with `git subtree push --prefix demo origin gh-pages`. Never publish a demo built with `pull-live`: it can hold real data. The page asks search engines not to list it, and a browser rule stops it from sending anything out.
